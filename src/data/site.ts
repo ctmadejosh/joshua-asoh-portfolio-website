@@ -98,6 +98,7 @@ export const NAV_PAGES = [
   { label: "Work", to: "/work" },
   { label: "Projects", to: "/projects" },
   { label: "Experience", to: "/experience" },
+  { label: "Websites", to: "/web-design" },
   { label: "Status", to: "/status" },
   { label: "Contact", to: "/contact" },
 ] as const;

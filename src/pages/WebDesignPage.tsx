@@ -1,0 +1,168 @@
+import { ArrowUpRight, Check } from "lucide-react";
+import Seo from "@/components/site/Seo";
+import QuoteForm from "@/components/QuoteForm";
+import { Container, PageIntro, SectionHeading } from "@/components/site/Cards";
+import { SITE_NAME, SITE_URL } from "@/data/site";
+import { addOns, carePlans, packages, steps, vnsHighlights } from "@/data/webDesign";
+
+const offerSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: "Website design and development",
+  provider: { "@type": "Person", name: SITE_NAME, url: SITE_URL },
+  areaServed: "Connecticut",
+  offers: packages.map((p) => ({
+    "@type": "Offer",
+    name: `${p.name} website`,
+    price: p.price.replace(/[^0-9]/g, ""),
+    priceCurrency: "USD",
+    description: p.bestFor,
+  })),
+};
+
+const WebDesignPage = () => (
+  <Container>
+    <Seo
+      title="Websites for small businesses"
+      description="Website packages from Joshua Asoh for small businesses in Connecticut: fast, accessible sites on Cloudflare, from a simple five-page site to staff portals and e-signatures."
+      breadcrumbs={[["Web design", "/web-design"]]}
+      jsonLd={[offerSchema]}
+    />
+    <PageIntro eyebrow="Web design" title="Websites for small businesses.">
+      I build fast, accessible websites for local businesses, and I can run the parts behind them too: forms,
+      company email, staff sign-in and paperwork. Prices below are starting points; you get a written quote before
+      any work begins.
+    </PageIntro>
+    <a href="#quote" className="btn-primary mb-16">
+      Get a free quote
+    </a>
+
+    <section aria-labelledby="packages" className="pb-20">
+      <h2 id="packages" className="sr-only">
+        Packages
+      </h2>
+      <div className="grid gap-4 lg:grid-cols-3">
+        {packages.map((p, i) => (
+          <article
+            key={p.name}
+            data-reveal
+            data-reveal-delay={i * 70}
+            className={`surface-card flex h-full flex-col px-6 py-7 ${p.featured ? "border-primary ring-1 ring-primary/40" : ""}`}
+          >
+            <p className="eyebrow mb-3">{p.featured ? `${p.name} · Most popular` : p.name}</p>
+            <p className="text-4xl font-bold tracking-tight">
+              <span className="text-base font-medium text-muted-foreground">from </span>
+              {p.price}
+            </p>
+            <p className="mt-1 text-sm text-subtle">Usually {p.timeline}</p>
+            <p className="mt-4 text-muted-foreground">{p.bestFor}</p>
+            <ul className="mt-5 space-y-2.5">
+              {p.features.map((f) => (
+                <li key={f} className="flex gap-2.5">
+                  <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary-ink" />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="case" className="pb-20">
+      <SectionHeading title="Recent work: VNS Caregivers" description="A home care agency in Woodbridge, CT, and my family's business." />
+      <div className="surface-card grid gap-8 px-6 py-7 md:grid-cols-[1.2fr_1fr] md:px-8" data-reveal>
+        <div>
+          <h3 id="case" className="text-xl font-semibold tracking-tight">
+            From an old Weebly site to a site that runs the office
+          </h3>
+          <p className="mt-3 text-muted-foreground">
+            The agency's readers are mostly families of older adults, so the redesign puts clarity first. Behind it, the
+            office now hires, onboards and signs paperwork online. It's an Operations package, built and running on
+            Cloudflare.
+          </p>
+          <a
+            href="https://vnscaregivers.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-5 inline-flex items-center gap-1 font-medium text-primary-ink"
+          >
+            Visit vnscaregivers.com
+            <span className="sr-only"> (opens in a new tab)</span>
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
+        </div>
+        <ul className="space-y-2.5">
+          {vnsHighlights.map((h) => (
+            <li key={h} className="flex gap-2.5">
+              <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary-ink" />
+              <span>{h}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section className="grid gap-12 pb-20 lg:grid-cols-2">
+      <div>
+        <SectionHeading title="Add-ons" description="Add any of these to a package." />
+        <ul className="divide-y divide-border border-y border-border">
+          {addOns.map((a) => (
+            <li key={a.name} className="flex items-baseline justify-between gap-4 py-3">
+              <span className="font-medium">{a.name}</span>
+              <span className="shrink-0 text-muted-foreground">{a.price}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <SectionHeading title="Care plans" description="Optional monthly help once the site is live." />
+        <ul className="space-y-4">
+          {carePlans.map((c) => (
+            <li key={c.name} className="surface-card px-5 py-4">
+              <p className="flex items-baseline justify-between gap-4">
+                <span className="font-semibold">{c.name}</span>
+                <span className="font-semibold text-primary-ink">{c.price}</span>
+              </p>
+              <p className="mt-1 text-muted-foreground">{c.detail}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-sm text-muted-foreground">
+          You pay a few things directly, in your name: your domain (about $15–25 a year) and, if you want real mailboxes,
+          an email service such as Google Workspace. Hosting on Cloudflare is usually free at small-business size.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="how" className="pb-20">
+      <SectionHeading title="How it works" />
+      <ol className="grid gap-4 md:grid-cols-4">
+        {steps.map((s, i) => (
+          <li key={s.title} className="surface-card px-5 py-5" data-reveal data-reveal-delay={i * 70}>
+            <p className="eyebrow mb-2">Step {i + 1}</p>
+            <p className="text-lg font-semibold">{s.title}</p>
+            <p className="mt-1 text-muted-foreground">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="quote" aria-labelledby="quote-title" className="grid scroll-mt-24 gap-10 pb-24 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+      <div>
+        <h2 id="quote-title" className="text-3xl font-bold tracking-tight sm:text-4xl">
+          Get a free quote
+        </h2>
+        <p className="mt-3 text-lg text-muted-foreground">
+          Tell me a little about your business. I'll reply within a business day to set up a short call, then send a
+          written quote.
+        </p>
+      </div>
+      <div className="surface-card self-start p-6 sm:p-8">
+        <QuoteForm />
+      </div>
+    </section>
+  </Container>
+);
+
+export default WebDesignPage;

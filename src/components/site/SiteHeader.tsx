@@ -94,13 +94,13 @@ const SiteHeader = () => {
         Skip to content
       </a>
       <div className="mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-6 md:px-10">
-        <div className="flex items-center gap-10">
+        <div className="flex items-center gap-8 xl:gap-10">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5" aria-label={`${SITE_NAME}, home`}>
             <Logo className="h-8 w-8" />
             <span className="font-display font-semibold tracking-tight">{SITE_NAME}</span>
           </Link>
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-x-7">{links("inline")}</ul>
+            <ul className="flex items-center gap-x-5 xl:gap-x-7">{links("inline")}</ul>
           </nav>
         </div>
 
@@ -108,7 +108,7 @@ const SiteHeader = () => {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-            className="hidden h-10 items-center gap-2 rounded-full border border-border bg-card pl-3.5 pr-2 text-sm text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground sm:inline-flex"
+            className="hidden h-10 items-center gap-2 rounded-full border border-border bg-card pl-3.5 pr-2 text-sm text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground sm:inline-flex lg:hidden xl:inline-flex"
           >
             <Search aria-hidden="true" className="h-4 w-4" />
             Search
@@ -118,7 +118,7 @@ const SiteHeader = () => {
             type="button"
             aria-label="Search the site"
             onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-            className={`${iconButton} sm:hidden`}
+            className={`${iconButton} sm:hidden lg:inline-flex xl:hidden`}
           >
             <Search className="h-[1.1rem] w-[1.1rem]" />
           </button>

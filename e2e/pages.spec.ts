@@ -14,7 +14,7 @@ const sitemap = fs.readFileSync(path.join(process.cwd(), "dist", "sitemap.xml"),
 const pages = [...sitemap.matchAll(/<loc>https:\/\/juasoh\.com([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
 
 test("the sitemap lists the main pages", () => {
-  for (const page of ["/", "/about", "/work", "/projects", "/experience", "/contact", "/status"]) {
+  for (const page of ["/", "/about", "/work", "/projects", "/experience", "/web-design", "/contact", "/status"]) {
     expect(pages).toContain(page);
   }
   expect(pages).not.toContain("/inbox");

@@ -13,6 +13,7 @@ export const routes = [
   ...caseStudies.map((study) => `/work/${study.slug}`),
   "/projects",
   "/experience",
+  "/web-design",
   "/contact",
   "/status",
 ];

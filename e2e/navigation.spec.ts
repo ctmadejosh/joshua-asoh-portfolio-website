@@ -3,16 +3,24 @@ import { fakeLiveServices } from "./fakes";
 
 /** The main menu: every main page is reachable, and the admin sign-in is too. */
 
-const MAIN_PAGES = ["About", "Work", "Projects", "Experience", "Status", "Contact"];
+const MAIN_PAGES: [name: string, path: string][] = [
+  ["About", "/about"],
+  ["Work", "/work"],
+  ["Projects", "/projects"],
+  ["Experience", "/experience"],
+  ["Websites", "/web-design"],
+  ["Status", "/status"],
+  ["Contact", "/contact"],
+];
 
 test("every main page is in the menu and opens", async ({ page, isMobile }) => {
   await fakeLiveServices(page);
   await page.goto("/");
-  for (const name of MAIN_PAGES) {
+  for (const [name, path] of MAIN_PAGES) {
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
     await expect(page.locator("h1").first()).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`));
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
   }
 });
 
