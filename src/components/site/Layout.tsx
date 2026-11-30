@@ -4,6 +4,7 @@ import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 import { useScrollReveal } from "./useScrollReveal";
 import CommandPalette from "./CommandPalette";
+import NextPageLink from "./NextPageLink";
 import { initAnalytics, trackPageView } from "@/lib/analytics";
 import { captureAttribution } from "@/lib/attribution";
 
@@ -39,6 +40,7 @@ const Layout = () => {
       <SiteHeader />
       <main id="main" className="flex-1">
         <Outlet />
+        <NextPageLink />
       </main>
       <SiteFooter />
       <CommandPalette />
