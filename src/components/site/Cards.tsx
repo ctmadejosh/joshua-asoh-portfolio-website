@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { readingMinutes, type CaseStudy } from "@/data/work";
 import FlowDiagram from "./FlowDiagram";
-import type { Project } from "@/data/projects";
+import type { Project, ProjectLink, ProjectStatus } from "@/data/projects";
 
 export const PageIntro = ({
   eyebrow,
@@ -77,13 +77,31 @@ export const CaseStudyCard = ({ study, index = 0 }: { study: CaseStudy; index?: 
   </Link>
 );
 
+const STATUS_STYLES: Record<ProjectStatus, { badge: string; dot: string; title: string }> = {
+  Live: { badge: "bg-primary-surface text-primary-ink", dot: "bg-primary", title: "Running now" },
+  Beta: { badge: "border border-border-strong text-muted-foreground", dot: "bg-signal", title: "Working, still changing" },
+};
+
+export const StatusBadge = ({ status }: { status: ProjectStatus }) => (
+  <span className={`status-badge ${STATUS_STYLES[status].badge}`} title={STATUS_STYLES[status].title}>
+    <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${STATUS_STYLES[status].dot}`} />
+    {status}
+  </span>
+);
+
+const linkLabel = (link: ProjectLink) =>
+  link.label ?? (link.kind === "site" ? "Visit the site" : "View the code on GitHub");
+
 export const ProjectCard = ({ project, index = 0 }: { project: Project; index?: number }) => (
   <article
     data-reveal
     data-reveal-delay={index * 70}
     className="surface-card flex h-full flex-col px-6 py-6 hover:border-border-strong"
   >
-    <p className="eyebrow mb-3">{project.context}</p>
+    <div className="mb-3 flex items-start justify-between gap-3">
+      <p className="eyebrow pt-0.5">{project.context}</p>
+      {project.status && <StatusBadge status={project.status} />}
+    </div>
     <h3 className="text-xl font-semibold tracking-tight">{project.title}</h3>
     <p className="mt-2 text-muted-foreground">{project.description}</p>
     <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
@@ -93,26 +111,28 @@ export const ProjectCard = ({ project, index = 0 }: { project: Project; index?: 
         </li>
       ))}
     </ul>
-    {project.caseStudy && (
-      <Link
-        to={`/work/${project.caseStudy}`}
-        className="group mt-auto inline-flex items-center gap-1 pt-6 text-sm font-medium text-primary-ink"
-      >
-        Read how it's built
-        <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-      </Link>
-    )}
-    {project.link && (
-      <a
-        href={project.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`group inline-flex items-center gap-1 text-sm font-medium text-primary-ink ${project.caseStudy ? "pt-2" : "mt-auto pt-6"}`}
-      >
-        {project.linkLabel ?? "View the code on GitHub"}
-        <span className="sr-only"> (opens in a new tab)</span>
-        <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-      </a>
+    {(project.caseStudy || project.links?.length) && (
+      <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6 text-sm font-medium text-primary-ink">
+        {project.caseStudy && (
+          <Link to={`/work/${project.caseStudy}`} className="group inline-flex items-center gap-1">
+            Read how it's built
+            <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        )}
+        {project.links?.map((link) => (
+          <a
+            key={link.url}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1"
+          >
+            {linkLabel(link)}
+            <span className="sr-only"> (opens in a new tab)</span>
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
+        ))}
+      </div>
     )}
   </article>
 );
