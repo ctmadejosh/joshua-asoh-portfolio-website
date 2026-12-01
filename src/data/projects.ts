@@ -55,6 +55,7 @@ export const projects: Project[] = [
     description:
       "A toolkit for AI-assisted development: reusable agent skills for repo scanning, shipping changes, docs, tests, and releases, plus instruction files that act as guardrails.",
     stack: ["Node.js", "Agent skills"],
+    status: "Live",
     links: [{ kind: "source", url: "https://github.com/ctmadejosh/ai-tools" }],
   },
   {
