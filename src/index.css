@@ -147,6 +147,11 @@
     @apply rounded-full border border-border-strong px-2.5 py-1 text-xs text-muted-foreground;
   }
 
+  /* "Live" / "Beta" on project cards. The dot is decorative; the word carries it. */
+  .status-badge {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
   /* Faint engineering-paper grid behind the hero. */
   .bg-grid {
     background-image:

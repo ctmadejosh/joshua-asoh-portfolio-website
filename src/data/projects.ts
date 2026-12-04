@@ -3,10 +3,24 @@ export type Project = {
   context: string;
   description: string;
   stack: string[];
-  link?: string;
-  /** Link text; defaults to "View the code on GitHub". */
-  linkLabel?: string;
+  /**
+   * Whether the project is running today. "Live" means anyone can use it now;
+   * "Beta" means it works but is still changing. Leave it out for finished or
+   * one-off work (a hackathon entry, a code sample) so the badge never overstates.
+   */
+  status?: ProjectStatus;
+  /** Outbound links, in order: the live site or demo first, then the source. */
+  links?: ProjectLink[];
   caseStudy?: string;
+};
+
+export type ProjectStatus = "Live" | "Beta";
+
+export type ProjectLink = {
+  kind: "site" | "source";
+  url: string;
+  /** Defaults to "Visit the site" or "View the code on GitHub". */
+  label?: string;
 };
 
 export const projects: Project[] = [
@@ -16,8 +30,8 @@ export const projects: Project[] = [
     description:
       "A redesign of my parents' home care agency site, moved off Weebly to a static site on Cloudflare Workers. Built for readers over 60: large type, the phone number on every screen, mega menus, a caregiver portal, and a documented design system.",
     stack: ["HTML/CSS", "JavaScript", "Cloudflare Workers", "Design system"],
-    link: "https://vnscaregivers.com",
-    linkLabel: "Visit the site",
+    status: "Live",
+    links: [{ kind: "site", url: "https://vnscaregivers.com" }],
   },
   {
     title: "AI-Powered Lead Generation",
@@ -25,7 +39,7 @@ export const projects: Project[] = [
     description:
       "Lead generation and outreach automation for a home care agency. It finds caregiving-related Reddit posts, scores them with AI, and logs leads and outreach in Airtable.",
     stack: ["Python", "OpenAI", "PRAW", "Airtable"],
-    link: "https://github.com/ctmadejosh/AI-Powered-Lead-Generation",
+    links: [{ kind: "source", url: "https://github.com/ctmadejosh/AI-Powered-Lead-Generation" }],
   },
   {
     title: "Kate AI",
@@ -33,7 +47,7 @@ export const projects: Project[] = [
     description:
       "A Streamlit smart portfolio manager built for the hackathon that closed a two-week externship with 15 selected participants. It uses FactSet and news data to answer questions about stocks and portfolios.",
     stack: ["Python", "AI/ML", "Streamlit"],
-    link: "https://github.com/ctmadejosh/MESH-Hackathon",
+    links: [{ kind: "source", url: "https://github.com/ctmadejosh/MESH-Hackathon" }],
   },
   {
     title: "AI Tools",
@@ -41,7 +55,8 @@ export const projects: Project[] = [
     description:
       "A toolkit for AI-assisted development: reusable agent skills for repo scanning, shipping changes, docs, tests, and releases, plus instruction files that act as guardrails.",
     stack: ["Node.js", "Agent skills"],
-    link: "https://github.com/ctmadejosh/ai-tools",
+    status: "Live",
+    links: [{ kind: "source", url: "https://github.com/ctmadejosh/ai-tools" }],
   },
   {
     title: "This website",
@@ -49,7 +64,8 @@ export const projects: Project[] = [
     description:
       "A pre-rendered React and TypeScript site on Cloudflare Workers, with a serverless AWS contact backend in Terraform (Lambda, API Gateway, DynamoDB, SES) and CI/CD in GitHub Actions.",
     stack: ["React", "TypeScript", "Cloudflare Workers", "AWS", "Terraform", "GitHub Actions"],
-    link: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website",
+    status: "Live",
+    links: [{ kind: "source", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website" }],
     caseStudy: "this-website",
   },
 ];
