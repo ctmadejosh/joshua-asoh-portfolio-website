@@ -19,6 +19,8 @@ export type CaseStudy = {
   lede: string;
   role: string;
   period: string;
+  /** When the case study went up on this site (YYYY-MM-DD), for /notes and the RSS feed. */
+  published: string;
   stack: string[];
   facts: { value: string; label: string }[];
   /** Three-line summary shown above the full story. */
@@ -39,6 +41,7 @@ export const caseStudies: CaseStudy[] = [
       "ATLAS puts onboarding, builds, policy, telemetry, and AI tooling for The Hartford's engineers in one place: a CLI, a desktop agent, and IDE extensions. I build across all three, plus the telemetry behind them.",
     role: "Platform Engineer, Tech & Ops Leadership Development Program",
     period: "January 2026 – present",
+    published: "2026-11-12",
     stack: ["Platform CLI", "Desktop agent", "VS Code extension", "OpenTelemetry", "Amazon EventBridge", "DynamoDB", "Harness", "Integration testing"],
     facts: [
       { value: "4,000+", label: "Engineers on the platform (team figure)" },
@@ -133,6 +136,7 @@ export const caseStudies: CaseStudy[] = [
       "A CEO-sponsored initiative to cut the time from an engineer's hire date to their first commit. I built parts of the day-one path, turned its guides into narrated videos, and onboarded people through it.",
     role: "Platform Engineer, Tech & Ops Leadership Development Program",
     period: "2026",
+    published: "2026-11-12",
     stack: ["Platform CLI", "Desktop agent", "VS Code", "Harness", "Generative AI", "Atlas Studio"],
     facts: [
       { value: "40+ days", label: "Hire to first commit, before (team baseline)" },
@@ -213,6 +217,7 @@ export const caseStudies: CaseStudy[] = [
       "juasoh.com is a pre-rendered React site on Cloudflare, with a serverless contact backend on AWS defined in Terraform, CI/CD in GitHub Actions, and analytics that show where visitors come from.",
     role: "Designer and engineer (solo)",
     period: "2026 – present",
+    published: "2026-11-14",
     stack: [
       "React 18",
       "TypeScript",
@@ -313,6 +318,7 @@ export const caseStudies: CaseStudy[] = [
       "A retrieval-augmented chatbot on Claude 3.5 Sonnet and AWS Bedrock that answers engineers' questions from internal documentation.",
     role: "Tech & Ops LDP Intern, Cloud and Reliability Engineer",
     period: "May – August 2025",
+    published: "2026-11-12",
     stack: ["AWS Bedrock", "Claude 3.5 Sonnet", "RAG", "ECS", "Lambda", "S3", "Terraform", "Angular"],
     facts: [
       { value: "1–2 hrs", label: "Saved per documentation lookup" },
@@ -369,6 +375,7 @@ export const caseStudies: CaseStudy[] = [
       "A barcode-driven inventory system for biological samples and a BSL2 chemical inventory, built during a lab software internship.",
     role: "Lab Software Developer Intern",
     period: "October – December 2023",
+    published: "2026-11-12",
     stack: ["Python", "Neptyne", "Barcodes"],
     facts: [
       { value: "1,600+", label: "Biological samples tracked" },

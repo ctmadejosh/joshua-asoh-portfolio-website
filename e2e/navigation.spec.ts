@@ -6,6 +6,7 @@ import { fakeLiveServices } from "./fakes";
 const MAIN_PAGES: [name: string, path: string][] = [
   ["About", "/about"],
   ["Work", "/work"],
+  ["Notes", "/notes"],
   ["Projects", "/projects"],
   ["Experience", "/experience"],
   ["Websites", "/web-design"],

@@ -6,6 +6,7 @@ import Work from "./pages/Work";
 import AboutPage from "./pages/AboutPage";
 import CaseStudy from "./pages/CaseStudy";
 import ProjectsPage from "./pages/ProjectsPage";
+import NotesPage from "./pages/NotesPage";
 import ExperiencePage from "./pages/ExperiencePage";
 import ContactPage from "./pages/ContactPage";
 import InboxPage from "./pages/InboxPage";
@@ -23,6 +24,7 @@ const App = () => (
         <Route path="/about" element={<AboutPage />} />
         <Route path="/work" element={<Work />} />
         <Route path="/work/:slug" element={<CaseStudy />} />
+        <Route path="/notes" element={<NotesPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/experience" element={<ExperiencePage />} />
         <Route path="/web-design" element={<WebDesignPage />} />

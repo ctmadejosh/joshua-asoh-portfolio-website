@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const SITE_URL = "https://juasoh.com";
 
-const { render, routes, privateRoutes = [] } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.js")).href);
+const { render, routes, privateRoutes = [], feed } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.js")).href);
 const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 
 const escapeAttr = (value) =>
@@ -88,3 +88,34 @@ ${routes
 `;
 fs.writeFileSync(path.join(dist, "sitemap.xml"), sitemap);
 console.log(`wrote dist/sitemap.xml (${routes.length} URLs)`);
+
+// RSS 2.0 feed of /notes. Dates are noon UTC so no reader shifts them a day.
+const escapeXml = (value) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const rssDate = (iso) => new Date(`${iso}T12:00:00Z`).toUTCString();
+const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${escapeXml(feed.title)}</title>
+    <link>${SITE_URL}/notes</link>
+    <description>${escapeXml(feed.description)}</description>
+    <language>en-us</language>
+    <atom:link href="${SITE_URL}${feed.path}" rel="self" type="application/rss+xml" />
+    <lastBuildDate>${rssDate(feed.items[0].published)}</lastBuildDate>
+${feed.items
+  .map(
+    (item) => `    <item>
+      <title>${escapeXml(item.title)}</title>
+      <link>${SITE_URL}${item.path}</link>
+      <guid isPermaLink="true">${SITE_URL}${item.path}</guid>
+      <pubDate>${rssDate(item.published)}</pubDate>
+      <category>${escapeXml(item.kind)}</category>
+      <description>${escapeXml(item.summary)}</description>
+    </item>`
+  )
+  .join("\n")}
+  </channel>
+</rss>
+`;
+fs.writeFileSync(path.join(dist, feed.path.slice(1)), rss);
+console.log(`wrote dist${feed.path} (${feed.items.length} items)`);
