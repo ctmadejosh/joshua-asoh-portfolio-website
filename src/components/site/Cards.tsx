@@ -138,5 +138,5 @@ export const ProjectCard = ({ project, index = 0 }: { project: Project; index?: 
 );
 
 export const Container = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <div className={`mx-auto max-w-site px-6 md:px-10 ${className}`}>{children}</div>
+  <div className={`mx-auto max-w-site px-6 md:px-10 2xl:px-12 ${className}`}>{children}</div>
 );

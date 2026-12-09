@@ -93,7 +93,7 @@ const SiteHeader = () => {
       >
         Skip to content
       </a>
-      <div className="mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-6 md:px-10">
+      <div className="mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-6 md:px-10 2xl:px-12">
         <div className="flex items-center gap-8 xl:gap-10">
           <Link to="/" className="group flex shrink-0 items-center gap-2.5" aria-label={`${SITE_NAME}, home`}>
             <Logo className="h-8 w-8" />

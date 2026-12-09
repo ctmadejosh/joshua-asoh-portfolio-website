@@ -6,6 +6,22 @@
    (`bg-card/70`). Light is the default; `.dark` on <html> swaps the set. The
    inline script in index.html picks the theme before first paint. */
 @layer base {
+  /* Page width. 72rem up to large laptops, then wider on big monitors so the
+     layout fills the screen instead of floating in a narrow column. */
+  :root {
+    --site-max: 72rem;
+  }
+  @media (min-width: 1536px) {
+    :root {
+      --site-max: 84rem;
+    }
+  }
+  @media (min-width: 1800px) {
+    :root {
+      --site-max: 94rem;
+    }
+  }
+
   :root {
     --background: 40 30% 97%;
     --foreground: 224 38% 11%;
