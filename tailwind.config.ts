@@ -83,7 +83,7 @@ export default {
 				sm: 'calc(var(--radius) - 4px)'
 			},
 			maxWidth: {
-				site: '72rem'
+				site: 'var(--site-max)'
 			},
 			keyframes: {
 				'accordion-down': {

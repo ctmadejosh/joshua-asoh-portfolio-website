@@ -84,14 +84,14 @@ const Home = () => {
                 <span className="font-normal text-subtle">Platform Engineer · The Hartford</span>
               </h1>
             </div>
-            <p className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.03em] [text-wrap:balance] sm:text-6xl lg:text-[4.25rem]">
+            <p className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.03em] [text-wrap:balance] sm:text-6xl lg:text-[4.25rem] 2xl:text-[4.75rem]">
               I build the pipelines and tools{" "}
               <span className="text-primary-ink underline decoration-signal decoration-[0.09em] underline-offset-[0.14em] [text-decoration-skip-ink:none]">
                 engineers ship with
               </span>
               .
             </p>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-7 max-w-xl text-lg 2xl:max-w-2xl leading-relaxed text-muted-foreground">
               I'm a platform engineer at The Hartford, building ATLAS, a developer platform used by
               4,000+ engineers (as of November 2026): its CLI, desktop agent, VS Code extension, and
               self-service onboarding. Before
@@ -279,10 +279,10 @@ const Home = () => {
             description={`${experiences.length} roles since 2022. The three most recent:`}
             action={{ label: "Full experience", to: "/experience" }}
           />
-          <ol className="relative border-l border-border pl-6" data-reveal>
+          <ol className="relative border-l border-border pl-6 lg:grid lg:grid-cols-3 lg:gap-8 lg:border-l-0 lg:border-t lg:pl-0 lg:pt-6" data-reveal>
             {experiences.slice(0, 3).map((exp) => (
-              <li key={exp.title + exp.period} className="relative pb-8 last:pb-0">
-                <span aria-hidden="true" className="absolute -left-[1.85rem] top-1.5 h-3 w-3 rounded-full border-2 border-primary bg-background" />
+              <li key={exp.title + exp.period} className="relative pb-8 last:pb-0 lg:pb-0">
+                <span aria-hidden="true" className="absolute -left-[1.85rem] top-1.5 h-3 w-3 lg:-top-[1.95rem] lg:left-0 rounded-full border-2 border-primary bg-background" />
                 <p className="text-sm text-subtle">{exp.period}</p>
                 <h3 className="mt-0.5 font-display text-lg font-semibold">{exp.title}</h3>
                 <p className="text-muted-foreground">{exp.company}</p>
