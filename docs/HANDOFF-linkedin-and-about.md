@@ -21,7 +21,7 @@
 2. **Shortlist** about 6–9 strong photos and **show Joshua the list before downloading**: what each is, and the post or role it came from. He picks.
 3. **Save and process** them:
    - **Location:** `src/assets/gallery/` (`kebab-case.jpg`).
-   - **Size:** resize so the long edge is ≤1600px, JPEG quality around 82, progressive. The repo's `hero-portrait2.jpg` and `hero-portrait3.jpg` are 25 MB originals; never import those directly.
+   - **Size:** resize so the long edge is ≤1600px, JPEG quality around 82, progressive. Keep full-size camera originals out of the repo; add only the resized file.
    - **Tooling:** Python/PIL is fine for this (`ImageOps.exif_transpose`, then `thumbnail`, then `save(quality=82, optimize=True, progressive=True)`).
 4. **Add a `gallery` array to `src/data/about.ts`**, for example:
    `{ src: "/src/assets/gallery/x.jpg" (import it), alt: string, caption: string, date?: string }`.
