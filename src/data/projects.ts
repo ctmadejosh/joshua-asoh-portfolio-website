@@ -34,6 +34,23 @@ export const projects: Project[] = [
     links: [{ kind: "site", url: "https://vnscaregivers.com" }],
   },
   {
+    title: "AgentFlow",
+    context: "Personal learning project, 2026",
+    description:
+      "A multi-agent workflow platform I'm building to learn agent architecture. A policy router sends each request to the right agent, a DAG orchestrator runs multi-step workflows in parallel with timeouts and fallbacks, and every decision is traced. It calls three free public APIs and runs on a mock LLM by default, with Claude as an option.",
+    stack: ["Python", "FastAPI", "asyncio", "Anthropic API", "pytest"],
+    status: "Beta",
+  },
+  {
+    title: "Rosewood Rounds",
+    context: "Personal, 2026",
+    description:
+      "A cozy, original browser game for nursing students. You walk a small town as a doctor, visit patients, work out what's causing their symptoms, and give an SBAR handoff, with NCLEX-style questions along the way. Built phone-first; it can turn your own class notes (PDF or Word) into practice, all in the browser, with progress saved on the device.",
+    stack: ["JavaScript", "HTML Canvas", "pdf.js", "Cloudflare Workers"],
+    status: "Live",
+    links: [{ kind: "site", url: "https://nursing.juasoh.com", label: "Play it" }],
+  },
+  {
     title: "AI-Powered Lead Generation",
     context: "Personal",
     description:

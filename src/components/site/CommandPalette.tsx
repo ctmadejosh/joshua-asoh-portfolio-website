@@ -12,7 +12,7 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { caseStudies } from "@/data/work";
-import { ADMIN_PATH, EMAIL, GITHUB_URL, LINKEDIN_URL, NAV_PAGES, RESUME_PATH } from "@/data/site";
+import { ADMIN_PATH, EMAIL, FOOTER_PAGES, GITHUB_URL, LINKEDIN_URL, NAV_PAGES, RESUME_PATH } from "@/data/site";
 import { setTheme, useIsDark } from "@/lib/theme";
 import { trackEvent } from "@/lib/analytics";
 
@@ -73,7 +73,7 @@ const CommandPalette = () => {
           <CommandItem onSelect={() => run(() => navigate("/"))}>
             <Home /> Home
           </CommandItem>
-          {NAV_PAGES.map((page) => (
+          {[...NAV_PAGES, ...FOOTER_PAGES].map((page) => (
             <CommandItem key={page.to} onSelect={() => run(() => navigate(page.to))}>
               <Search /> {page.label}
             </CommandItem>
