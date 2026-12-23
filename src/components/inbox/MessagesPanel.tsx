@@ -10,6 +10,8 @@ type Message = {
   subject: string;
   message: string;
   source: string;
+  /** Empty for normal messages; e.g. "pitch:seo,placeholder_subject" for likely spam (not emailed). */
+  spam_reasons?: string;
 };
 
 const formatDate = (iso: string) => {
@@ -107,6 +109,11 @@ const MessagesPanel = ({ onSignedOut }: { onSignedOut: (note: string) => void })
               <p className="mt-1 text-sm text-muted-foreground">
                 {m.user_name} &lt;{m.user_email}&gt;
                 {m.source && <span className="chip ml-2">from {m.source}</span>}
+                {m.spam_reasons && (
+                  <span className="chip ml-2 text-destructive" title={`Not emailed: ${m.spam_reasons}`}>
+                    Likely spam
+                  </span>
+                )}
               </p>
               <p className="mt-4 whitespace-pre-wrap break-words">{m.message}</p>
               <div className="mt-5 flex flex-wrap gap-3">

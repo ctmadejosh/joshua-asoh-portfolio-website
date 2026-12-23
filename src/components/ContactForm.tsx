@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Mail, Send } from "lucide-react";
 import { CONTACT_API_URL, EMAIL } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
@@ -29,6 +29,12 @@ const mailtoFor = (f: Fields) =>
 
 const ContactForm: React.FC = () => {
   const form = useRef<HTMLFormElement>(null);
+  // When the form appeared. The API treats a message sent within a few
+  // seconds of that as a bot (people need longer than that to type).
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "invalid" | "failed">("idle");
   const [fallback, setFallback] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -63,7 +69,8 @@ const ContactForm: React.FC = () => {
         headers: { "Content-Type": "application/json" },
         // `company` is the honeypot; the API quietly drops messages that fill it.
         // `source` is where the visit began (e.g. "linkedin"), so the email says so.
-        body: JSON.stringify({ ...fields, company, source: captureAttribution().source }),
+        // `elapsed_ms` is how long the form was open, for the API's spam filter.
+        body: JSON.stringify({ ...fields, company, source: captureAttribution().source, elapsed_ms: Date.now() - shownAt.current }),
         signal: controller.signal,
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: string[] };

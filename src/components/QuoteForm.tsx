@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Mail, Send } from "lucide-react";
 import { CONTACT_API_URL, EMAIL } from "@/data/site";
 import { packages } from "@/data/webDesign";
@@ -20,6 +20,12 @@ const TIMEOUT_MS = 10_000;
 
 const QuoteForm: React.FC = () => {
   const form = useRef<HTMLFormElement>(null);
+  // When the form appeared. The API treats a message sent within a few
+  // seconds of that as a bot (people need longer than that to type).
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "invalid" | "failed">("idle");
   const [fallback, setFallback] = useState<string | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -59,7 +65,7 @@ const QuoteForm: React.FC = () => {
       const res = await fetch(CONTACT_API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_name, user_email, subject, message, company: get("company"), source: captureAttribution().source }),
+        body: JSON.stringify({ user_name, user_email, subject, message, company: get("company"), source: captureAttribution().source, elapsed_ms: Date.now() - shownAt.current }),
         signal: controller.signal,
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: string[] };
