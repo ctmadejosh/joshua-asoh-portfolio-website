@@ -47,8 +47,9 @@ It gives the backend a public HTTPS address (`aws.juasoh.com`) and does the bori
 `handler.py` runs only when a request arrives. You pay per request, not for a server sitting idle. On `POST /contact` it:
 1. **Checks the honeypot:** a hidden field people never fill in. If a bot filled it, the function answers "success" (so the bot doesn't learn) and does nothing.
 2. **Validates:** all fields required and trimmed, length limits, a sane email address, no line breaks in the name or subject. That last one blocks *email header injection*, where an attacker sneaks extra headers like `Bcc:` into the email.
-3. **Saves to DynamoDB first, then emails.** If SES has a problem, the message is still safe. The failure is logged as `EMAIL_SEND_FAILED`, which triggers an alarm.
-4. **Never leaks internals:** any unexpected error returns a generic 500, and the stack trace goes only to the logs.
+3. **Scores it for spam:** the honeypot misses outreach services that paste the same pitch into real contact forms ("your site isn't ranking on Google, reply with your number"). Each cold-pitch pattern (SEO, ranking claims, asking for a phone number, backlinks, a "review of your website"...) adds a point, and so do a placeholder subject like "subject" and more than 3 links. A form sent under 3 seconds after it appeared (`elapsed_ms`, sent by the website) adds two. At 2 points the message is saved with its `spam_reasons` and shown in `/inbox` as *Likely spam*, logged as `SPAM_FILTERED`, and **not emailed**. Quote requests skip the pitch patterns, since a client can fairly mention SEO for their own site.
+4. **Saves to DynamoDB first, then emails.** If SES has a problem, the message is still safe. The failure is logged as `EMAIL_SEND_FAILED`, which triggers an alarm.
+5. **Never leaks internals:** any unexpected error returns a generic 500, and the stack trace goes only to the logs.
 
 Settings worth knowing: **Python 3.13**, **ARM (Graviton)** (about 20% cheaper than x86), **128 MB** memory (the minimum), a **10 s** timeout, and **X-Ray tracing** (a timing breakdown of every request: API Gateway → Lambda → DynamoDB/SES).
 
