@@ -34,6 +34,8 @@ test("a message is sent to the API with its source", async ({ page }) => {
     source: "github", // from ?ref=github
     company: "", // the honeypot stays empty for people
   });
+  // How long the form was open, for the API's "sent too fast" spam check.
+  expect(typeof (sent as unknown as { elapsed_ms: unknown }).elapsed_ms).toBe("number");
 });
 
 test("validation errors from the API are shown", async ({ page }) => {

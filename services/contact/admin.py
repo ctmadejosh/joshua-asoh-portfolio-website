@@ -38,7 +38,8 @@ logger.setLevel(logging.INFO)
 
 # Fields returned to the inbox. The visitor's IP and user agent stay in
 # DynamoDB for abuse investigations but aren't sent to the browser.
-FIELDS = ("id", "created_at", "user_name", "user_email", "subject", "message", "source")
+# spam_reasons is empty for normal messages, e.g. "pitch:seo,placeholder_subject" for spam.
+FIELDS = ("id", "created_at", "user_name", "user_email", "subject", "message", "source", "spam_reasons")
 # Message IDs are UUIDs created by handler.py.
 ID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 # A contact form gets a handful of messages; this cap just bounds the response.

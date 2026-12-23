@@ -6,6 +6,9 @@ API Gateway (HTTP API) calls this Lambda function for two routes:
   POST /contact  ->  validates the message, saves it to DynamoDB, and emails
                      it to Joshua through SES with Reply-To set to the visitor
 
+Messages that look like cold sales pitches (see spam_reasons) are still saved,
+so they show up in the /inbox marked "Likely spam", but they are not emailed.
+
 The message is saved *before* the email is sent, so a temporary SES problem
 never loses a message. An email failure is logged as EMAIL_SEND_FAILED, which
 a CloudWatch metric filter turns into an alarm (see infra/contact/monitoring.tf).
@@ -37,6 +40,35 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 # ?ref=, or the referring site). Untrusted, so it's reduced to a short slug.
 SOURCE_RE = re.compile(r"[^a-z0-9._-]")
 MAX_BODY_BYTES = 16_000
+
+# --- Spam filter -------------------------------------------------------------
+# The honeypot stops dumb bots. It doesn't stop the outreach services that
+# paste the same pitch into thousands of real contact forms ("your site isn't
+# ranking on Google, reply with your phone number"). These patterns describe
+# that kind of pitch. Each one that matches adds a point; so do a placeholder
+# subject and a form sent faster than a person can type. A message with
+# SPAM_THRESHOLD points or more is kept in the inbox but not emailed, so one
+# odd word in a real message is never enough on its own.
+PITCH_PATTERNS = {
+    "seo": r"\bseo\b|search engine optimi[sz]ation",
+    "ranking_claim": r"\b(?:not|isn'?t|aren'?t)\s+(?:ranking|showing up|visible|indexed)"
+    r"|first page of (?:google|bing)|top of (?:google|bing)|rank(?:ing)? (?:higher |well )?on (?:google|bing)",
+    "asks_for_phone": r"\b(?:reply|respond|send|share)\b.{0,30}\b(?:your|ur)\s+"
+    r"(?:contact|phone|mobile|cell|whatsapp)(?:\s+(?:number|no))?",
+    "competitors": r"\byour competitors\b|\blost (?:customers|clients|leads)\b",
+    "link_selling": r"\bbacklinks?\b|\blink[- ]building\b|\bguest posts?\b",
+    "design_pitch": r"\b(?:redesign|revamp)\s+your (?:website|site)\b|\bweb (?:design|development) services\b",
+    "lead_gen": r"\blead generation\b|\bmore (?:traffic|leads|sales) (?:to|for) your\b",
+    "site_audit": r"\b(?:our|my|a quick) (?:review|audit|analysis|look) (?:of|at) your (?:website|site)\b",
+}
+_PITCH_RES = {name: re.compile(rx, re.IGNORECASE) for name, rx in PITCH_PATTERNS.items()}
+# Subjects that are just the field's own name or a test, typed by a script.
+PLACEHOLDER_SUBJECTS = {"subject", "your subject", "test", "no subject", "(no subject)", "title"}
+# The forms send how long the visitor had the page open before sending.
+# Nobody reads the page and writes a message in under 3 seconds.
+MIN_FILL_MS = 3_000
+URL_RE = re.compile(r"https?://|www\.", re.IGNORECASE)
+SPAM_THRESHOLD = 2
 
 # boto3 clients are created on first use, not at import time, so tests can
 # swap in fakes and cold starts don't pay for clients a route doesn't need.
@@ -109,6 +141,39 @@ def clean_source(value: Any) -> str:
     return slug or "unknown"
 
 
+def spam_reasons(clean: dict[str, str], data: dict[str, Any]) -> list[str]:
+    """Return why this message looks like spam (empty list = looks fine).
+
+    Only returns reasons once they add up to SPAM_THRESHOLD points.
+    """
+    reasons: list[str] = []
+    points = 0
+
+    text = f"{clean['subject']}\n{clean['message']}"
+    # Quote requests from the /web-design form can fairly mention SEO or a
+    # redesign of *their* site, so the pitch patterns don't apply to them.
+    if not clean["subject"].lower().startswith("website quote:"):
+        for name, rx in _PITCH_RES.items():
+            if rx.search(text):
+                reasons.append(f"pitch:{name}")
+                points += 1
+
+    if clean["subject"].strip().lower() in PLACEHOLDER_SUBJECTS:
+        reasons.append("placeholder_subject")
+        points += 1
+
+    elapsed = data.get("elapsed_ms")
+    if isinstance(elapsed, (int, float)) and not isinstance(elapsed, bool) and 0 <= elapsed < MIN_FILL_MS:
+        reasons.append("sent_too_fast")
+        points += SPAM_THRESHOLD  # on its own, enough
+
+    if len(URL_RE.findall(clean["message"])) > 3:
+        reasons.append("many_links")
+        points += 1
+
+    return reasons if points >= SPAM_THRESHOLD else []
+
+
 def _send_email(record: dict[str, str]) -> None:
     body = (
         f"New message from juasoh.com\n\n"
@@ -157,9 +222,18 @@ def handle_contact(event: dict[str, Any]) -> dict[str, Any]:
         "source_ip": http.get("sourceIp", ""),
         "user_agent": (http.get("userAgent") or "")[:300],
     }
+    reasons = spam_reasons(clean, data)
+    # Comma-separated, so the inbox can show it as is; empty means not spam.
+    record["spam_reasons"] = ",".join(reasons)
 
     # 1) Save first: the message is safe even if email fails.
     _table().put_item(Item=record)
+
+    # Likely spam stays in the inbox for a look, but doesn't hit the mailbox.
+    # The visitor sees the same success either way, so spammers learn nothing.
+    if reasons:
+        logger.info(json.dumps({"event": "SPAM_FILTERED", "id": record["id"], "reasons": reasons}))
+        return _response(200, {"ok": True, "id": record["id"]})
 
     # 2) Then email. A failure here is logged for the alarm, not shown to the
     #    visitor: their message is stored and will be seen.
