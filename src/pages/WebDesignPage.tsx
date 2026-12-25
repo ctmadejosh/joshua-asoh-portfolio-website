@@ -3,7 +3,7 @@ import Seo from "@/components/site/Seo";
 import QuoteForm from "@/components/QuoteForm";
 import { Container, PageIntro, SectionHeading } from "@/components/site/Cards";
 import { SITE_NAME, SITE_URL } from "@/data/site";
-import { addOns, carePlans, packages, steps, vnsHighlights } from "@/data/webDesign";
+import { addOns, monthlyCovers, packages, steps, terms, vnsHighlights } from "@/data/webDesign";
 
 const offerSchema = {
   "@context": "https://schema.org",
@@ -14,9 +14,17 @@ const offerSchema = {
   offers: packages.map((p) => ({
     "@type": "Offer",
     name: `${p.name} website`,
-    price: p.price.replace(/[^0-9]/g, ""),
-    priceCurrency: "USD",
     description: p.bestFor,
+    priceSpecification: [
+      { "@type": "UnitPriceSpecification", name: "Setup fee", price: p.price.replace(/[^0-9]/g, ""), priceCurrency: "USD" },
+      {
+        "@type": "UnitPriceSpecification",
+        name: "Monthly fee, 12-month minimum",
+        price: p.monthly.replace(/[^0-9]/g, ""),
+        priceCurrency: "USD",
+        unitCode: "MON",
+      },
+    ],
   })),
 };
 
@@ -24,14 +32,14 @@ const WebDesignPage = () => (
   <Container>
     <Seo
       title="Websites for small businesses"
-      description="Website packages from Joshua Asoh for small businesses in Connecticut: fast, accessible sites on Cloudflare, from a simple five-page site to staff portals and e-signatures."
+      description="Website plans from Joshua Asoh for small businesses in Connecticut: fast, accessible sites on Cloudflare for a small setup fee, then a monthly fee that covers hosting, edits and upkeep."
       breadcrumbs={[["Web design", "/web-design"]]}
       jsonLd={[offerSchema]}
     />
     <PageIntro eyebrow="Web design" title="Websites for small businesses.">
       I build fast, accessible websites for local businesses, and I can run the parts behind them too: forms,
-      company email, staff sign-in and paperwork. Prices below are starting points; you get a written quote before
-      any work begins.
+      company email, staff sign-in and paperwork. Every plan is a small setup fee, then a monthly fee that covers
+      hosting, edits and upkeep, with a 12-month minimum. You get a written quote before any work begins.
     </PageIntro>
     <a href="#quote" className="btn-primary mb-16">
       Get a free quote
@@ -51,10 +59,11 @@ const WebDesignPage = () => (
           >
             <p className="eyebrow mb-3">{p.featured ? `${p.name} · Most popular` : p.name}</p>
             <p className="text-4xl font-bold tracking-tight">
-              <span className="text-base font-medium text-muted-foreground">from </span>
               {p.price}
+              <span className="text-base font-medium text-muted-foreground"> setup</span>
             </p>
-            <p className="mt-1 text-sm text-subtle">Usually {p.timeline}</p>
+            <p className="mt-1 font-medium">then {p.monthly} a month</p>
+            {p.timeline && <p className="mt-1 text-sm text-subtle">Usually {p.timeline}</p>}
             <p className="mt-4 text-muted-foreground">{p.bestFor}</p>
             <ul className="mt-5 space-y-2.5">
               {p.features.map((f) => (
@@ -78,8 +87,8 @@ const WebDesignPage = () => (
           </h3>
           <p className="mt-3 text-muted-foreground">
             The agency's readers are mostly families of older adults, so the redesign puts clarity first. Behind it, the
-            office now hires, onboards and signs paperwork online. It's an Operations package, built and running on
-            Cloudflare.
+            office now hires, onboards and signs paperwork online. It's a custom build with staff and admin portals,
+            running on Cloudflare.
           </p>
           <a
             href="https://vnscaregivers.com"
@@ -116,21 +125,21 @@ const WebDesignPage = () => (
         </ul>
       </div>
       <div>
-        <SectionHeading title="Care plans" description="Optional monthly help once the site is live." />
-        <ul className="space-y-4">
-          {carePlans.map((c) => (
-            <li key={c.name} className="surface-card px-5 py-4">
-              <p className="flex items-baseline justify-between gap-4">
-                <span className="font-semibold">{c.name}</span>
-                <span className="font-semibold text-primary-ink">{c.price}</span>
-              </p>
-              <p className="mt-1 text-muted-foreground">{c.detail}</p>
+        <SectionHeading title="What the monthly fee covers" description="Included in every plan." />
+        <div className="surface-card px-5 py-4">
+          <p className="text-muted-foreground">{monthlyCovers}</p>
+        </div>
+        <ul className="mt-5 space-y-2.5">
+          {terms.map((t) => (
+            <li key={t} className="flex gap-2.5">
+              <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary-ink" />
+              <span>{t}</span>
             </li>
           ))}
         </ul>
         <p className="mt-5 text-sm text-muted-foreground">
           You pay a few things directly, in your name: your domain (about $15–25 a year) and, if you want real mailboxes,
-          an email service such as Google Workspace. Hosting on Cloudflare is usually free at small-business size.
+          an email service such as Google Workspace.
         </p>
       </div>
     </section>
