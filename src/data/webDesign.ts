@@ -1,11 +1,15 @@
 /**
- * Website packages for small businesses (the /web-design page). Prices are
- * "starting at" figures; the exact number goes in each client's quote.
+ * Website packages for small businesses (the /web-design page). Each plan is a
+ * setup fee, then a monthly fee, with a 12-month minimum. The monthly fee
+ * covers hosting, edits and upkeep, so there are no separate care plans.
  */
 export type Package = {
   name: string;
+  /** One-time setup fee. */
   price: string;
-  timeline: string;
+  /** Monthly fee, 12-month minimum. */
+  monthly: string;
+  timeline?: string;
   bestFor: string;
   features: string[];
   featured?: boolean;
@@ -14,7 +18,8 @@ export type Package = {
 export const packages: Package[] = [
   {
     name: "Starter",
-    price: "$1,500",
+    price: "$500",
+    monthly: "$100",
     timeline: "1–2 weeks",
     bestFor: "A clean, fast site that tells people who you are and how to reach you.",
     features: [
@@ -27,7 +32,8 @@ export const packages: Package[] = [
   },
   {
     name: "Business",
-    price: "$4,000",
+    price: "$1,000",
+    monthly: "$175",
     timeline: "3–5 weeks",
     bestFor: "Replacing an old site and running the business from it.",
     featured: true,
@@ -43,17 +49,15 @@ export const packages: Package[] = [
   },
   {
     name: "Operations",
-    price: "$9,000",
-    timeline: "6–10 weeks",
-    bestFor: "Businesses with staff, hiring and paperwork to manage online.",
+    price: "$1,500",
+    monthly: "$250",
+    bestFor: "Businesses that want customers to book and send forms from the site.",
     features: [
       "Everything in Business",
-      "Staff portal with secure sign-in",
-      "Admin portal with roles and permissions",
-      "Workflows: new-hire checklists, hiring pipeline, payroll calendar, IT help",
-      "Electronic signatures for your forms",
-      "A preview link for every change before it goes live",
-      "3 rounds of revisions",
+      "Online booking",
+      "More forms",
+      "More pages",
+      "Focused on the site itself, with no CRM or receptionist included",
     ],
   },
 ];
@@ -69,17 +73,22 @@ export const addOns: { name: string; price: string }[] = [
   { name: "Spanish version", price: "about 40% of the page cost" },
   { name: "Staff sign-in area", price: "from $1,500" },
   { name: "Electronic signatures", price: "from $1,500" },
+  { name: "AI receptionist for calls and common questions", price: "price not set yet" },
 ];
 
-export const carePlans: { name: string; price: string; detail: string }[] = [
-  { name: "Basic", price: "$50/mo", detail: "Monitoring, backups, security updates, spam checks and 30 minutes of small edits." },
-  { name: "Standard", price: "$150/mo", detail: "Everything in Basic, 2 hours of changes and a monthly report on visits and messages." },
-  { name: "Priority", price: "$300/mo", detail: "Same-day fixes, 5 hours of changes, and I act as your IT person." },
+/** What every plan's monthly fee covers, and the terms behind it. */
+export const monthlyCovers =
+  "Hosting, backups, security updates, spam checks and small edits. There are no separate care plans to buy.";
+
+export const terms: string[] = [
+  "12-month minimum on every plan.",
+  "The domain is in your name from day one.",
+  "If you cancel, I hand over the site files and point your domain where you want within 30 days.",
 ];
 
 export const steps: { title: string; body: string }[] = [
   { title: "Talk", body: "A free 30-minute call about your business, your customers and what the site needs to do." },
-  { title: "Quote", body: "A written quote with the scope, price and timeline. Work starts with a 50% deposit." },
+  { title: "Quote", body: "A written quote and agreement with the scope, setup fee, monthly fee and timeline." },
   { title: "Build", body: "You see a private preview link as it comes together and tell me what to change." },
   { title: "Launch", body: "I move your domain and email, turn the site on, and hand you a plain-English handbook." },
 ];
