@@ -15,6 +15,7 @@ import InboxPage from "./pages/InboxPage";
 import StatusPage from "./pages/StatusPage";
 import NotFound from "./pages/NotFound";
 import WebDesignPage from "./pages/WebDesignPage";
+import CodingPage from "./pages/CodingPage";
 
 /** Routes only; the router itself comes from main.tsx (browser) or entry-server.tsx (pre-render). */
 const App = () => (
@@ -29,6 +30,7 @@ const App = () => (
         <Route path="/notes" element={<NotesPage />} />
         <Route path="/notes/:slug" element={<PostPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/coding" element={<CodingPage />} />
         <Route path="/experience" element={<ExperiencePage />} />
         <Route path="/resume" element={<ResumePage />} />
         <Route path="/web-design" element={<WebDesignPage />} />

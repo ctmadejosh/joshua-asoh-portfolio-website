@@ -19,6 +19,7 @@ export const routes = [
   "/notes",
   ...posts.map((post) => `/notes/${post.slug}`),
   "/projects",
+  "/coding",
   "/experience",
   "/resume",
   "/web-design",
