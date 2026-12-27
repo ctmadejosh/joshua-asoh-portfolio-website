@@ -213,7 +213,7 @@ const AboutPage = () => (
         ))}
       </div>
       <p className="mt-6 text-sm text-subtle" data-reveal>
-        Certifications: {certifications.map((c) => c.name).join(" · ")}.
+        Certifications: {certifications.map((c) => (c.date === "In progress" ? `${c.name} (in progress)` : c.name)).join(" · ")}.
       </p>
     </section>
 

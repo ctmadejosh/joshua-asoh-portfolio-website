@@ -7,5 +7,5 @@
 export const NEXT_PAGES: Record<string, { to: string; label: string; blurb: string }> = {
   "/experience": { to: "/work", label: "Work", blurb: "Case studies: the problem, my part, and the outcome." },
   "/work": { to: "/projects", label: "Projects", blurb: "Things I've built on my own." },
-  "/projects": { to: "/web-design", label: "Websites", blurb: "Websites I build for small businesses." },
+  "/projects": { to: "/notes", label: "Notes", blurb: "Writing on what I'm building and learning." },
 };

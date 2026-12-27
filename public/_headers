@@ -1,0 +1,20 @@
+# Security headers for every response Cloudflare serves from dist/.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+#
+# The CSP allows only what the site actually loads: its own files, Google
+# Analytics 4 (and Cloudflare Web Analytics if it's ever switched on), the
+# contact/admin/status API at aws.juasoh.com, Cognito sign-in for /inbox, the
+# GitHub API for the status page's deploy history, and the Looker Studio embed
+# on /inbox. Fonts are self-hosted (@fontsource), so no font CDN is needed.
+#
+# The placeholder in script-src is filled in by scripts/prerender.mjs with the
+# sha256 of each inline <script> in index.html (the theme picker), so editing
+# that script never silently breaks it. Don't add 'unsafe-inline' to script-src.
+/*
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' __INLINE_SCRIPT_HASHES__ https://*.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com; font-src 'self' data:; connect-src 'self' https://aws.juasoh.com https://juasoh-inbox.auth.us-east-1.amazoncognito.com https://api.github.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://cloudflareinsights.com; frame-src https://lookerstudio.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin

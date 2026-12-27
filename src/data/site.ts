@@ -93,15 +93,25 @@ export const atlasWork = [
   },
 ] as const;
 
+/** The main menu: the career pages, kept short so it reads at a glance. */
 export const NAV_PAGES = [
   { label: "About", to: "/about" },
   { label: "Work", to: "/work" },
-  { label: "Notes", to: "/notes" },
   { label: "Projects", to: "/projects" },
   { label: "Experience", to: "/experience" },
-  { label: "Websites", to: "/web-design" },
-  { label: "Status", to: "/status" },
   { label: "Contact", to: "/contact" },
+] as const;
+
+/**
+ * Secondary pages, linked from the footer and the command palette instead of
+ * the main menu. The small-business websites page lives here so the career
+ * menu stays about the career.
+ */
+export const FOOTER_PAGES = [
+  { label: "Notes", to: "/notes" },
+  { label: "Resume", to: "/resume" },
+  { label: "Status", to: "/status" },
+  { label: "Websites for small businesses", to: "/web-design" },
 ] as const;
 
 /** The private admin page (messages, costs, analytics), behind Cognito login. */
@@ -141,7 +151,13 @@ export const education = [
   },
 ];
 
+/** Cloud first, then the rest, newest first. `date` is free text ("In progress" is fine). */
 export const certifications = [
+  {
+    name: "AWS Certified Cloud Practitioner",
+    date: "In progress",
+    description: "Studying for the AWS Cloud Practitioner exam: core AWS services, security, pricing, and support. Solutions Architect Associate is next.",
+  },
   {
     name: "Terraform for the Absolute Beginners with Labs",
     date: "August 2025",

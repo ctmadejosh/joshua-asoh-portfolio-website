@@ -4,6 +4,7 @@
 //
 // Output: dist/index.html, dist/work.html, dist/work/<slug>.html, …, plus
 // dist/404.html (served with a real 404 status) and dist/sitemap.xml.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -119,3 +120,15 @@ ${feed.items
 `;
 fs.writeFileSync(path.join(dist, feed.path.slice(1)), rss);
 console.log(`wrote dist${feed.path} (${feed.items.length} items)`);
+
+// Content-Security-Policy: allow each inline <script> in the template by its
+// hash (see public/_headers). JSON-LD blocks aren't executed, so they're skipped.
+const headersFile = path.join(dist, "_headers");
+const HASH_TOKEN = "__INLINE_SCRIPT_HASHES__";
+const headers = fs.readFileSync(headersFile, "utf8");
+if (!headers.includes(HASH_TOKEN)) throw new Error(`prerender: dist/_headers is missing ${HASH_TOKEN}`);
+const inlineHashes = [...template.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)].map(
+  (m) => `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`
+);
+fs.writeFileSync(headersFile, headers.replaceAll(HASH_TOKEN, inlineHashes.join(" ")));
+console.log(`wrote dist/_headers (${inlineHashes.length} inline script hash${inlineHashes.length === 1 ? "" : "es"})`);

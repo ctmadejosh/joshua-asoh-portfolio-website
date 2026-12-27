@@ -4,6 +4,7 @@ import { StaticRouter } from "react-router-dom/server";
 import App from "./App";
 import { HeadContext, type HeadData } from "./components/site/Seo";
 import { caseStudies } from "./data/work";
+import { posts } from "./data/posts";
 import { notes, FEED_TITLE, FEED_DESCRIPTION, RSS_PATH } from "./data/notes";
 
 /** The RSS feed's contents, written to dist/rss.xml by scripts/prerender.mjs. */
@@ -16,8 +17,10 @@ export const routes = [
   "/work",
   ...caseStudies.map((study) => `/work/${study.slug}`),
   "/notes",
+  ...posts.map((post) => `/notes/${post.slug}`),
   "/projects",
   "/experience",
+  "/resume",
   "/web-design",
   "/contact",
   "/status",
