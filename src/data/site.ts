@@ -109,6 +109,7 @@ export const NAV_PAGES = [
  */
 export const FOOTER_PAGES = [
   { label: "Notes", to: "/notes" },
+  { label: "Coding", to: "/coding" },
   { label: "Resume", to: "/resume" },
   { label: "Status", to: "/status" },
   { label: "Websites for small businesses", to: "/web-design" },

@@ -259,3 +259,59 @@
   60% { transform: scale(1.35); }
   100% { transform: scale(1); }
 }
+
+/* The seasonal note on the home page (SeasonalNote.tsx): it fades in, and two
+   small sparks blink beside its icon. Both stay still if motion is reduced. */
+.season-note {
+  animation: season-in 500ms ease-out both;
+}
+
+.season-spark {
+  position: absolute;
+  height: 4px;
+  width: 4px;
+  border-radius: 9999px;
+  background: hsl(var(--signal));
+  opacity: 0;
+  animation: season-spark 2.8s ease-in-out infinite;
+}
+
+.season-spark-1 {
+  top: -2px;
+  right: -1px;
+}
+
+.season-spark-2 {
+  bottom: 0;
+  left: -2px;
+  animation-delay: 1.4s;
+}
+
+@keyframes season-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes season-spark {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-note {
+    animation: none;
+  }
+
+  .season-spark {
+    animation: none;
+    opacity: 0.8;
+  }
+}

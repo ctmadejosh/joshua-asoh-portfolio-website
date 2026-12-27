@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Lock, ShieldCheck } from "lucide-react";
+import { Keyboard, Lock, ShieldCheck } from "lucide-react";
 import { ADMIN_PATH, FOOTER_PAGES, NAV_PAGES, SITE_NAME } from "@/data/site";
 import { getToken } from "@/lib/inboxAuth";
 import SocialLinks from "./SocialLinks";
 import Logo from "./Logo";
+import { OPEN_SHORTCUTS_EVENT } from "./KeyboardShortcuts";
 
 const footerLink = "text-muted-foreground transition-colors hover:text-foreground";
 
@@ -70,6 +71,15 @@ const SiteFooter = () => {
             </ul>
           </nav>
           <SocialLinks labels={false} />
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT))}
+            className="inline-flex items-center gap-2 text-sm text-subtle transition-colors hover:text-foreground"
+          >
+            <Keyboard aria-hidden="true" className="h-4 w-4" />
+            Keyboard shortcuts
+            <span className="kbd" aria-hidden="true">?</span>
+          </button>
         </div>
       </div>
     </footer>
