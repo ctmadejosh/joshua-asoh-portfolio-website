@@ -101,3 +101,19 @@ export const vnsHighlights: string[] = [
   "New-hire checklists, a hiring pipeline, payroll dates and electronic signatures",
   "Company email moved to Cloudflare, DNSSEC on, and an owner's handbook",
 ];
+
+/** Metro Testing Service before-and-after. Facts checked against the old Weebly site and the new site on Dec 24, 2026. */
+export const metroBefore: string[] = [
+  "Stock photos, including a living room sofa, instead of the real test center",
+  "No hours, address or phone number on the home page",
+  "Two pages listed different office hours",
+  "A fixed-width layout that scrolled sideways on phones",
+];
+
+export const metroAfter: string[] = [
+  "Real photos of the testing room, stations, lockers and building",
+  "One set of hours and a tap-to-call number on every page",
+  "A 20-question FAQ and a step-by-step test day guide with photos",
+  "A button that adds the exam to the test taker's calendar with reminders",
+  "Every old Weebly link forwards to its new page",
+];

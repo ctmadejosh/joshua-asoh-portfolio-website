@@ -1,9 +1,9 @@
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check, X } from "lucide-react";
 import Seo from "@/components/site/Seo";
 import QuoteForm from "@/components/QuoteForm";
 import { Container, PageIntro, SectionHeading } from "@/components/site/Cards";
 import { SITE_NAME, SITE_URL } from "@/data/site";
-import { addOns, monthlyCovers, packages, steps, terms, vnsHighlights } from "@/data/webDesign";
+import { addOns, metroAfter, metroBefore, monthlyCovers, packages, steps, terms, vnsHighlights } from "@/data/webDesign";
 
 const offerSchema = {
   "@context": "https://schema.org",
@@ -109,6 +109,51 @@ const WebDesignPage = () => (
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="metro" className="pb-20">
+      <SectionHeading
+        title="Before and after: Metro Testing Service"
+        description="A proctored exam test center in Woodbridge, CT, also run by my family. The new site launches on metrotestingct.com soon."
+      />
+      <div className="grid gap-6 md:grid-cols-2" data-reveal>
+        {(
+          [
+            ["Before", "The old Weebly home page", "/work/metro-testing-before.jpg", "The old Metro Testing Service home page: a collage of stock photos in the header and a stock photo of a living room", metroBefore],
+            ["After", "The new home page", "/work/metro-testing-after.jpg", "The new Metro Testing Service home page: a clear headline, call and What to Expect buttons, and a photo of the real testing room", metroAfter],
+          ] as const
+        ).map(([label, caption, src, alt, points]) => (
+          <figure key={label} className="surface-card overflow-hidden">
+            <img
+              src={src}
+              alt={alt}
+              width={1280}
+              height={800}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[16/10] w-full border-b border-border object-cover object-top"
+            />
+            <figcaption className="px-6 py-5">
+              <h3 id={label === "Before" ? "metro" : undefined} className="text-xl font-semibold tracking-tight">
+                {label}
+                <span className="ml-2 text-base font-normal text-muted-foreground">{caption}</span>
+              </h3>
+              <ul className="mt-4 space-y-2.5">
+                {points.map((point) => (
+                  <li key={point} className="flex gap-2.5">
+                    {label === "Before" ? (
+                      <X aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <Check aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-primary-ink" />
+                    )}
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </figcaption>
+          </figure>
+        ))}
       </div>
     </section>
 
