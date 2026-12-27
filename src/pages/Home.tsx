@@ -7,6 +7,7 @@ import Pipeline from "@/components/Pipeline";
 import Seo from "@/components/site/Seo";
 import TerminalCard from "@/components/site/TerminalCard";
 import FlowDiagram from "@/components/site/FlowDiagram";
+import SeasonalNote from "@/components/site/SeasonalNote";
 import { copyEmail } from "@/components/site/CommandPalette";
 import { CaseStudyCard, Container, SectionHeading } from "@/components/site/Cards";
 import { caseStudies } from "@/data/work";
@@ -68,6 +69,7 @@ const Home = () => {
         <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0" />
         <Container className="relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
           <div>
+            <SeasonalNote />
             <div className="mb-6 flex items-center gap-3">
               <img
                 src={portraitClose}

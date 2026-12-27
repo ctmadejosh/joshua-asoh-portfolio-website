@@ -1,11 +1,12 @@
 import { caseStudies, readingMinutes } from "./work";
+import { postMinutes, posts } from "./posts";
 
 /**
  * Everything written on the site, newest first: the index behind /notes and
- * the RSS feed at /rss.xml (built by scripts/prerender.mjs). Today it holds
- * the case studies; a future post type only needs a new `kind` and an entry.
+ * the RSS feed at /rss.xml (built by scripts/prerender.mjs): the case studies
+ * (under /work) and posts (under /notes, from posts.ts).
  */
-export type NoteKind = "Case study";
+export type NoteKind = "Case study" | "Post";
 
 export type Note = {
   title: string;
@@ -20,8 +21,17 @@ export type Note = {
   context: string;
 };
 
-export const notes: Note[] = caseStudies
-  .map((study) => ({
+export const notes: Note[] = [
+  ...posts.map((post) => ({
+    title: post.title,
+    summary: post.summary,
+    kind: "Post" as const,
+    path: `/notes/${post.slug}`,
+    published: post.published,
+    minutes: postMinutes(post),
+    context: post.context,
+  })),
+  ...caseStudies.map((study) => ({
     title: study.title,
     summary: study.lede,
     kind: "Case study" as const,
@@ -29,14 +39,15 @@ export const notes: Note[] = caseStudies
     published: study.published,
     minutes: readingMinutes(study),
     context: study.eyebrow,
-  }))
+  })),
+]
   // Stable sort: notes from the same day keep the order they have on /work.
   .sort((a, b) => b.published.localeCompare(a.published));
 
 export const RSS_PATH = "/rss.xml";
 export const FEED_TITLE = "Joshua Asoh: Notes";
 export const FEED_DESCRIPTION =
-  "Case studies and writing by Joshua Asoh on platform engineering, developer experience, and building on AWS.";
+  "Case studies and posts by Joshua Asoh on platform engineering, developer experience, AI agents, and building on AWS.";
 
 /** "2026-11-12" -> "November 12, 2026", without the visitor's time zone shifting the day. */
 export const formatNoteDate = (iso: string) =>

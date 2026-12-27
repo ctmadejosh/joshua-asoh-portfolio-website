@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Copy, Download, FileText, Github, Home, Linkedin, Lock, Mail, Moon, Search, Sun } from "lucide-react";
+import { Copy, Download, FileText, Github, Home, Keyboard, Linkedin, Lock, Mail, Moon, Search, Sun } from "lucide-react";
 import { toast } from "sonner";
 import {
   CommandDialog,
@@ -12,7 +12,8 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { caseStudies } from "@/data/work";
-import { ADMIN_PATH, EMAIL, GITHUB_URL, LINKEDIN_URL, NAV_PAGES, RESUME_PATH } from "@/data/site";
+import { ADMIN_PATH, EMAIL, FOOTER_PAGES, GITHUB_URL, LINKEDIN_URL, NAV_PAGES, RESUME_PATH } from "@/data/site";
+import { OPEN_SHORTCUTS_EVENT } from "./KeyboardShortcuts";
 import { setTheme, useIsDark } from "@/lib/theme";
 import { trackEvent } from "@/lib/analytics";
 
@@ -73,7 +74,7 @@ const CommandPalette = () => {
           <CommandItem onSelect={() => run(() => navigate("/"))}>
             <Home /> Home
           </CommandItem>
-          {NAV_PAGES.map((page) => (
+          {[...NAV_PAGES, ...FOOTER_PAGES].map((page) => (
             <CommandItem key={page.to} onSelect={() => run(() => navigate(page.to))}>
               <Search /> {page.label}
             </CommandItem>
@@ -110,6 +111,9 @@ const CommandPalette = () => {
           </CommandItem>
           <CommandItem onSelect={() => run(() => setTheme(!isDark))}>
             {isDark ? <Sun /> : <Moon />} Switch to {isDark ? "light" : "dark"} theme
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT)))}>
+            <Keyboard /> Keyboard shortcuts
           </CommandItem>
           <CommandItem onSelect={() => run(() => window.open(LINKEDIN_URL, "_blank", "noopener"))}>
             <Linkedin /> LinkedIn profile

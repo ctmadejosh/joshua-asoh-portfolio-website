@@ -4,6 +4,7 @@ import SiteHeader from "./SiteHeader";
 import SiteFooter from "./SiteFooter";
 import { useScrollReveal } from "./useScrollReveal";
 import CommandPalette from "./CommandPalette";
+import KeyboardShortcuts from "./KeyboardShortcuts";
 import NextPageLink from "./NextPageLink";
 import { initAnalytics, trackPageView } from "@/lib/analytics";
 import { captureAttribution } from "@/lib/attribution";
@@ -44,6 +45,7 @@ const Layout = () => {
       </main>
       <SiteFooter />
       <CommandPalette />
+      <KeyboardShortcuts />
     </div>
   );
 };

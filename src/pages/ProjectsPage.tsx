@@ -8,7 +8,7 @@ const ProjectsPage = () => (
   <Container>
     <Seo
       title="Projects"
-      description="Side projects by Joshua Asoh: a website for a family home care agency, AI lead generation, a hackathon portfolio manager, AI developer tooling, and this website."
+      description="Side projects by Joshua Asoh: a website for a family home care agency, a multi-agent workflow platform, a study game for nursing students, AI lead generation, a hackathon portfolio manager, AI developer tooling, and this website."
       breadcrumbs={[["Projects", "/projects"]]}
     />
     <PageIntro eyebrow="Projects" title="Things I've built on my own">

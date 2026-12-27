@@ -4,16 +4,15 @@ import Seo from "@/components/site/Seo";
 import { Container, PageIntro } from "@/components/site/Cards";
 import { formatNoteDate, notes, RSS_PATH } from "@/data/notes";
 
-// Once posts join the case studies, add All / Case studies / Posts filter tabs here.
 const NotesPage = () => (
   <Container>
     <Seo
       title="Notes"
-      description="Everything Joshua Asoh has written on this site, newest first: case studies on platform engineering, GenAI, and lab software, with an RSS feed."
+      description="Everything Joshua Asoh has written on this site, newest first: posts on what he's building and learning, and case studies on platform engineering, GenAI, and lab software, with an RSS feed."
       breadcrumbs={[["Notes", "/notes"]]}
     />
     <PageIntro eyebrow="Notes" title="Writing, newest first">
-      Case studies and write-ups in one list. Follow along with the{" "}
+      Posts and case studies in one list. Follow along with the{" "}
       <a href={RSS_PATH} className="text-link">
         RSS feed
       </a>
