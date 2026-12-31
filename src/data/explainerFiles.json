@@ -1,0 +1,46 @@
+{
+  "atlas-developer-platform-plain": {
+    "seconds": 34,
+    "hash": "5594474df797"
+  },
+  "atlas-developer-platform-technical": {
+    "seconds": 36,
+    "hash": "b577a0965b52"
+  },
+  "documentation-chatbot-plain": {
+    "seconds": 31,
+    "hash": "6ef8d8a3f3af"
+  },
+  "documentation-chatbot-technical": {
+    "seconds": 29,
+    "hash": "0ed77060a613"
+  },
+  "home-plain": {
+    "seconds": 33,
+    "hash": "689e3daf1a24"
+  },
+  "lab-inventory-system-plain": {
+    "seconds": 34,
+    "hash": "4cfbc66ec16b"
+  },
+  "lab-inventory-system-technical": {
+    "seconds": 33,
+    "hash": "31daf13dabb1"
+  },
+  "self-service-onboarding-plain": {
+    "seconds": 31,
+    "hash": "985a48ab8502"
+  },
+  "self-service-onboarding-technical": {
+    "seconds": 34,
+    "hash": "7da279308f0a"
+  },
+  "this-website-plain": {
+    "seconds": 31,
+    "hash": "9aea99924db0"
+  },
+  "this-website-technical": {
+    "seconds": 35,
+    "hash": "c790308164a6"
+  }
+}

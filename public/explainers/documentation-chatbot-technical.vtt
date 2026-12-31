@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:01.177
+5 Sonnet.
+
+00:00:01.977 --> 00:00:06.143
+A pipeline processes the unstructured documentation, retrieves
+
+00:00:06.143 --> 00:00:10.107
+the passages that matter, and the model answers from those.
+
+00:00:10.907 --> 00:00:15.133
+It runs on ECS, Lambda, and S3, all provisioned with
+
+00:00:15.133 --> 00:00:19.033
+Terraform, inside the company's security policy.
+
+00:00:19.833 --> 00:00:24.319
+Lookups got one to two hours faster, for more than eight hundred engineers.
+
+00:00:25.119 --> 00:00:27.372
+The full case study has the details.

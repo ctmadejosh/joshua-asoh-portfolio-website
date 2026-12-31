@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.475
+This is an onboarding path that starts in the browser,
+
+00:00:03.475 --> 00:00:05.732
+and sets up the engineer's own machine.
+
+00:00:06.532 --> 00:00:10.524
+Walkthroughs run real setup through the desktop agent, then
+
+00:00:10.524 --> 00:00:14.380
+open VS Code, install the extension, and tour the editor.
+
+00:00:15.180 --> 00:00:18.688
+Atlas Studio turns written guides into narrated video.
+
+00:00:18.848 --> 00:00:23.479
+When a guide changes, its video is regenerated, not re-recorded.
+
+00:00:24.279 --> 00:00:26.924
+And the Harness provisioning is safe to run
+
+00:00:26.924 --> 00:00:29.261
+twice, so a team's setup stays intact.
+
+00:00:30.061 --> 00:00:32.314
+The full case study has the details.

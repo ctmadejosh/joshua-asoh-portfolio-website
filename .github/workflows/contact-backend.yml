@@ -44,6 +44,8 @@ env:
   TF_VAR_recipient_email: ${{ vars.CONTACT_RECIPIENT_EMAIL }}
   TF_VAR_alert_email: ${{ vars.CONTACT_ALERT_EMAIL }}
   TF_VAR_custom_domain_ready: ${{ vars.CONTACT_CUSTOM_DOMAIN_READY || 'false' }}
+  TF_VAR_gcp_wif_provider: ${{ vars.GCP_WIF_PROVIDER }}
+  TF_VAR_ga_service_account: ${{ vars.GA_SERVICE_ACCOUNT }}
 
 jobs:
   test:

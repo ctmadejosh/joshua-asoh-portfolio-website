@@ -39,7 +39,7 @@ test("every response gets the security headers", () => {
 // requests into https://, so it's left out here (it's harmless on juasoh.com).
 const testCsp = csp.replace(/;\s*upgrade-insecure-requests/, "");
 
-for (const url of ["/", "/contact", "/status", "/resume", "/notes", "/web-design", "/inbox"]) {
+for (const url of ["/", "/work/this-website", "/contact", "/status", "/resume", "/notes", "/web-design", "/inbox"]) {
   test(`${url} runs under the Content-Security-Policy`, async ({ page, baseURL }) => {
     await fakeLiveServices(page);
     await page.route(

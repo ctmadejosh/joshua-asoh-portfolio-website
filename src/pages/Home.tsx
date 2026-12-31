@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Box, Copy, Download, Gauge, Linkedin, Mail, Rocket, Terminal } from "lucide-react";
 import portraitMain from "@/assets/portrait-linkedin.jpg";
@@ -6,10 +7,13 @@ import CountUp from "@/components/site/CountUp";
 import Pipeline from "@/components/Pipeline";
 import Seo from "@/components/site/Seo";
 import TerminalCard from "@/components/site/TerminalCard";
+import ExplainerVideo from "@/components/site/ExplainerVideo";
+import WordingToggle from "@/components/site/WordingToggle";
 import FlowDiagram from "@/components/site/FlowDiagram";
 import SeasonalNote from "@/components/site/SeasonalNote";
 import { copyEmail } from "@/components/site/CommandPalette";
 import { CaseStudyCard, Container, SectionHeading } from "@/components/site/Cards";
+import type { Cut } from "@/data/explainers";
 import { caseStudies } from "@/data/work";
 import { experiences } from "@/data/experience";
 import {
@@ -27,6 +31,7 @@ import {
 } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
 import { ogImage } from "@/data/og";
+import { explainerJsonLd } from "@/data/explainerFiles";
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -57,48 +62,74 @@ const websiteJsonLd = {
   url: `${SITE_URL}/`,
 };
 
+/** The plain-English counterpart of the terminal card. */
+const ABOUT_PLAIN: { question: string; answer: string }[] = [
+  { question: "What I do", answer: "I build the tools that software engineers use every day." },
+  { question: "Where", answer: "The Hartford, an insurance company, in its leadership development program." },
+  { question: "Right now", answer: "I'm helping build ATLAS, one place where 4,000+ engineers get set up and do their work." },
+  { question: "Also", answer: "I'm studying for a master's in Computer Information Technology at CCSU." },
+  { question: "Based in", answer: "Connecticut" },
+];
+
 const Home = () => {
+  // Everyone starts with plain English; the switch in the hero changes the wording below it.
+  const [wording, setWording] = useState<Cut>("plain");
+  const plain = wording === "plain";
   const [featured, ...rest] = caseStudies;
 
   return (
     <>
-      <Seo description={SITE_DESCRIPTION} ogType="profile" jsonLd={[personJsonLd, websiteJsonLd]} />
+      <Seo description={SITE_DESCRIPTION} ogType="profile" jsonLd={[personJsonLd, websiteJsonLd, ...explainerJsonLd("home")]} />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border">
+      {/* Hero: who, then the video, then the detail. On a phone they stack in that order. */}
+      <section aria-label="Introduction" className="relative overflow-hidden border-b border-border">
         <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0" />
-        <Container className="relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
+        <Container className="relative grid gap-x-12 gap-y-8 py-10 md:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:py-20 xl:gap-x-16">
           <div>
             <SeasonalNote />
-            <div className="mb-6 flex items-center gap-3">
+            <div className="mb-6 flex items-center gap-4">
               <img
                 src={portraitClose}
                 alt=""
-                width={48}
-                height={48}
-                className="h-12 w-12 rounded-full border border-border object-cover"
+                width={80}
+                height={80}
+                className="h-16 w-16 rounded-full border border-border object-cover sm:h-20 sm:w-20"
               />
               {/* The page's h1 is Joshua's name and role, the strongest signal to
                   search engines for a name search; the big tagline below is styled
                   text, not the heading. */}
-              <h1 className="font-sans text-sm leading-tight">
-                <span className="block font-semibold">{SITE_NAME}</span>
-                <span className="font-normal text-subtle">Platform Engineer · The Hartford</span>
+              <h1 className="font-sans leading-tight">
+                <span className="block text-lg font-semibold">{SITE_NAME}</span>
+                <span className="text-sm font-normal text-subtle">Platform Engineer · The Hartford</span>
               </h1>
             </div>
-            <p className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.03em] [text-wrap:balance] sm:text-6xl lg:text-[4.25rem] 2xl:text-[4.75rem]">
-              I build the pipelines and tools{" "}
+            <p className="font-display text-4xl font-bold leading-[1.04] tracking-[-0.03em] [text-wrap:balance] sm:text-6xl lg:text-[3.5rem] xl:text-6xl">
+              I build the tools{" "}
               <span className="text-primary-ink underline decoration-signal decoration-[0.09em] underline-offset-[0.14em] [text-decoration-skip-ink:none]">
-                engineers ship with
-              </span>
-              .
+                software engineers
+              </span>{" "}
+              rely on.
             </p>
-            <p className="mt-7 max-w-xl text-lg 2xl:max-w-2xl leading-relaxed text-muted-foreground">
-              I'm a platform engineer at The Hartford, building ATLAS, a developer platform used by
-              4,000+ engineers (as of November 2026): its CLI, desktop agent, VS Code extension, and
-              self-service onboarding. Before
-              that: a GenAI documentation chatbot on AWS Bedrock, digital manufacturing, and lab
-              software.
+          </div>
+
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+            <h2 className="mb-2 text-xl font-bold tracking-tight sm:text-2xl">What a platform engineer does</h2>
+            <ExplainerVideo id="home" />
+          </div>
+
+          <div>
+            <WordingToggle
+              label="Page wording"
+              value={wording}
+              onChange={(cut) => {
+                setWording(cut);
+                trackEvent("home_wording", { version: cut });
+              }}
+            />
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              {plain
+                ? "Every app you use is made by software engineers. I build the tools and shortcuts they work with, so what they make reaches you faster and safely. At The Hartford, more than 4,000 engineers use the platform I help build (as of November 2026)."
+                : "I'm a platform engineer at The Hartford, building ATLAS, a developer platform used by 4,000+ engineers (as of November 2026): its CLI, desktop agent, VS Code extension, and self-service onboarding. Before that: a GenAI documentation chatbot on AWS Bedrock, digital manufacturing, and lab software."}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/work" className="btn-primary">
@@ -120,22 +151,6 @@ const Home = () => {
               </button>
             </div>
           </div>
-
-          {/* Big studio portrait with the terminal overlapping its lower-left corner. */}
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div aria-hidden="true" className="absolute right-0 top-6 -z-0 aspect-[4/5] w-[74%] translate-x-3 rotate-3 rounded-[2rem] bg-primary-surface" />
-            <img
-              src={portraitMain}
-              alt="Portrait of Joshua Asoh smiling, in a white T-shirt"
-              width={640}
-              height={800}
-              {...{ fetchpriority: "high" }}
-              className="relative ml-auto aspect-[4/5] w-[74%] rounded-3xl border border-border object-cover shadow-[0_30px_60px_-30px_hsl(var(--foreground)/0.45)]"
-            />
-            <div className="relative -mt-36 w-[86%] sm:-mt-44">
-              <TerminalCard />
-            </div>
-          </div>
         </Container>
       </section>
 
@@ -153,13 +168,45 @@ const Home = () => {
               <p className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
                 <CountUp value={point.value} />
               </p>
-              <p className="mt-1 font-medium">{point.label}</p>
-              <p className="mt-1 text-sm text-subtle">{point.context}</p>
+              <p className="mt-1 font-medium">{plain ? point.plain.label : point.label}</p>
+              <p className="mt-1 text-sm text-subtle">{plain ? point.plain.context : point.context}</p>
               <p className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary-ink opacity-70 transition-opacity group-hover:opacity-100">
                 See the evidence <ArrowRight aria-hidden="true" className="h-3 w-3" />
               </p>
             </Link>
           ))}
+        </section>
+
+        {/* The portrait and the facts sit in separate grid cells, so neither can cover the other. */}
+        <section
+          aria-labelledby="about-heading"
+          className="grid items-center gap-10 pt-20 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:pt-28 lg:gap-16"
+        >
+          <img
+            src={portraitMain}
+            alt="Portrait of Joshua Asoh smiling, in a white T-shirt"
+            width={640}
+            height={800}
+            loading="lazy"
+            className="mx-auto aspect-[4/5] w-full max-w-sm rounded-3xl border border-border object-cover shadow-[0_30px_60px_-30px_hsl(var(--foreground)/0.45)]"
+          />
+          <div className="min-w-0">
+            <h2 id="about-heading" className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl">
+              A little about me
+            </h2>
+            {plain ? (
+              <dl className="divide-y divide-border border-y border-border">
+                {ABOUT_PLAIN.map(({ question, answer }) => (
+                  <div key={question} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-4">
+                    <dt className="text-subtle">{question}</dt>
+                    <dd className="text-lg leading-snug">{answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <TerminalCard />
+            )}
+          </div>
         </section>
 
         {/* Current role: ATLAS. Team figures are labelled as such; "My part" is Joshua's own work. */}
@@ -168,14 +215,13 @@ const Home = () => {
             <div data-reveal>
               <p className="eyebrow mb-3">Current role · The Hartford</p>
               <h2 id="atlas-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
-                Building ATLAS, the developer platform for 4,000+ engineers
+                {plain ? "ATLAS: one place for 4,000+ engineers to work" : "Building ATLAS, the developer platform for 4,000+ engineers"}
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-                ATLAS puts onboarding, builds, policy, telemetry, and AI tooling in one place: a CLI,
-                a desktop agent, and IDE extensions. I'm one of the engineers on the platform team
-                building it, and I help deliver the{" "}
-                <span className="font-medium text-foreground">CEO-sponsored push</span> to make
-                new-engineer onboarding self-service.
+                {plain
+                  ? "ATLAS brings setup, company rules, and everyday tools together, so engineers don't have to hunt for them. I'm one of the engineers building it, and I help deliver the"
+                  : "ATLAS puts onboarding, builds, policy, telemetry, and AI tooling in one place: a CLI, a desktop agent, and IDE extensions. I'm one of the engineers on the platform team building it, and I help deliver the"}{" "}
+                <span className="font-medium text-foreground">CEO-sponsored push</span> {plain ? "to let new engineers set themselves up." : "to make new-engineer onboarding self-service."}
               </p>
 
               <figure className="mt-8 rounded-xl border border-dashed border-border-strong p-5">
@@ -186,7 +232,7 @@ const Home = () => {
                       <span className="block font-display text-2xl font-bold tracking-tight sm:text-3xl">
                         <CountUp value={figure.value} />
                       </span>
-                      <span className="mt-0.5 block text-sm text-subtle">{figure.label}</span>
+                      <span className="mt-0.5 block text-sm text-subtle">{plain && "plain" in figure ? figure.plain : figure.label}</span>
                     </li>
                   ))}
                 </ul>
@@ -220,8 +266,8 @@ const Home = () => {
                         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-surface text-primary-ink">
                           <Icon aria-hidden="true" className="h-[1.1rem] w-[1.1rem]" />
                         </span>
-                        <span className="mt-4 font-display text-lg font-semibold group-hover:text-primary-ink">{item.title}</span>
-                        <span className="mt-1.5 text-[0.95rem] leading-relaxed text-muted-foreground">{item.detail}</span>
+                        <span className="mt-4 font-display text-lg font-semibold group-hover:text-primary-ink">{plain ? item.plain.title : item.title}</span>
+                        <span className="mt-1.5 text-[0.95rem] leading-relaxed text-muted-foreground">{plain ? item.plain.detail : item.detail}</span>
                       </Link>
                     </li>
                   );

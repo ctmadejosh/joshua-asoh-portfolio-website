@@ -79,3 +79,21 @@ variable "inbox_urls" {
     "http://localhost:8080/inbox", # vite dev server
   ]
 }
+
+variable "ga_property_id" {
+  description = "Google Analytics property (the number, not the G- measurement ID) read by the inbox's Sites tab."
+  type        = string
+  default     = "564304561"
+}
+
+variable "gcp_wif_provider" {
+  description = "Google Workload Identity provider that trusts the admin Lambda's role: projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>. Printed by scripts/setup-ga-access.sh; empty until then."
+  type        = string
+  default     = ""
+}
+
+variable "ga_service_account" {
+  description = "Google service account with Viewer access to the Analytics property. Printed by scripts/setup-ga-access.sh; empty until then."
+  type        = string
+  default     = ""
+}

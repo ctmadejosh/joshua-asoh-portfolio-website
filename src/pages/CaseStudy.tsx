@@ -3,10 +3,16 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import Seo, { absoluteUrl } from "@/components/site/Seo";
 import { Container } from "@/components/site/Cards";
+import ArchitectureDiagram from "@/components/site/ArchitectureDiagram";
+import CaseStudyVideo from "@/components/site/CaseStudyVideo";
+import ExplainerVideo from "@/components/site/ExplainerVideo";
 import FlowDiagram from "@/components/site/FlowDiagram";
+import { getArchitecture } from "@/data/architecture";
+import videos from "@/data/videos.json";
 import { caseStudies, getCaseStudy, readingMinutes } from "@/data/work";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 import { ogImage } from "@/data/og";
+import { explainerJsonLd } from "@/data/explainerFiles";
 import NotFound from "./NotFound";
 
 const sectionId = (title: string) =>
@@ -39,7 +45,8 @@ function useActiveSection(ids: string[]) {
 const CaseStudy = () => {
   const { slug } = useParams();
   const study = getCaseStudy(slug);
-  const ids = study ? ["summary", ...study.sections.map((s) => sectionId(s.title))] : [];
+  const architecture = getArchitecture(slug);
+  const ids = study ? ["summary", ...(architecture ? ["architecture"] : []), ...study.sections.map((s) => sectionId(s.title))] : [];
   const active = useActiveSection(ids);
   if (!study) return <NotFound />;
 
@@ -59,9 +66,23 @@ const CaseStudy = () => {
     author: { "@type": "Person", name: SITE_NAME, url: `${SITE_URL}/` },
     keywords: study.stack.join(", "),
     timeRequired: `PT${minutes}M`,
+    ...(study.videos && {
+      video: ([["overview", "overview"], ["technical", "how it works"]] as const).map(([kind, label]) => {
+        const name = study.videos![kind];
+        return {
+          "@type": "VideoObject",
+          name: `${study.title}: ${label}`,
+          description: videos[name].transcript[0],
+          thumbnailUrl: `${SITE_URL}/work/videos/${name}.jpg`,
+          contentUrl: `${SITE_URL}/work/videos/${name}.mp4`,
+          uploadDate: study.published,
+          duration: `PT${videos[name].seconds}S`,
+        };
+      }),
+    }),
   };
 
-  const toc = [{ id: "summary", label: "Summary" }, ...study.sections.map((s) => ({ id: sectionId(s.title), label: s.label === "My contribution" ? s.title : s.label }))];
+  const toc = [{ id: "summary", label: "Summary" }, ...(architecture ? [{ id: "architecture", label: "Architecture" }] : []), ...study.sections.map((s) => ({ id: sectionId(s.title), label: s.label === "My contribution" ? s.title : s.label }))];
 
   return (
     <Container>
@@ -70,7 +91,7 @@ const CaseStudy = () => {
         description={study.lede}
         ogType="article"
         image={ogImage(study.slug)}
-        jsonLd={[articleJsonLd]}
+        jsonLd={[articleJsonLd, ...explainerJsonLd(study.slug)]}
         breadcrumbs={[
           ["Work", "/work"],
           [study.title, path],
@@ -126,6 +147,9 @@ const CaseStudy = () => {
             </ul>
           </header>
 
+          {study.videos && <CaseStudyVideo name={study.videos.overview} title={`${study.title}: overview`} label="Watch the overview" className="mb-10" />}
+          <ExplainerVideo id={study.slug} className="mb-10" />
+
           {/* The 30-second version. */}
           <section id="summary" aria-labelledby="summary-heading" className="surface-card scroll-mt-24 p-6 sm:p-7">
             <h2 id="summary-heading" className="eyebrow mb-4 text-primary-ink">
@@ -145,16 +169,32 @@ const CaseStudy = () => {
                 </div>
               ))}
             </dl>
-            <div className="mt-6 border-t border-border pt-6">
-              <FlowDiagram flow={study.flow} note={study.flowNote} />
-            </div>
+            {/* The full architecture diagram below replaces the simple flow. */}
+            {!architecture && (
+              <div className="mt-6 border-t border-border pt-6">
+                <FlowDiagram flow={study.flow} note={study.flowNote} />
+              </div>
+            )}
           </section>
+
+          {architecture && (
+            <section id="architecture" aria-labelledby="architecture-heading" className="mt-14 scroll-mt-24">
+              <p className="eyebrow mb-2">Architecture</p>
+              <h2 id="architecture-heading" className="mb-4 text-2xl font-semibold tracking-tight sm:text-3xl">
+                {architecture.title}
+              </h2>
+              <ArchitectureDiagram key={study.slug} id={study.slug} diagram={architecture} />
+            </section>
+          )}
 
           <div className="mt-14 space-y-12">
             {study.sections.map((section) => (
               <section key={section.title} id={sectionId(section.title)} className="scroll-mt-24" data-reveal>
                 <p className={`eyebrow mb-2 ${section.label === "My contribution" ? "text-primary-ink" : ""}`}>{section.label}</p>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{section.title}</h2>
+                {section.technicalVideo && study.videos && (
+                  <CaseStudyVideo name={study.videos.technical} title={`${study.title}: how it works`} label="Watch the technical walkthrough" className="mb-6 mt-5" />
+                )}
                 <div className="mt-4 space-y-4 text-lg leading-relaxed text-muted-foreground">
                   {section.body.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>

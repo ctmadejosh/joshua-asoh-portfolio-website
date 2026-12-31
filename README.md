@@ -1,50 +1,50 @@
-# Joshua Asoh Portfolio Website
+# juasoh.com
 
-Welcome to the source code for Joshua Asoh's portfolio website. This project showcases professional experience, skills, and projects using a modern React-based stack.
+The source of [juasoh.com](https://juasoh.com), the portfolio of Joshua Asoh, a platform engineer at The Hartford. It's built and run like a small production service: pre-rendered pages, a serverless backend, infrastructure as code, and tests on every change.
 
-## Table of Contents
-- [About](#about)
-- [Experience](#experience)
-- [Projects](#projects)
-- [Contact](#contact)
-- [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-- [Development](#development)
-- [Deployment](#deployment)
+## How it works, in one minute
 
----
+- **Pages:** React and TypeScript, rendered to static HTML at build time and served by Cloudflare Workers. There's no web server.
+- **Content:** typed data files in `src/data/`. There's no CMS or database behind the pages.
+- **Backend:** the contact form, private inbox, and status page call an API on AWS (API Gateway → Lambda in Python → DynamoDB and SES).
+- **Infrastructure:** all AWS resources are in Terraform (`infra/`), deployed by GitHub Actions with short-lived credentials.
+- **Caching:** pages are cached by Cloudflare and rechecked by the browser on each visit. Status data is cached for 60 seconds.
+- **Queues:** none, on purpose. Messages are saved before they're emailed, so nothing is lost if email fails.
+- **Videos:** 30-second explainers generated from scripts in `src/data/explainers.ts`.
 
-## About
-This website presents Joshua Asoh, a Computer Engineering Technology student with hands-on experience in cloud infrastructure, software development, and leadership roles. The About section highlights academic background, certifications, and core skills such as AWS, Terraform, Python, and project management.
+```mermaid
+flowchart LR
+    D[src/data + React] -- "build: pre-render" --> C[Cloudflare Workers] --> B[Browser]
+    B -- "contact, status, inbox" --> G[API Gateway] --> L[Lambda] --> DB[(DynamoDB)] & S[SES] & W[(CloudWatch)]
+```
 
-## Experience
-A timeline of professional roles, including:
-- Cloud and Reliability Engineering Intern at The Hartford Insurance
-- College Operations Intern at Connecticut Center for Arts and Technology
-- Resident Assistant at Central Connecticut State University
-- Software Engineering Extern at FactSet
-- Lab Software Developer Intern at Alexion-AstraZeneca
-- Vice President of IEEE (CCSU Chapter)
+## Documentation
 
-Each role details responsibilities, achievements, and technologies used.
+| Read this | To learn |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The whole system end to end: data flow, storage, caching, security, trade-offs, and how to build your own copy |
+| [docs/aws/contact-backend.md](docs/aws/contact-backend.md) | Every AWS service, why it's there, what it costs, and how to set it up |
+| [docs/explainer-videos.md](docs/explainer-videos.md) | How the videos are generated, and how to make one for a new case study |
+| [docs/share-links.md](docs/share-links.md) | Links to post, and how visits are attributed |
 
-## Projects
-The Projects section features selected works and contributions, focusing on cloud solutions, AI, and inventory management systems. (See website for details.)
+## Tech stack
 
-## Contact
-A contact form is available for professional inquiries and networking.
+| Layer | Tools |
+|---|---|
+| Front end | React 18, TypeScript, Vite, Tailwind CSS, a few Radix components |
+| Hosting | Cloudflare Workers (static assets) |
+| Backend | AWS API Gateway, Lambda (Python 3.13), DynamoDB, SES, Cognito, EventBridge, CloudWatch |
+| Infrastructure and delivery | Terraform, GitHub Actions, Checkov, CodeQL |
+| Tests | Playwright, Lighthouse, Python `unittest` |
+| Media | Playwright, ffmpeg, Kokoro text-to-speech |
 
-## Tech Stack
-- **Framework:** React (with Vite), pre-rendered to static HTML at build time
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS, with a few Radix-based components (dialog, command palette, toasts)
-- **State/UI:** Custom hooks, Radix UI, Lucide icons
-- **Other:** PostCSS, ESLint
+## Case study videos
+Two case studies open with a short narrated overview and have a longer technical video further down. They're made from code: [`videos/README.md`](videos/README.md) explains how to change one or add one for another project.
 
 ## Getting Started
 1. **Clone the repository:**
    ```sh
-   git clone <YOUR_GIT_URL>
+   git clone https://github.com/ctmadejosh/joshua-asoh-portfolio-website.git
    cd joshua-asoh-portfolio-website
    ```
 2. **Install dependencies:**
@@ -92,6 +92,13 @@ one for the home page and one per case study. Regenerate them with `npm run og` 
 after changing a case study's title, and bump `OG_VERSION` in `src/data/og.ts` when the look
 changes, so apps that cached the old image fetch the new one.
 
+## Explainer videos
+Each case study and the home page has a video of about 30 seconds, made from a script in
+`src/data/explainers.ts`. After changing a script, run `npm run videos -- <slug>` and commit the
+result; a test fails if a video no longer matches its script. See
+[docs/explainer-videos.md](docs/explainer-videos.md).
+
+## Telling search engines
 After a deploy with new or changed pages, run `npm run indexnow` to tell Bing (and DuckDuckGo
 and Yahoo, which use Bing's index) to recrawl them; the key file is
 `public/a98d7e4ee1b1de4c75822f84eb4c55e6.txt`. Google doesn't use IndexNow.
@@ -117,9 +124,12 @@ API Gateway → Lambda (Python) → DynamoDB + SES, with CloudWatch alarms, all 
 ## Analytics
 Google Analytics 4 (property `G-G1XFK5MDXR`) runs only on juasoh.com and www.juasoh.com, never on
 Cloudflare previews or localhost, so test traffic doesn't count. It sends one `page_view` per route
-change plus `resume_download`, `contact_submit`, `email_copied` and `command_palette_open`, and records
+change plus `resume_download`, `contact_submit`, `email_copied`, `command_palette_open`, `explainer_play` and `explainer_complete`, and records
 where each visit came from (see [docs/share-links.md](docs/share-links.md)). To test against another
 property, build with `VITE_GA_MEASUREMENT_ID`.
+
+The private admin page's **Sites** tab lists every subdomain with its visitors:
+[docs/subdomain-analytics.md](docs/subdomain-analytics.md).
 
 Changing that variable does nothing until the next build, so retry the latest build (or push to
 `main`) afterwards. To check it took, search the live `/assets/index-*.js` bundle for the

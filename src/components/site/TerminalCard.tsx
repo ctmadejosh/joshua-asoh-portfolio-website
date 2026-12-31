@@ -2,10 +2,10 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 
 /**
- * The hero's signature: a terminal that "runs" a whoami. The full text is
- * always in the HTML (crawlers and no-JS visitors read it all); the typing is
- * a CSS effect that only applies under the `js` class index.html adds when
- * scripts run and motion is allowed.
+ * The technical answer to "who is Joshua": a terminal that "runs" a whoami.
+ * The home page shows it when a visitor picks the technical wording. The
+ * typing is a CSS effect that only applies under the `js` class index.html
+ * adds when scripts run and motion is allowed.
  */
 const LINES: { key: string; value: string; to?: string }[] = [
   { key: "role", value: "Platform Engineer, The Hartford" },

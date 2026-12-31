@@ -25,6 +25,7 @@ flowchart LR
 | `services/contact/handler.py` | The Lambda function: about 150 lines of Python. |
 | `services/contact/test_handler.py` | 17 unit tests, run with fake DynamoDB and SES, so no AWS account is needed. |
 | `services/contact/admin.py` + `test_admin.py` | The private admin Lambda (messages and costs) and its 22 tests. |
+| `services/contact/sites.py` + `test_sites.py` | The Sites tab: the private list of subdomains and their Google Analytics numbers. See [subdomain-analytics.md](../subdomain-analytics.md). |
 | `services/contact/status_check.py`, `status.py` + `test_status.py` | The 5-minute uptime checker, the public status API, and their 11 tests. |
 | `infra/bootstrap/` | One-time setup you run by hand: the Terraform state bucket and the GitHub→AWS trust (OIDC). |
 | `infra/contact/` | The backend itself, one file per concern: `api.tf`, `lambda.tf`, `storage_email.tf`, `domain.tf`, `monitoring.tf`, `admin.tf` (the private inbox). |
@@ -101,6 +102,7 @@ flowchart LR
 - **A separate Lambda.** The public form's function stays write-only (`PutItem`). Only the admin function can `Scan` and `DeleteItem`, and only behind login. Every read and delete is logged.
 - **Costs, for free.** The same page has a **Costs** tab (`GET /costs`). It reads **CloudWatch billing metrics** (estimated month-to-date charges per service) and **AWS Budgets** (total, forecast, limit). Both are free to read, unlike the Cost Explorer API ($0.01 a call). One-time switch: Billing and Cost Management → Billing preferences → Alert preferences → **Receive CloudWatch billing alerts**.
 - **Analytics.** The **Analytics** tab embeds a Looker Studio report of the site's Google Analytics data. Google only shows that data to accounts the report is shared with; none of it passes through AWS.
+- **Sites.** The **Sites** tab lists every subdomain with its visitors ([how it works](../subdomain-analytics.md)). The Lambda reads Google Analytics with a short-lived token and no stored key.
 - **Hidden.** The page isn't linked, is `noindex`, is disallowed in `robots.txt` and is left out of the sitemap and analytics. That's tidiness, not security: the security is the login.
 
 ### Uptime checks and the public status page
