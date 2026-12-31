@@ -46,6 +46,7 @@ export const changelogs: Changelog[] = [
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
       { date: "2026-12-31", kind: "Improved", title: "Cookies only if you say yes", note: "The site now counts your visit only after you allow it. Until then Google Analytics isn't loaded.", prs: [82] },
+      { date: "2026-12-31", kind: "Behind the scenes", title: "Stricter safety rules", note: "I tightened who and what can change the site's servers, added a limit on how many messages one sender can submit, and updated the tools that build the site.", prs: [81] },
       { date: "2026-12-31", kind: "New", title: "Pictures that move, and all my projects on the home page", note: "Every project and case study has an animated picture that shows what it does. With a mouse, move across one to play it back and forth.", prs: [77] },
       { date: "2026-12-31", kind: "New", title: "A New Year opening, seasonal themes and What's new", note: "The home page counts down to 2027 with fireworks, changes with the season, and shows what I've been working on lately.", prs: [76] },
       { date: "2026-12-31", kind: "New", title: "Visitor numbers you can see", note: "The bottom of each page and some project cards show how many people visited in the last 28 days. They're totals only, and my own visits aren't counted.", prs: [75] },
@@ -100,6 +101,7 @@ export const changelogs: Changelog[] = [
     slug: "social-planner",
     source: PRIVATE_SOURCE,
     changes: [
+      { date: "2026-12-31", kind: "Behind the scenes", title: "Built for more than one person", note: "Each person can have their own private planner, with their own posts, stats and connected accounts. New people will sign in with Google and wait for my approval. That sign-in isn't switched on yet.", prs: [3] },
       { date: "2026-12-31", kind: "New", title: "Support for a second sign-in step", note: "The planner can ask for a code from an authenticator app as well as a password.", prs: [2] },
       { date: "2026-12-31", kind: "New", title: "Visitor counts for the public link page", note: "I can see how many people open my page of links. The planner itself stays off limits to Google.", prs: [1] },
       { date: "2026-12-30", kind: "Behind the scenes", title: "A full guide to the code", note: "The design and the code are explained step by step, so I can walk someone through how it works." },

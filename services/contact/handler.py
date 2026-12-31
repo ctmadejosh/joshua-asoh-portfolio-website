@@ -9,6 +9,10 @@ API Gateway (HTTP API) calls this Lambda function for two routes:
 Messages that look like cold sales pitches (see spam_reasons) are still saved,
 so they show up in the /inbox marked "Likely spam", but they are not emailed.
 
+One connection can send CLIENT_LIMIT messages an hour, and only EMAIL_LIMIT a day
+are emailed; the rest wait in the /inbox. These are counted here, on the server,
+because anything the browser sends (like elapsed_ms) can be made up.
+
 The message is saved *before* the email is sent, so a temporary SES problem
 never loses a message. An email failure is logged as EMAIL_SEND_FAILED, which
 a CloudWatch metric filter turns into an alarm (see infra/contact/monitoring.tf).
@@ -20,6 +24,8 @@ Python runtime, so there is nothing to package beyond this file.
 from __future__ import annotations
 
 import base64
+import hashlib
+import ipaddress
 import json
 import logging
 import os
@@ -34,8 +40,11 @@ logger.setLevel(logging.INFO)
 # Field name -> (max length). Names match the website form's inputs.
 LIMITS = {"user_name": 100, "user_email": 254, "subject": 150, "message": 5000}
 # Deliberately simple: one @, no spaces, a dot in the domain. SES rejects
-# anything truly undeliverable; this only catches obvious typos.
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+# anything truly undeliverable; this only catches obvious typos, and characters
+# that could turn one Reply-To address into several.
+EMAIL_RE = re.compile(r"[^@\s,;:<>()\[\]\"\\]+@[^@\s,;:<>()\[\]\"\\]+\.[^@\s,;:<>()\[\]\"\\]+")
+# Line breaks and other control characters, including the Unicode line breaks.
+CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 # Optional "where did they come from" label set by the website (utm_source,
 # ?ref=, or the referring site). Untrusted, so it's reduced to a short slug.
 SOURCE_RE = re.compile(r"[^a-z0-9._-]")
@@ -65,7 +74,8 @@ _PITCH_RES = {name: re.compile(rx, re.IGNORECASE) for name, rx in PITCH_PATTERNS
 # Subjects that are just the field's own name or a test, typed by a script.
 PLACEHOLDER_SUBJECTS = {"subject", "your subject", "test", "no subject", "(no subject)", "title"}
 # The forms send how long the visitor had the page open before sending.
-# Nobody reads the page and writes a message in under 3 seconds.
+# Nobody reads the page and writes a message in under 3 seconds. A bot that
+# calls the API directly can send any number, so this only catches lazy ones.
 MIN_FILL_MS = 3_000
 URL_RE = re.compile(r"https?://|www\.", re.IGNORECASE)
 SPAM_THRESHOLD = 2
@@ -73,6 +83,16 @@ SPAM_THRESHOLD = 2
 # How long a message is kept. DynamoDB deletes the item within a few days of
 # its expires_at time. juasoh.com/privacy promises this, so change both.
 KEEP_DAYS = 365
+
+# --- Limits ------------------------------------------------------------------
+# API Gateway's throttle (infra/contact/api.tf) is shared by everyone, so on its
+# own it would let one sender fill the inbox. Generous enough for an office
+# sharing one address.
+CLIENT_LIMIT = 5
+CLIENT_WINDOW = 3_600
+# SES's starting limit is 200 emails a day; stay well inside it.
+EMAIL_LIMIT = 50
+EMAIL_WINDOW = 86_400
 
 # boto3 clients are created on first use, not at import time, so tests can
 # swap in fakes and cold starts don't pay for clients a route doesn't need.
@@ -85,6 +105,14 @@ def _table():
 
         _clients["table"] = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
     return _clients["table"]
+
+
+def _limits():
+    if "limits" not in _clients:
+        import boto3
+
+        _clients["limits"] = boto3.resource("dynamodb").Table(os.environ["LIMITS_TABLE_NAME"])
+    return _clients["limits"]
 
 
 def _ses():
@@ -105,13 +133,13 @@ def _response(status: int, body: dict[str, Any]) -> dict[str, Any]:
 
 def _parse_body(event: dict[str, Any]) -> dict[str, Any] | None:
     raw = event.get("body") or ""
-    if event.get("isBase64Encoded"):
-        raw = base64.b64decode(raw).decode("utf-8", errors="replace")
-    if len(raw.encode("utf-8")) > MAX_BODY_BYTES:
-        return None
     try:
+        if event.get("isBase64Encoded"):
+            raw = base64.b64decode(raw).decode("utf-8", errors="replace")
+        if len(raw.encode("utf-8")) > MAX_BODY_BYTES:
+            return None
         data = json.loads(raw)
-    except (json.JSONDecodeError, TypeError):
+    except (ValueError, TypeError, RecursionError):  # not base64, not JSON, or nested absurdly deep
         return None
     return data if isinstance(data, dict) else None
 
@@ -122,17 +150,18 @@ def validate(data: dict[str, Any]) -> tuple[dict[str, str], list[str]]:
     errors: list[str] = []
     for field, limit in LIMITS.items():
         value = data.get(field)
-        value = value.strip() if isinstance(value, str) else ""
+        # JSON can carry half of a two-part character, which can't be saved.
+        value = value.encode("utf-8", errors="replace").decode("utf-8").strip() if isinstance(value, str) else ""
         if not value:
             errors.append(f"{field} is required")
         elif len(value) > limit:
             errors.append(f"{field} must be at most {limit} characters")
         clean[field] = value
-    if clean["user_email"] and not EMAIL_RE.match(clean["user_email"]):
+    if clean["user_email"] and not EMAIL_RE.fullmatch(clean["user_email"]):
         errors.append("user_email is not a valid email address")
     # Header injection guard: subject and name go into email headers.
     for field in ("user_name", "subject"):
-        if "\n" in clean[field] or "\r" in clean[field]:
+        if CONTROL_RE.search(clean[field]):
             errors.append(f"{field} must be a single line")
     return clean, errors
 
@@ -178,6 +207,48 @@ def spam_reasons(clean: dict[str, str], data: dict[str, Any]) -> list[str]:
     return reasons if points >= SPAM_THRESHOLD else []
 
 
+def _client_key(source_ip: str, window: int) -> str:
+    """Who sent this, without storing who. Hashed with the time window, so it
+    can't be matched to the same person in another hour."""
+    try:
+        address = ipaddress.ip_address(source_ip)
+        if address.version == 6:  # one home or phone gets a whole /64
+            address = ipaddress.ip_network(f"{address}/64", strict=False).network_address
+        source_ip = str(address)
+    except ValueError:
+        pass
+    return "client#" + hashlib.sha256(f"{window}|{source_ip}".encode()).hexdigest()
+
+
+def _within_limit(key: str, limit: int, window_ends: int) -> bool:
+    """Count one more use of key. False once it's been used limit times."""
+    try:
+        _limits().update_item(
+            Key={"key": key},
+            UpdateExpression="ADD uses :one SET expires_at = :ends",
+            ConditionExpression="attribute_not_exists(uses) OR uses < :limit",
+            ExpressionAttributeValues={":one": 1, ":ends": window_ends, ":limit": limit},
+        )
+        return True
+    except Exception as err:  # botocore's ClientError; matched by code so tests need no botocore
+        code = (getattr(err, "response", None) or {}).get("Error", {}).get("Code")
+        if code == "ConditionalCheckFailedException":
+            return False
+        # A real message matters more than the count: let it through.
+        logger.exception(json.dumps({"event": "LIMIT_CHECK_FAILED"}))
+        return True
+
+
+def _client_ok(source_ip: str, now: datetime) -> bool:
+    window = int(now.timestamp()) // CLIENT_WINDOW
+    return _within_limit(_client_key(source_ip, window), CLIENT_LIMIT, (window + 1) * CLIENT_WINDOW)
+
+
+def _email_ok(now: datetime) -> bool:
+    window = int(now.timestamp()) // EMAIL_WINDOW
+    return _within_limit(f"emails#{window}", EMAIL_LIMIT, (window + 1) * EMAIL_WINDOW)
+
+
 def _send_email(record: dict[str, Any]) -> None:
     body = (
         f"New message from juasoh.com\n\n"
@@ -219,6 +290,10 @@ def handle_contact(event: dict[str, Any]) -> dict[str, Any]:
 
     http = (event.get("requestContext") or {}).get("http") or {}
     now = datetime.now(timezone.utc)
+    if not _client_ok(http.get("sourceIp", ""), now):
+        logger.warning(json.dumps({"event": "RATE_LIMITED"}))
+        return _response(429, {"ok": False, "errors": ["Too many messages. Try again in an hour, or email instead."]})
+
     record = {
         "id": str(uuid.uuid4()),
         "created_at": now.isoformat(timespec="seconds"),
@@ -239,6 +314,10 @@ def handle_contact(event: dict[str, Any]) -> dict[str, Any]:
     # The visitor sees the same success either way, so spammers learn nothing.
     if reasons:
         logger.info(json.dumps({"event": "SPAM_FILTERED", "id": record["id"], "reasons": reasons}))
+        return _response(200, {"ok": True, "id": record["id"]})
+
+    if not _email_ok(now):
+        logger.warning(json.dumps({"event": "EMAIL_LIMIT_REACHED", "id": record["id"]}))
         return _response(200, {"ok": True, "id": record["id"]})
 
     # 2) Then email. A failure here is logged for the alarm, not shown to the
