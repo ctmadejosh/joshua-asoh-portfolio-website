@@ -54,8 +54,10 @@ try {
     // The site's security policy blocks inline scripts, so the page's script
     // becomes a file. (Its data block is JSON, which browsers don't run.)
     let html = fs.readFileSync(path.join(drawn, "index.html"), "utf8");
-    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
-    if (!script) throw new Error("driftwood: no script in the page it drew");
+    const start = html.indexOf("<script>");
+    const end = html.indexOf("</script>", start);
+    if (start < 0 || end < 0) throw new Error("driftwood: no script in the page it drew");
+    const script = html.slice(start + "<script>".length, end);
     fs.writeFileSync(path.join(dest, "page.js"), script);
     html = replaceOnce(html, `<script>${script}</script>`, '<script src="page.js"></script>', "inline script");
     // Its own wording is for a local scan ("juasoh.com · local").

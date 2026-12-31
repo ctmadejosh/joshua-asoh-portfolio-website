@@ -25,7 +25,7 @@ test("the site's Driftwood model matches the Terraform code and wrangler.jsonc",
   expect(ids).toEqual(expect.arrayContaining([`worker/${worker}`, `assets/${worker}`]));
 });
 
-for (const slug of ["this-website", "social-planner"]) {
+for (const slug of ["this-website", "social-planner", "muta-igbo"]) {
   test(`${slug}: the case study links to a Driftwood page that works`, async ({ page }) => {
     await page.goto(`/work/${slug}#architecture`);
     const link = page.locator("#architecture").getByRole("link", { name: /Explore the interactive map/ });

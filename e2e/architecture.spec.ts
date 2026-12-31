@@ -12,7 +12,7 @@ const overflowing = (drawing: Locator) =>
       .map((g) => g.dataset.node)
   );
 
-for (const slug of ["this-website", "social-planner"]) {
+for (const slug of ["this-website", "social-planner", "muta-igbo"]) {
   const diagram = getArchitecture(slug)!;
 
   test(`${slug}: every journey uses parts and arrows that exist, and every part is used`, () => {
@@ -62,4 +62,16 @@ test("the social planner's diagram shows how an account is connected", async ({ 
   await section.getByRole("button", { name: "Plain English" }).click();
   await expect(section.getByRole("button", { name: "I connect an account" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: /How my accounts connect/ })).toBeVisible();
+});
+
+test("the Igbo app's diagram fits its labels and traces a translation", async ({ page }) => {
+  await page.goto("/work/muta-igbo#architecture");
+  const section = page.locator("#architecture");
+  const drawing = section.getByRole("img", { name: /^Architecture diagram/ });
+  await page.evaluate(() => document.fonts.ready);
+  expect(await overflowing(drawing)).toEqual([]);
+  await section.getByRole("button", { name: "Technical" }).click();
+  expect(await overflowing(drawing)).toEqual([]);
+  await section.getByRole("button", { name: "Fallback" }).click();
+  await expect(drawing.locator("[data-active]")).toHaveCount(5);
 });
