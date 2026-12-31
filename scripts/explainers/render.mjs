@@ -110,6 +110,8 @@ function captions(clips) {
 }
 
 // --- 4. Film and encode.
+// Read once: the renders running side by side share it, and each writes the whole file.
+const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
 async function render(browser, job) {
   const { clips, timeline, total } = job.plan;
   const seconds = total / 1000;
@@ -173,7 +175,6 @@ async function render(browser, job) {
   fs.writeFileSync(file("vtt"), captions(clips));
   await page.close();
 
-  const manifest = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile, "utf8")) : {};
   manifest[job.name] = { seconds: Math.round(seconds), hash: sceneHash(job.scenes) };
   fs.writeFileSync(manifestFile, `${JSON.stringify(Object.fromEntries(Object.entries(manifest).sort()), null, 2)}\n`);
   console.log(`${job.name}: ${seconds.toFixed(1)}s, ${(fs.statSync(file("mp4")).size / 1e6).toFixed(1)} MB`);
