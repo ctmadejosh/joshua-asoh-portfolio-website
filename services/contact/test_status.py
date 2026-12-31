@@ -152,6 +152,19 @@ class StatusApiTest(unittest.TestCase):
         self.assertEqual(resp["statusCode"], 200)
         self.assertIn("max-age=60", resp["headers"]["Cache-Control"])
 
+    def test_only_the_intended_fields_are_public(self):
+        body = status.get_status(NOW)["body"]
+        data = json.loads(body)
+        self.assertEqual(set(data), {"ok", "generated_at", "targets", "cost_this_month"})
+        for target in data["targets"]:
+            self.assertEqual(
+                set(target), {"target", "up", "last_checked", "uptime", "latency_ms_24h", "latency_series"}
+            )
+            self.assertEqual(set(target["uptime"]), {"24h", "7d", "30d"})
+            for point in target["latency_series"]:
+                self.assertEqual(set(point), {"t", "ms"})
+        self.assertNotIn("arn:", body)
+
     def test_unknown_route(self):
         self.assertEqual(status.handler({"routeKey": "GET /other"})["statusCode"], 404)
 

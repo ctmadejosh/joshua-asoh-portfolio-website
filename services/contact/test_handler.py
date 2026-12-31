@@ -10,7 +10,7 @@ import os
 import unittest
 from datetime import datetime
 
-os.environ.update(TABLE_NAME="test-table", FROM_EMAIL="from@example.com", TO_EMAIL="to@example.com")
+os.environ.update(TABLE_NAME="test-table", FROM_EMAIL="from@example.com", TO_EMAIL="to@example.com", LIMITS_TABLE_NAME="test-limits")
 
 import handler  # noqa: E402
 
@@ -21,6 +21,23 @@ class FakeTable:
 
     def put_item(self, Item):
         self.items.append(Item)
+
+
+class FakeLimits:
+    """Counts like DynamoDB's conditional update does."""
+
+    def __init__(self):
+        self.uses = {}
+        self.expires = {}
+
+    def update_item(self, Key, UpdateExpression, ConditionExpression, ExpressionAttributeValues):
+        key = Key["key"]
+        if self.uses.get(key, 0) >= ExpressionAttributeValues[":limit"]:
+            err = RuntimeError("condition failed")
+            err.response = {"Error": {"Code": "ConditionalCheckFailedException"}}
+            raise err
+        self.uses[key] = self.uses.get(key, 0) + 1
+        self.expires[key] = ExpressionAttributeValues[":ends"]
 
 
 class FakeSes:
@@ -55,7 +72,7 @@ SEO_PITCH = {
 }
 
 
-def event(body, route="POST /contact", b64=False):
+def event(body, route="POST /contact", b64=False, ip="203.0.113.7"):
     raw = json.dumps(body) if not isinstance(body, str) else body
     if b64:
         raw = base64.b64encode(raw.encode()).decode()
@@ -63,7 +80,7 @@ def event(body, route="POST /contact", b64=False):
         "routeKey": route,
         "body": raw,
         "isBase64Encoded": b64,
-        "requestContext": {"http": {"sourceIp": "203.0.113.7", "userAgent": "test-agent"}},
+        "requestContext": {"http": {"sourceIp": ip, "userAgent": "test-agent"}},
     }
 
 
@@ -71,8 +88,9 @@ class ContactHandlerTest(unittest.TestCase):
     def setUp(self):
         self.table = FakeTable()
         self.ses = FakeSes()
+        self.limits = FakeLimits()
         handler._clients.clear()
-        handler._clients.update(table=self.table, ses=self.ses)
+        handler._clients.update(table=self.table, ses=self.ses, limits=self.limits)
 
     def call(self, ev):
         res = handler.handler(ev)
@@ -151,6 +169,97 @@ class ContactHandlerTest(unittest.TestCase):
         status, body = self.call(event({**VALID, "subject": "Hi\nBcc: victim@example.com"}))
         self.assertEqual(status, 400)
         self.assertIn("subject must be a single line", body["errors"])
+
+    def test_other_line_breaks_are_rejected_too(self):
+        for char in ("\r", "\x0b", "\x00", "\x85", "\u2028"):
+            for field in ("user_name", "subject"):
+                status, _ = self.call(event({**VALID, field: f"Hi{char}Bcc: victim@example.com"}))
+                self.assertEqual(status, 400, (field, char))
+        self.assertEqual(self.table.items, [])
+
+    def test_email_must_be_one_plain_address(self):
+        for value in ("a@example.com,b@example.com", "Ada <a@example.com>", "a@example.com;b", "a@b@example.com"):
+            status, _ = self.call(event({**VALID, "user_email": value}))
+            self.assertEqual(status, 400, value)
+        status, _ = self.call(event({**VALID, "user_email": "ada.l+site@mail.example.co.uk"}))
+        self.assertEqual(status, 200)
+
+    def test_wrong_types_are_rejected(self):
+        for value in (None, 1, True, ["x"], {"a": 1}):
+            status, _ = self.call(event({**VALID, "message": value}))
+            self.assertEqual(status, 400, value)
+        self.assertEqual(self.table.items, [])
+
+    def test_unexpected_fields_are_never_saved(self):
+        self.call(event({**VALID, "id": "mine", "expires_at": 1, "spam_reasons": "x", "admin": True}))
+        item = self.table.items[0]
+        self.assertNotIn("admin", item)
+        self.assertNotEqual(item["id"], "mine")
+        self.assertGreater(item["expires_at"], 1)
+        self.assertEqual(item["spam_reasons"], "")
+
+    def test_markup_is_kept_as_plain_text(self):
+        text = "<img src=x onerror=alert(1)>"
+        self.call(event({**VALID, "message": text}))
+        self.assertEqual(self.table.items[0]["message"], text)
+        self.assertEqual(list(self.ses.sent[0]["Content"]["Simple"]["Body"]), ["Text"])  # never HTML
+
+    def test_malformed_bodies_are_400_not_500(self):
+        # A 500 sets off an alarm, so junk must not be able to cause one.
+        self.assertEqual(self.call({**event(VALID), "isBase64Encoded": True, "body": "a"})[0], 400)
+        self.assertEqual(self.call(event("[" * 15_000))[0], 400)
+
+    def test_broken_unicode_can_be_saved(self):
+        status, _ = self.call(event(json.dumps(VALID).replace("platform", "\\ud800")))
+        self.assertEqual(status, 200)
+        self.table.items[0]["message"].encode("utf-8")
+
+    def test_sixth_message_in_an_hour_is_refused(self):
+        statuses = [self.call(event({**VALID, "elapsed_ms": 60_000 + n}))[0] for n in range(6)]
+        self.assertEqual(statuses, [200] * 5 + [429])
+        self.assertEqual(len(self.table.items), 5)
+        self.assertEqual(self.call(event(VALID, ip="203.0.113.8"))[0], 200)
+
+    def test_an_ipv6_network_counts_as_one_sender(self):
+        for n in range(5):
+            self.call(event(VALID, ip=f"2001:db8:1:2::{n + 1}"))
+        self.assertEqual(self.call(event(VALID, ip="2001:db8:1:2:ffff::9"))[0], 429)
+        self.assertEqual(self.call(event(VALID, ip="2001:db8:1:3::1"))[0], 200)
+
+    def test_rejected_messages_do_not_use_up_the_limit(self):
+        for _ in range(8):
+            self.call(event({**VALID, "user_email": "typo"}))
+        self.assertEqual(self.call(event(VALID))[0], 200)
+
+    def test_the_count_does_not_store_the_address_and_expires(self):
+        self.call(event(VALID))
+        self.assertNotIn("203.0.113.7", json.dumps(self.limits.uses))
+        now = datetime.now().timestamp()
+        for key, ends in self.limits.expires.items():
+            self.assertTrue(now < ends <= now + 86_401, key)
+
+    def test_messages_past_the_daily_email_limit_are_saved_not_emailed(self):
+        for n in range(handler.EMAIL_LIMIT + 1):
+            status, _ = self.call(event(VALID, ip=f"198.51.100.{n}"))
+            self.assertEqual(status, 200)
+        self.assertEqual(len(self.table.items), handler.EMAIL_LIMIT + 1)
+        self.assertEqual(len(self.ses.sent), handler.EMAIL_LIMIT)
+
+    def test_a_broken_counter_does_not_lose_messages(self):
+        handler._clients["limits"] = None
+        with self.assertLogs(level="ERROR"):
+            status, _ = self.call(event(VALID))
+        self.assertEqual(status, 200)
+        self.assertEqual(len(self.table.items), 1)
+
+    def test_logs_hold_no_personal_details(self):
+        with self.assertLogs(level="INFO") as logs:
+            for body in (VALID, {**SEO_PITCH, "user_email": "ada@example.com"}, *[VALID] * 5):
+                self.call(event(body))
+        text = "\n".join(logs.output)
+        self.assertIn("RATE_LIMITED", text)
+        for secret in ("ada@example.com", "Ada Lovelace", "platform engineering", "203.0.113.7", "website shows"):
+            self.assertNotIn(secret, text)
 
     def test_non_json_body_is_rejected(self):
         status, _ = self.call(event("not json"))
