@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:05.971
+This site is pre-rendered React on Cloudflare, with a serverless backend on AWS.
+
+00:00:06.771 --> 00:00:10.508
+Every route is rendered to static HTML at build time,
+
+00:00:10.508 --> 00:00:14.174
+served from Cloudflare, and hydrated in the browser.
+
+00:00:14.974 --> 00:00:17.468
+The contact form posts to API Gateway.
+
+00:00:17.628 --> 00:00:20.964
+A Lambda validates the message, saves it to
+
+00:00:20.964 --> 00:00:23.835
+DynamoDB, then emails it through SES.
+
+00:00:24.635 --> 00:00:28.376
+It's all in Terraform, tested and scanned on every change,
+
+00:00:28.376 --> 00:00:31.085
+and deployed with short-lived credentials.
+
+00:00:31.885 --> 00:00:34.137
+The full case study has the details.
