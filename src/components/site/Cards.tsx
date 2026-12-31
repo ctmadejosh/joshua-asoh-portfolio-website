@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { readingMinutes, type CaseStudy } from "@/data/work";
 import { CHANGELOG_PATH, getChangelog } from "@/data/changelogs";
+import Tile from "@/components/tiles/Tile";
 import type { Project, ProjectLink, ProjectStatus } from "@/data/projects";
 
 export const PageIntro = ({
@@ -45,27 +46,15 @@ export const SectionHeading = ({
   </div>
 );
 
-/** The picture on top of a card. Decorative: the card's own text says what it is. */
-const Thumbnail = ({ name }: { name: string }) => (
-  <img
-    src={`/thumbs/${name}.jpg`}
-    alt=""
-    width={960}
-    height={540}
-    loading="lazy"
-    decoding="async"
-    className="aspect-video w-full border-b border-border object-cover"
-  />
-);
-
 export const CaseStudyCard = ({ study, index = 0 }: { study: CaseStudy; index?: number }) => (
   <Link
     to={`/work/${study.slug}`}
+    data-tile
     data-reveal
     data-reveal-delay={index * 70}
     className="surface-card group flex h-full min-w-0 flex-col overflow-hidden hover:border-border-strong"
   >
-    <Thumbnail name={study.slug} />
+    <Tile name={study.slug} />
     <div className="flex flex-1 flex-col px-6 py-6">
       <p className="eyebrow mb-3">
         {study.eyebrow} · {readingMinutes(study)} min
@@ -108,11 +97,12 @@ const linkLabel = (link: ProjectLink) =>
 export const ProjectCard = ({ project, index = 0 }: { project: Project; index?: number }) => (
   <article
     id={project.thumbnail}
+    data-tile
     data-reveal
     data-reveal-delay={index * 70}
     className="surface-card flex h-full flex-col overflow-hidden hover:border-border-strong"
   >
-    <Thumbnail name={project.thumbnail} />
+    <Tile name={project.thumbnail} />
     <div className="flex flex-1 flex-col px-6 py-6">
       <div className="mb-3 flex items-start justify-between gap-3">
         <p className="eyebrow pt-0.5">{project.context}</p>

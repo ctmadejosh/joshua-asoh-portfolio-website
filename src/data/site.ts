@@ -54,10 +54,10 @@ export const SITE_DESCRIPTION =
  * `source` says where it comes from, for anyone checking.
  */
 export const proofPoints = [
-  { value: "144", label: "pull requests merged", context: "of mine, across 21 ATLAS platform repositories", plain: { label: "of my own changes added", context: "to the platform engineers use at The Hartford" }, source: "atlas-developer-platform" },
-  { value: "800+", label: "engineers supported", context: "by the GenAI documentation chatbot I built", plain: { label: "engineers helped", context: "by an AI assistant I built that answers questions about company guides" }, source: "documentation-chatbot" },
-  { value: "1–2 hrs", label: "saved per lookup", context: "on internal documentation questions", plain: { label: "saved per question", context: "when someone needs an answer from company guides" }, source: "documentation-chatbot" },
-  { value: "20,000+", label: "inventory items tracked", context: "in a real-time BSL2 lab inventory system", plain: { label: "lab supplies tracked", context: "by a system I built that keeps the count up to date" }, source: "lab-inventory-system" },
+  { value: "144", label: "pull requests merged", context: "of mine, across 21 ATLAS platform repositories", plain: { label: "of my own changes added", context: "to the platform engineers use at The Hartford" }, source: "atlas-developer-platform", picture: "merged" },
+  { value: "800+", label: "engineers supported", context: "by the GenAI documentation chatbot I built", plain: { label: "engineers helped", context: "by an AI assistant I built that answers questions about company guides" }, source: "documentation-chatbot", picture: "people" },
+  { value: "1–2 hrs", label: "saved per lookup", context: "on internal documentation questions", plain: { label: "saved per question", context: "when someone needs an answer from company guides" }, source: "documentation-chatbot", picture: "time" },
+  { value: "20,000+", label: "inventory items tracked", context: "in a real-time BSL2 lab inventory system", plain: { label: "lab supplies tracked", context: "by a system I built that keeps the count up to date" }, source: "lab-inventory-system", picture: "stock" },
 ] as const;
 
 /** ATLAS platform-wide figures: the team's numbers, shown as context for Joshua's work. */
