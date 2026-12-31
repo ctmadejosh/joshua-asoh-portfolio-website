@@ -40,7 +40,12 @@ Visitor numbers aren't stored, apart from the [public totals](#public-visitor-nu
 
 Each site shows how many visits ended straight away, against a goal of **under 30%**. It's Google's definition: a visit counts as a bounce when it lasted under 10 seconds, saw one page, and had no key event.
 
-**It's only right if each page is counted once.** This site sends its own page views, so in Google Analytics → Admin → Data streams → Enhanced measurement → Page views → advanced settings, **"Page changes based on browser history events" must be off**. With it on, Google sends a second page view for every page, every visit looks like two pages, and almost nothing counts as a bounce.
+**It's only right if each page is counted once.** If a page is counted twice, every visit looks like two pages and almost nothing counts as a bounce. Two things keep it right:
+
+- **The first page of a visit is counted by Google, not by this site.** Google sends that view even when told not to (`send_page_view: false`), so `src/lib/analytics.ts` skips its own.
+- **Later pages are counted by this site, not by Google.** In Google Analytics → Admin → Data streams → Enhanced measurement → Page views → advanced settings, **"Page changes based on browser history events" must be off**.
+
+Numbers from before January 2027 were counted twice, so their bounce rate looks far too low.
 
 My own visits aren't counted on juasoh.com: signing in to the admin page marks that browser (`src/lib/analytics.ts`).
 

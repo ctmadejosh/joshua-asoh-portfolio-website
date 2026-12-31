@@ -1,9 +1,10 @@
 /**
  * Google Analytics 4. Loads only when VITE_GA_MEASUREMENT_ID is set at build
  * time (e.g. G-XXXXXXXXXX) and only in the browser, so local builds and
- * pre-rendering send nothing. Page views are sent by hand on each route
- * change, because GA's automatic page view only fires on the first load of a
- * single-page app.
+ * pre-rendering send nothing. Google counts the page a visit starts on by
+ * itself; later pages of this single-page app are sent by hand. Google sends
+ * that first view even with `send_page_view: false` (checked 2026-12-31), so
+ * sending our own as well would count it twice and hide every bounce.
  */
 import { captureAttribution, refOnlyCampaign } from "./attribution";
 
@@ -25,6 +26,8 @@ const MEASUREMENT_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID as string | undef
 const PRODUCTION_HOSTS = new Set(["juasoh.com", "www.juasoh.com"]);
 const OWNER_KEY = "juasoh:owner";
 let initialised = false;
+/** The page Google counts by itself, until we've skipped our own view of it. */
+let countedByGoogle: string | null = null;
 /** Set when the visitor turns cookies off (src/lib/cookieChoice.ts). */
 let stopped = false;
 
@@ -74,8 +77,10 @@ export function initAnalytics() {
   // ?ref=linkedin form is mapped onto GA's campaign fields here, and the
   // visit's first source is saved as the user property `first_source`.
   const attribution = captureAttribution();
-  window.gtag("config", MEASUREMENT_ID, { send_page_view: false, ...(refOnlyCampaign() ?? {}) });
+  // Set first, so it's included with the page view that `config` sends.
   window.gtag("set", "user_properties", { first_source: attribution.source });
+  window.gtag("config", MEASUREMENT_ID, refOnlyCampaign() ?? {});
+  countedByGoogle = window.location.pathname;
 }
 
 /** Google's own off switch: while it's true, gtag sends nothing and sets no cookies. */
@@ -106,6 +111,9 @@ export function startAnalytics() {
 
 export function trackPageView(path: string, title: string) {
   if (!analyticsEnabled() || !window.gtag) return;
+  const alreadyCounted = path === countedByGoogle;
+  countedByGoogle = null;
+  if (alreadyCounted) return;
   window.gtag("event", "page_view", {
     page_path: path,
     page_location: window.location.href,
