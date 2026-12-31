@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.989
+ATLAS is The Hartford's developer platform: a
+
+00:00:03.989 --> 00:00:07.304
+CLI, a desktop agent, and IDE extensions.
+
+00:00:08.104 --> 00:00:12.947
+The desktop agent lets a button on the platform site run a native command.
+
+00:00:13.747 --> 00:00:17.288
+Events flow through OpenTelemetry and EventBridge
+
+00:00:17.288 --> 00:00:20.322
+into DynamoDB, which feeds the dashboards.
+
+00:00:21.122 --> 00:00:24.647
+Joshua led a zero-downtime key migration, and added
+
+00:00:24.647 --> 00:00:27.412
+cross-platform tests and release checks.
+
+00:00:28.212 --> 00:00:31.287
+That's a hundred and forty-four merged pull requests.
+
+00:00:32.087 --> 00:00:34.340
+The full case study has the details.

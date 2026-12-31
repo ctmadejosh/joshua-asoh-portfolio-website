@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "node scripts/github-activity.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "build:client": "vite build",
+    "videos": "node --experimental-strip-types scripts/explainers/render.mjs",
     "og": "node --experimental-strip-types scripts/og-images.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "resume": "node scripts/build-resume.mjs",

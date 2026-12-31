@@ -6,6 +6,7 @@ import CountUp from "@/components/site/CountUp";
 import Pipeline from "@/components/Pipeline";
 import Seo from "@/components/site/Seo";
 import TerminalCard from "@/components/site/TerminalCard";
+import ExplainerVideo from "@/components/site/ExplainerVideo";
 import FlowDiagram from "@/components/site/FlowDiagram";
 import SeasonalNote from "@/components/site/SeasonalNote";
 import { copyEmail } from "@/components/site/CommandPalette";
@@ -27,6 +28,7 @@ import {
 } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
 import { ogImage } from "@/data/og";
+import { explainerJsonLd } from "@/data/explainerFiles";
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -62,7 +64,7 @@ const Home = () => {
 
   return (
     <>
-      <Seo description={SITE_DESCRIPTION} ogType="profile" jsonLd={[personJsonLd, websiteJsonLd]} />
+      <Seo description={SITE_DESCRIPTION} ogType="profile" jsonLd={[personJsonLd, websiteJsonLd, ...explainerJsonLd("home")]} />
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border">
@@ -160,6 +162,24 @@ const Home = () => {
               </p>
             </Link>
           ))}
+        </section>
+
+        {/* The 30-second answer for anyone who doesn't know the job title. */}
+        <section
+          aria-labelledby="what-i-do-heading"
+          className="grid items-center gap-8 pt-20 md:pt-28 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-14"
+        >
+          <div data-reveal>
+            <h2 id="what-i-do-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+              What a platform engineer does
+            </h2>
+            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+              Software engineers build the apps you use. I build the tools and shortcuts those
+              engineers rely on, so their work reaches you faster and safely. Here's the short version,
+              no technical background needed.
+            </p>
+          </div>
+          <ExplainerVideo id="home" />
         </section>
 
         {/* Current role: ATLAS. Team figures are labelled as such; "My part" is Joshua's own work. */}

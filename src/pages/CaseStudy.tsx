@@ -3,10 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import Seo, { absoluteUrl } from "@/components/site/Seo";
 import { Container } from "@/components/site/Cards";
+import ExplainerVideo from "@/components/site/ExplainerVideo";
 import FlowDiagram from "@/components/site/FlowDiagram";
 import { caseStudies, getCaseStudy, readingMinutes } from "@/data/work";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 import { ogImage } from "@/data/og";
+import { explainerJsonLd } from "@/data/explainerFiles";
 import NotFound from "./NotFound";
 
 const sectionId = (title: string) =>
@@ -70,7 +72,7 @@ const CaseStudy = () => {
         description={study.lede}
         ogType="article"
         image={ogImage(study.slug)}
-        jsonLd={[articleJsonLd]}
+        jsonLd={[articleJsonLd, ...explainerJsonLd(study.slug)]}
         breadcrumbs={[
           ["Work", "/work"],
           [study.title, path],
@@ -125,6 +127,8 @@ const CaseStudy = () => {
               ))}
             </ul>
           </header>
+
+          <ExplainerVideo id={study.slug} className="mb-10" />
 
           {/* The 30-second version. */}
           <section id="summary" aria-labelledby="summary-heading" className="surface-card scroll-mt-24 p-6 sm:p-7">
