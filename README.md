@@ -99,6 +99,10 @@ Each case study and the home page has a video of about 30 seconds, made from a s
 result; a test fails if a video no longer matches its script. See
 [docs/explainer-videos.md](docs/explainer-videos.md).
 
+## Changelogs
+Each project has a plain-English list of what changed, from `src/data/changelogs.ts`. Every pull
+request here adds an entry. See [docs/changelogs.md](docs/changelogs.md).
+
 ## Telling search engines
 After a deploy with new or changed pages, run `npm run indexnow` to tell Bing (and DuckDuckGo
 and Yahoo, which use Bing's index) to recrawl them; the key file is

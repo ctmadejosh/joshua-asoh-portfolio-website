@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { readingMinutes, type CaseStudy } from "@/data/work";
+import { CHANGELOG_PATH, getChangelog } from "@/data/changelogs";
 import type { Project, ProjectLink, ProjectStatus } from "@/data/projects";
 
 export const PageIntro = ({
@@ -126,11 +127,17 @@ export const ProjectCard = ({ project, index = 0 }: { project: Project; index?: 
           </li>
         ))}
       </ul>
-      {(project.caseStudy || project.links?.length) && (
+      {(project.caseStudy || project.links?.length || getChangelog(project.thumbnail)) && (
         <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6 text-sm font-medium text-primary-ink">
           {project.caseStudy && (
             <Link to={`/work/${project.caseStudy}`} className="group inline-flex items-center gap-1">
               Read how it's built
+              <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          )}
+          {getChangelog(project.thumbnail) && (
+            <Link to={`${CHANGELOG_PATH}/${project.thumbnail}`} className="group inline-flex items-center gap-1">
+              See what's changed
               <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           )}

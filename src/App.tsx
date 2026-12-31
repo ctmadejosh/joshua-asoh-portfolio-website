@@ -15,6 +15,8 @@ import InboxPage from "./pages/InboxPage";
 import StatusPage from "./pages/StatusPage";
 import NotFound from "./pages/NotFound";
 import WebDesignPage from "./pages/WebDesignPage";
+import ChangelogIndexPage from "./pages/ChangelogIndexPage";
+import ChangelogPage from "./pages/ChangelogPage";
 import CodingPage from "./pages/CodingPage";
 
 /** Routes only; the router itself comes from main.tsx (browser) or entry-server.tsx (pre-render). */
@@ -30,6 +32,8 @@ const App = () => (
         <Route path="/notes" element={<NotesPage />} />
         <Route path="/notes/:slug" element={<PostPage />} />
         <Route path="/projects" element={<ProjectsPage />} />
+        <Route path="/projects/changelog" element={<ChangelogIndexPage />} />
+        <Route path="/projects/changelog/:slug" element={<ChangelogPage />} />
         <Route path="/coding" element={<CodingPage />} />
         <Route path="/experience" element={<ExperiencePage />} />
         <Route path="/resume" element={<ResumePage />} />
