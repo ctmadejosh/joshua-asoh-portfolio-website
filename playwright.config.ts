@@ -17,6 +17,12 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
+    // The New Year opening covers the page on a first visit in late December, so
+    // it's off here. e2e/seasons.spec.ts turns it back on to test it.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: "juasoh:opening", value: "off" }] }],
+    },
     trace: "retain-on-failure",
     // Optional: use an already-installed Chromium instead of Playwright's own
     // download (e.g. PW_CHROMIUM_PATH=/opt/pw-browsers/chromium). CI leaves it unset.

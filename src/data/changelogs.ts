@@ -179,6 +179,16 @@ export const CHANGELOG_PATH = "/projects/changelog";
 
 export const getChangelog = (slug: string | undefined) => changelogs.find((log) => log.slug === slug);
 
+/** Each project's latest addition (or improvement, if nothing was added), newest first. For the home page. */
+export const latestNews = (count: number) =>
+  changelogs
+    .flatMap(({ slug, changes }) => {
+      const change = changes.find((c) => c.kind === "New") ?? changes.find((c) => c.kind === "Improved");
+      return change ? [{ slug, change }] : [];
+    })
+    .sort((a, b) => b.change.date.localeCompare(a.change.date))
+    .slice(0, count);
+
 /** "2026-12" -> "December 2026". */
 export const formatMonth = (month: string) =>
   new Date(`${month}-15T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "UTC" });
