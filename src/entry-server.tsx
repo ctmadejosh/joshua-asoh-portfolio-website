@@ -25,6 +25,7 @@ export const routes = [
   "/web-design",
   "/contact",
   "/status",
+  "/privacy",
 ];
 
 /** Pre-rendered so they load with a 200, but kept out of the sitemap (and noindex). */

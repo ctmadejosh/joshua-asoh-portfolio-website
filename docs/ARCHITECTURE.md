@@ -107,6 +107,7 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 | `user_name`, `user_email`, `subject`, `message` | string | Trimmed, with maximum lengths of 100, 254, 150, and 5,000 |
 | `source` | string | Where the visit began, such as `linkedin` |
 | `spam_reasons` | string | Comma-separated. Empty means a normal message |
+| `expires_at` | number | A year after sending. DynamoDB deletes the item within a few days of it. Messages from before January 2027 have none and stay until I delete them |
 | `source_ip`, `user_agent` | string | Kept for abuse investigations, never sent to the inbox page |
 
 - **Protection:** encrypted at rest, restorable to any second in the last 35 days, and locked against accidental deletion.
@@ -154,7 +155,7 @@ Lambda memory belongs to one running copy of the function, so two copies can eac
 | Trigger | Runs | Then |
 |---|---|---|
 | Pull request touching the site | Lint, types, build, Playwright on desktop and phone, Lighthouse | Cloudflare posts a preview link |
-| Pull request touching AWS | Python unit tests, Terraform checks, Checkov | The Terraform plan is posted as a comment |
+| Pull request touching AWS | Python unit tests, Terraform checks, Checkov | The names of what would change are posted as a comment; values stay in the logs |
 | Merge to `main` | The same checks, alongside the deploy | Cloudflare deploys the site straight away; AWS changes wait for the tests and my approval |
 
 The pull request is where problems get caught: Cloudflare's deploy doesn't wait for the checks on `main`. CodeQL and dependency review also run on pull requests.

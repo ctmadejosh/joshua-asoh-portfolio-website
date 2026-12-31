@@ -12,6 +12,7 @@ import ResumePage from "./pages/ResumePage";
 import ExperiencePage from "./pages/ExperiencePage";
 import ContactPage from "./pages/ContactPage";
 import InboxPage from "./pages/InboxPage";
+import PrivacyPage from "./pages/PrivacyPage";
 import StatusPage from "./pages/StatusPage";
 import NotFound from "./pages/NotFound";
 import WebDesignPage from "./pages/WebDesignPage";
@@ -36,6 +37,7 @@ const App = () => (
         <Route path="/web-design" element={<WebDesignPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/status" element={<StatusPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/inbox" element={<InboxPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>

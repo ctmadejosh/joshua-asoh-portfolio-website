@@ -58,6 +58,7 @@ Settings worth knowing: **Python 3.13**, **ARM (Graviton)** (about 20% cheaper t
 A NoSQL table with one item per message (`id`, name, email, subject, message, time, IP, user agent).
 - **On-demand billing:** fractions of a cent per write; no capacity to manage.
 - **Point-in-time recovery:** restore the table to any second in the last 35 days.
+- **Automatic deletion (TTL):** each message is deleted about a year after it was sent, as [juasoh.com/privacy](https://juasoh.com/privacy) promises.
 - **Deletion protection:** stops an accidental `terraform destroy` or console click from wiping it.
 
 To read messages: AWS console → DynamoDB → Tables → `juasoh-contact-messages` → *Explore items*.
@@ -179,7 +180,8 @@ You need an AWS account and access to the Cloudflare dashboard for juasoh.com.
    ```
    It prints `TF_STATE_BUCKET`, `AWS_PLAN_ROLE_ARN` and `AWS_DEPLOY_ROLE_ARN`. CloudShell clears installed software between sessions, but keeps your home folder, including this folder's `terraform.tfstate`.
 2. **GitHub settings** (in the repo):
-   - **Variables:** under *Settings → Secrets and variables → Actions → Variables*, add the three values above, plus `CONTACT_RECIPIENT_EMAIL` and `CONTACT_ALERT_EMAIL` (your email).
+   - **Variables:** under *Settings → Secrets and variables → Actions → Variables*, add the three values above.
+   - **Secrets:** under the *Secrets* tab next to it, add `CONTACT_RECIPIENT_EMAIL` and `CONTACT_ALERT_EMAIL` (your email), and `AWS_ACCOUNT_ID` (the 12-digit number). This repository's logs are public, and GitHub hides only secrets in them.
    - **Environment:** under *Settings → Environments*, create **`production`** and add yourself as a **required reviewer**.
 3. **First deploy:** re-run the `contact-backend` workflow on `main` (*Actions → contact-backend → Run workflow*) and approve it. The *Show outputs* step lists the DNS records to add.
 4. **Verify:**

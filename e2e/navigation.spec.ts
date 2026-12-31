@@ -20,6 +20,7 @@ const FOOTER_PAGES: [name: string, path: string][] = [
   ["Resume", "/resume"],
   ["Status", "/status"],
   ["Websites for small businesses", "/web-design"],
+  ["Privacy", "/privacy"],
 ];
 
 test("every main page is in the menu and opens", async ({ page, isMobile }) => {

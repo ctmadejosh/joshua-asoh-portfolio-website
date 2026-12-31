@@ -118,6 +118,7 @@ export const FOOTER_PAGES = [
   { label: "Resume", to: "/resume" },
   { label: "Status", to: "/status" },
   { label: "Websites for small businesses", to: "/web-design" },
+  { label: "Privacy", to: "/privacy" },
 ] as const;
 
 /** The private admin page (messages, costs, analytics), behind Cognito login. */
