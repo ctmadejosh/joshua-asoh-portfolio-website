@@ -9,7 +9,8 @@ When reviewing pull requests, focus on these, in order:
 - **IAM stays least-privilege.** Flag any new `"*"` action or resource that isn't justified in a `#checkov:skip` comment, and any widening of the deploy role.
 - **The public contact Lambda (`services/contact/handler.py`) must stay write-only.** Only the admin Lambda (behind Cognito) may read or delete messages.
 - **The private admin page (`/inbox`)** must stay behind Cognito login, `noindex`, disallowed in `robots.txt` and out of the sitemap. Flag anything that exposes message content, visitor IPs or per-service costs publicly.
-- **Third-party GitHub Actions** (not `actions/*` or `github/*`) must be pinned to a full commit SHA.
+- **GitHub Actions** must be pinned to a full commit SHA, with the version in a comment. Tools installed in a workflow need an exact version.
+- **Pull requests must never get AWS credentials.** Flag `id-token: write` on any job that can run on a pull request, and any use of `pull_request_target`.
 - **Input from visitors** must stay validated and length-limited; no new HTML injection paths.
 
 ## 2. Correctness

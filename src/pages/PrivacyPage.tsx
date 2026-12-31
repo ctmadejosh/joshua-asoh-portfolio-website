@@ -11,6 +11,7 @@ import { setCookieChoice, useCookieChoice } from "@/lib/cookieChoice";
  * same pull request as the code:
  *   - analytics: src/lib/analytics.ts, and turning it off: src/lib/cookieChoice.ts
  *   - messages, and how long they're kept: services/contact/handler.py
+ *   - public visitor totals: publish_stats() in services/contact/sites.py
  *   - server logs: log_retention_days in infra/contact/variables.tf
  *   - browser storage: src/lib/theme.ts, src/lib/attribution.ts, SeasonalNote.tsx
  */
@@ -73,6 +74,10 @@ const PrivacyPage = () => (
           cookies off here, this site stops loading Google Analytics and deletes the ones it set. Everything still works
           without them.
         </p>
+        <p>
+          Some pages show how many people visited in the last 28 days. That's one total per site from Google Analytics,
+          with nothing about any one person, and it's hidden when fewer than 10 people visited.
+        </p>
         <CookieSwitch />
       </Section>
 
@@ -80,7 +85,8 @@ const PrivacyPage = () => (
         <p>
           The contact and quote forms save what you type: your name, email address, subject and message, plus your
           business details if you ask for a quote. They also save the time, which site you came from, your IP address and
-          your browser type, which help me spot spam and abuse.
+          your browser type, which help me spot spam and abuse. To stop floods of messages, a scrambled version of your IP
+          address is counted and kept for up to a few days.
         </p>
         <p>
           I use it to reply to you. A copy is also emailed to me. The contents of your message are never sent to Google

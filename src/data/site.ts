@@ -20,6 +20,9 @@ export const ADMIN_API_URL = CONTACT_API_URL.replace(/\/contact$/, "");
 /** The public status API behind juasoh.com/status (no login). */
 export const STATUS_API_URL = `${ADMIN_API_URL}/status`;
 
+/** Public visitor totals (no login): services/contact/status.py. */
+export const STATS_API_URL = `${ADMIN_API_URL}/stats`;
+
 /** This site's repository, for the status page's deploy history. */
 export const GITHUB_REPO_URL = "https://github.com/ctmadejosh/joshua-asoh-portfolio-website";
 export const GITHUB_REPO_API = "https://api.github.com/repos/ctmadejosh/joshua-asoh-portfolio-website";
@@ -54,10 +57,10 @@ export const SITE_DESCRIPTION =
  * `source` says where it comes from, for anyone checking.
  */
 export const proofPoints = [
-  { value: "144", label: "pull requests merged", context: "of mine, across 21 ATLAS platform repositories", plain: { label: "of my own changes added", context: "to the platform engineers use at The Hartford" }, source: "atlas-developer-platform" },
-  { value: "800+", label: "engineers supported", context: "by the GenAI documentation chatbot I built", plain: { label: "engineers helped", context: "by an AI assistant I built that answers questions about company guides" }, source: "documentation-chatbot" },
-  { value: "1–2 hrs", label: "saved per lookup", context: "on internal documentation questions", plain: { label: "saved per question", context: "when someone needs an answer from company guides" }, source: "documentation-chatbot" },
-  { value: "20,000+", label: "inventory items tracked", context: "in a real-time BSL2 lab inventory system", plain: { label: "lab supplies tracked", context: "by a system I built that keeps the count up to date" }, source: "lab-inventory-system" },
+  { value: "144", label: "pull requests merged", context: "of mine, across 21 ATLAS platform repositories", plain: { label: "of my own changes added", context: "to the platform engineers use at The Hartford" }, source: "atlas-developer-platform", picture: "merged" },
+  { value: "800+", label: "engineers supported", context: "by the GenAI documentation chatbot I built", plain: { label: "engineers helped", context: "by an AI assistant I built that answers questions about company guides" }, source: "documentation-chatbot", picture: "people" },
+  { value: "1–2 hrs", label: "saved per lookup", context: "on internal documentation questions", plain: { label: "saved per question", context: "when someone needs an answer from company guides" }, source: "documentation-chatbot", picture: "time" },
+  { value: "20,000+", label: "inventory items tracked", context: "in a real-time BSL2 lab inventory system", plain: { label: "lab supplies tracked", context: "by a system I built that keeps the count up to date" }, source: "lab-inventory-system", picture: "stock" },
 ] as const;
 
 /** ATLAS platform-wide figures: the team's numbers, shown as context for Joshua's work. */

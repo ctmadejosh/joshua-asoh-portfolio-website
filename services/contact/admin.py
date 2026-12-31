@@ -229,6 +229,13 @@ def get_costs(now: datetime | None = None) -> dict[str, Any]:
 
 
 def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
+    # The hourly schedule. Only EventBridge can send this: a web request always
+    # arrives with a requestContext, and can't add top-level fields.
+    if event.get("task") == "publish_stats" and "requestContext" not in event:
+        published = sites.publish_stats()
+        logger.info(json.dumps({"event": "STATS_PUBLISHED", "sites": published}))
+        return {"published": published}
+
     route = event.get("routeKey", "")
     caller = _caller_sub(event)
     owner = os.environ.get("OWNER_SUB", "")

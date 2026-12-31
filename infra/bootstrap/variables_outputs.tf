@@ -16,6 +16,12 @@ variable "github_repo" {
   default     = "joshua-asoh-portfolio-website"
 }
 
+variable "github_repo_id" {
+  description = "The repository's permanent ID (gh api repos/<owner>/<repo> --jq .id). Unlike the name, nobody else can ever get it."
+  type        = string
+  default     = "1023280918"
+}
+
 # Copy these three values into the repo's Settings -> Secrets and variables ->
 # Actions -> Variables (they're identifiers, not secrets).
 
@@ -25,7 +31,7 @@ output "TF_STATE_BUCKET" {
 }
 
 output "AWS_PLAN_ROLE_ARN" {
-  description = "Repo variable AWS_PLAN_ROLE_ARN (pull request plans)"
+  description = "Repo variable AWS_PLAN_ROLE_ARN (plans on main)"
   value       = aws_iam_role.plan.arn
 }
 

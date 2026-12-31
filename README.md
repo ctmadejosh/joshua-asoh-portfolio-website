@@ -24,6 +24,7 @@ flowchart LR
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The whole system end to end: data flow, storage, caching, security, trade-offs, and how to build your own copy |
 | [docs/aws/contact-backend.md](docs/aws/contact-backend.md) | Every AWS service, why it's there, what it costs, and how to set it up |
+| [docs/aws/security-model.md](docs/aws/security-model.md) | Who can reach what on AWS and GitHub, and why each permission exists |
 | [docs/explainer-videos.md](docs/explainer-videos.md) | How the videos are generated, and how to make one for a new case study |
 | [docs/share-links.md](docs/share-links.md) | Links to post, and how visits are attributed |
 | [docs/projects/](docs/projects/README.md) | How each of my other projects works: data flow, storage, security, trade-offs |
@@ -100,7 +101,7 @@ result; a test fails if a video no longer matches its script. See
 [docs/explainer-videos.md](docs/explainer-videos.md).
 
 ## Changelogs
-Each project has a plain-English list of what changed, from `src/data/changelogs.ts`. Every pull
+Each project has a plain-English list of what changed, with technical notes and trade-offs underneath, from `src/data/changelogs.ts`. Every pull
 request here adds an entry. See [docs/changelogs.md](docs/changelogs.md).
 
 ## Telling search engines
@@ -142,6 +143,8 @@ measurement ID, or open the site and watch GA's *Reports → Realtime*.
 
 ## Deployment
 The site is deployed to Cloudflare Workers (static assets) and served at [juasoh.com](https://juasoh.com). Pushing to `main` triggers a build (`bun install --frozen-lockfile && bun run build`) and deploy using `wrangler.jsonc`.
+
+`package.json` pins `@swc/core` to 1.16.2 under `overrides`. Later 1.16 releases tried here unpack themselves into a cache folder when they load, and that fails on Cloudflare's build machine. Remove the pin once a newer version builds in a Cloudflare preview.
 
 ---
 

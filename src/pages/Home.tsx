@@ -10,11 +10,17 @@ import TerminalCard from "@/components/site/TerminalCard";
 import ExplainerVideo from "@/components/site/ExplainerVideo";
 import WordingToggle from "@/components/site/WordingToggle";
 import FlowDiagram from "@/components/site/FlowDiagram";
-import SeasonalNote from "@/components/site/SeasonalNote";
+import NewYear from "@/components/season/NewYear";
+import SeasonalBackdrop from "@/components/season/SeasonalBackdrop";
+import SeasonalNote from "@/components/season/SeasonalNote";
+import SideProjects from "@/components/site/SideProjects";
+import { StatPicture } from "@/components/tiles/Tile";
+import WhatsNew from "@/components/site/WhatsNew";
 import { copyEmail } from "@/components/site/CommandPalette";
 import { CaseStudyCard, Container, SectionHeading } from "@/components/site/Cards";
 import type { Cut } from "@/data/explainers";
 import { caseStudies } from "@/data/work";
+import { projects } from "@/data/projects";
 import { experiences } from "@/data/experience";
 import {
   GITHUB_URL,
@@ -75,10 +81,14 @@ const Home = () => {
   // Everyone starts with plain English; the switch in the hero changes the wording below it.
   const [wording, setWording] = useState<Cut>("plain");
   const plain = wording === "plain";
-  const [featured, ...rest] = caseStudies;
+  // Work for an employer or school. My own projects have their own section below it.
+  const [featured, ...rest] = caseStudies.filter((study) => !projects.some((p) => p.caseStudy === study.slug));
 
   return (
-    <>
+    // `isolate` keeps the seasonal backdrop above the page colour but behind everything else.
+    <div className="relative isolate">
+      <NewYear />
+      <SeasonalBackdrop />
       <Seo description={SITE_DESCRIPTION} ogType="profile" jsonLd={[personJsonLd, websiteJsonLd, ...explainerJsonLd("home")]} />
 
       {/* Hero: who, then the video, then the detail. On a phone they stack in that order. */}
@@ -86,7 +96,9 @@ const Home = () => {
         <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0" />
         <Container className="relative grid gap-x-12 gap-y-8 py-10 md:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:py-20 xl:gap-x-16">
           <div>
-            <SeasonalNote />
+            <div className="season-slot">
+              <SeasonalNote />
+            </div>
             <div className="mb-6 flex items-center gap-4">
               <img
                 src={portraitClose}
@@ -155,16 +167,20 @@ const Home = () => {
       </section>
 
       <Container>
+        <WhatsNew />
+
         {/* Proof strip: every figure comes from proofPoints and links to its evidence. */}
         <section aria-label="Results at a glance" className="grid grid-cols-2 border-b border-border lg:grid-cols-4">
           {proofPoints.map((point, i) => (
             <Link
               key={point.label}
               to={`/work/${point.source}`}
+              data-tile
               data-reveal
               data-reveal-delay={i * 60}
               className={`group py-8 pr-4 ${i % 2 === 1 ? "pl-4 sm:pl-6" : ""} ${i > 0 ? "lg:border-l lg:pl-6" : ""} ${i % 2 === 1 ? "border-l" : ""} ${i < 2 ? "border-b lg:border-b-0" : ""} border-border`}
             >
+              <StatPicture name={point.picture} />
               <p className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
                 <CountUp value={point.value} />
               </p>
@@ -288,12 +304,14 @@ const Home = () => {
             description="Each case study opens with a three-line summary and a diagram of the system, so you can stop there or keep reading."
             action={{ label: "All case studies", to: "/work" }}
           />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {rest.map((study, i) => (
               <CaseStudyCard key={study.slug} study={study} index={i} />
             ))}
           </div>
         </section>
+
+        <SideProjects />
 
         {/* How I work */}
         <section className="grid gap-6 pt-20 md:pt-28 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
@@ -375,7 +393,7 @@ const Home = () => {
           </div>
         </section>
       </Container>
-    </>
+    </div>
   );
 };
 

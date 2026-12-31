@@ -89,6 +89,35 @@ resource "aws_cloudwatch_metric_alarm" "email_failed" {
   alarm_actions       = [aws_sns_topic.alerts.arn]
 }
 
+# 4. Someone is flooding the form: messages refused, or past the daily email
+#    limit (see "Limits" in handler.py). One or two is just an eager visitor.
+resource "aws_cloudwatch_log_metric_filter" "limited" {
+  name           = "${local.name}-limited"
+  log_group_name = aws_cloudwatch_log_group.lambda.name
+  pattern        = "?RATE_LIMITED ?EMAIL_LIMIT_REACHED"
+
+  metric_transformation {
+    name          = "MessagesLimited"
+    namespace     = "Juasoh/Contact"
+    value         = "1"
+    default_value = "0"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "limited" {
+  alarm_name          = "${local.name}-flood"
+  alarm_description   = "The contact form refused or held back 10 or more messages in 5 minutes. Check the inbox."
+  namespace           = "Juasoh/Contact"
+  metric_name         = "MessagesLimited"
+  period              = local.alarm_defaults.period
+  evaluation_periods  = local.alarm_defaults.evaluation_periods
+  comparison_operator = local.alarm_defaults.comparison_operator
+  threshold           = 10
+  statistic           = local.alarm_defaults.statistic
+  treat_missing_data  = local.alarm_defaults.treat_missing_data
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+}
+
 # ---------------------------------------------------------------------------
 # Budget: a hard-to-miss email if spending ever drifts upward.
 # ---------------------------------------------------------------------------

@@ -52,7 +52,22 @@ export const fakeRuns = {
   })),
 };
 
+export const fakeStats = {
+  ok: true,
+  sites: [
+    { host: "juasoh.com", visitors: 1204, visits: 1600, days: 28, updated_at: hoursAgo(0.5) },
+    { host: "igbo.juasoh.com", visitors: 31, visits: 52, days: 28, updated_at: hoursAgo(0.5) },
+  ],
+};
+
+/** The public visitor totals; null makes the service fail. */
+export const fakeVisitorTotals = (page: Page, stats: object | null = fakeStats) =>
+  page.route("https://aws.juasoh.com/stats", (route) =>
+    stats ? route.fulfill({ headers: CORS, json: stats }) : route.fulfill({ status: 503, headers: CORS, body: "" })
+  );
+
 export async function fakeLiveServices(page: Page, status: object | null = fakeStatus) {
+  await fakeVisitorTotals(page);
   await page.route("https://aws.juasoh.com/status", (route) =>
     status
       ? route.fulfill({ status: 200, headers: CORS, contentType: "application/json", body: JSON.stringify(status) })
