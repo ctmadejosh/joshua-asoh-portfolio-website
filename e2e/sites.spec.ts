@@ -54,7 +54,7 @@ async function openSites(page: Page, { trafficBody = traffic as object | null, s
 
 test("lists each site with its link and visitors", async ({ page }) => {
   await openSites(page);
-  await expect(page.getByRole("link", { name: /demo-one\.juasoh\.com/ })).toHaveAttribute("href", "https://demo-one.juasoh.com");
+  await expect(page.getByRole("link", { name: "demo-one.juasoh.com" })).toHaveAttribute("href", "https://demo-one.juasoh.com");
   await expect(page.getByText("Visitors: up 50% on the 28 days before")).toBeVisible();
   await page.getByText("Top pages and where visitors came from").click();
   await expect(page.getByText("linkedin")).toBeVisible();
@@ -91,7 +91,7 @@ test("the list still works when analytics isn't connected or fails", async ({ pa
 
 test("no subdomain list is served to signed-out visitors", async ({ page }) => {
   const calls: string[] = [];
-  page.on("request", (r) => r.url().includes("aws.juasoh.com") && calls.push(r.url()));
+  page.on("request", (r) => new URL(r.url()).hostname === "aws.juasoh.com" && calls.push(r.url()));
   await page.goto("/inbox#sites");
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   expect(calls).toEqual([]);
