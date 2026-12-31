@@ -80,7 +80,8 @@ const PrivacyPage = () => (
         <p>
           The contact and quote forms save what you type: your name, email address, subject and message, plus your
           business details if you ask for a quote. They also save the time, which site you came from, your IP address and
-          your browser type, which help me spot spam and abuse.
+          your browser type, which help me spot spam and abuse. To stop floods of messages, a scrambled version of your IP
+          address is counted and kept for up to a few days.
         </p>
         <p>
           I use it to reply to you. A copy is also emailed to me. The contents of your message are never sent to Google

@@ -47,6 +47,7 @@ entities:
     platform: aws
     flow:
       to:
+        - { to: aws_dynamodb_table.limits, via: request, label: counts messages per sender }
         - { to: aws_dynamodb_table.messages, via: request, label: saves the message }
         - { to: aws_sesv2_email_identity.domain, via: request, label: emails it to me }
   - id: aws_lambda_function.admin
@@ -87,6 +88,11 @@ entities:
     name: Messages
     group: AWS
     platform: aws
+  - id: aws_dynamodb_table.limits
+    kind: aws_dynamodb_table
+    name: Message limits
+    group: AWS
+    platform: aws
   - id: aws_dynamodb_table.sites
     kind: aws_dynamodb_table
     name: My list of sites
@@ -123,6 +129,7 @@ edges:
   - { from: aws_apigatewayv2_api.contact, to: aws_lambda_function.contact }
   - { from: aws_apigatewayv2_api.contact, to: aws_lambda_function.admin }
   - { from: aws_apigatewayv2_api.contact, to: aws_lambda_function.status }
+  - { from: aws_lambda_function.contact, to: aws_dynamodb_table.limits }
   - { from: aws_lambda_function.contact, to: aws_dynamodb_table.messages }
   - { from: aws_lambda_function.contact, to: aws_sesv2_email_identity.domain }
   - { from: aws_lambda_function.admin, to: aws_dynamodb_table.messages }
