@@ -51,6 +51,11 @@ export const changelogs: Changelog[] = [
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
       {
+        date: "2026-12-31", kind: "Improved", title: "Opens like an app from your phone's home screen", note: "Add the site to your home screen and it fills the whole screen, without the browser's address bar. In a normal browser, nothing changes.", prs: [80],
+        tech: "The web app manifest now asks for a standalone window instead of a normal browser page. There's no service worker.",
+        tradeoff: "It still needs a connection and has no browser back button, but visitors can't get stuck on an old saved version.",
+      },
+      {
         date: "2026-12-31", kind: "Improved", title: "The reasoning behind each change", note: "Most changelog entries now open to show how the change works and what I gave up for it. Six case studies and the AgentFlow post say the same about their biggest choices.", prs: [78],
         tech: "Two optional fields on each entry, shown with the browser's own details element, so they open without any JavaScript.",
         tradeoff: "The notes stay folded so the page still reads in plain English, which means engineers have to click. One button opens them all. Older entries only have a note where the reasoning was written down at the time.",
@@ -401,6 +406,10 @@ export const changelogs: Changelog[] = [
     slug: "ai-tools",
     repo: "ctmadejosh/ai-tools",
     changes: [
+      {
+        date: "2026-12-31", kind: "Improved", title: "Changelogs now explain the reasoning", note: "The changelog guide asks for how each change works and what was given up for it, under the plain-English summary.", prs: [6],
+        tradeoff: "Entries take longer to write, and a reason nobody recorded is left out instead of guessed.",
+      },
       {
         date: "2026-12-31", kind: "New", title: "A guide for keeping my npm package up to date", note: "My details also come as a small package for the command line (npx juasoh). The guide says to update it whenever a project, case study or link on this site changes.", prs: [5],
         tech: "The package copies this site's data when it's released, and doesn't fetch it live.",
