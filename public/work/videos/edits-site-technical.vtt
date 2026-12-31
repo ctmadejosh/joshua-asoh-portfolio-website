@@ -1,0 +1,85 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.488
+Here's how a raw clip becomes a finished video.
+
+00:00:03.488 --> 00:00:09.096
+Footage comes from my phone and a DJI camera, and syncs through iCloud and OneDrive.
+
+00:00:09.216 --> 00:00:14.742
+Many files exist only in the cloud, so each edit downloads just the clips it needs.
+
+00:00:14.861 --> 00:00:16.824
+The originals are never changed.
+
+00:00:17.644 --> 00:00:21.039
+The edit is code. A Python script holds the shot list:
+
+00:00:21.039 --> 00:00:23.554
+which file, which second, which caption.
+
+00:00:23.674 --> 00:00:30.351
+It drives FFmpeg, which cuts, crops to vertical, fixes HDR color and levels the sound.
+
+00:00:30.471 --> 00:00:34.994
+faster-whisper transcribes speech, to find the good lines and write captions.
+
+00:00:35.114 --> 00:00:38.655
+Other libraries draw the text and time the cuts to the beat.
+
+00:00:39.475 --> 00:00:42.455
+The look is a system, so every video matches.
+
+00:00:42.455 --> 00:00:47.688
+A gold time stamp shows the clip's real time, with a short white line under it.
+
+00:00:47.808 --> 00:00:51.840
+Every video opens on a hook and closes on the same end card.
+
+00:00:52.660 --> 00:00:57.532
+The rules came from research. Claude studied popular party arrival videos
+
+00:00:57.532 --> 00:01:00.468
+on TikTok: the hook, the length, the pacing.
+
+00:01:00.588 --> 00:01:02.999
+They ran eighteen to thirty-six seconds.
+
+00:01:03.119 --> 00:01:04.804
+My first one ran eighty.
+
+00:01:04.924 --> 00:01:07.576
+So the target became twenty to thirty-five.
+
+00:01:07.576 --> 00:01:10.599
+Trending sounds get checked again for each video.
+
+00:01:11.419 --> 00:01:13.665
+Each new video follows the same loop.
+
+00:01:13.665 --> 00:01:16.155
+Claude proposes a plan, and I approve it.
+
+00:01:16.275 --> 00:01:20.452
+Claude edits, and a script checks the file for black frames, frozen
+
+00:01:20.452 --> 00:01:22.696
+pictures, silence and clipped sound.
+
+00:01:22.816 --> 00:01:26.741
+I review, send notes, and nothing is posted until I say so.
+
+00:01:26.861 --> 00:01:31.149
+My notes are saved, so the next edit starts from what I already asked for.
+
+00:01:31.969 --> 00:01:36.812
+A publish script uploads the video in parts and retries any part that fails.
+
+00:01:36.932 --> 00:01:41.967
+A Cloudflare Worker checks a short-lived pass, then stores the parts in R2.
+
+00:01:42.087 --> 00:01:48.039
+The library is one JSON file. A write only succeeds if nobody else changed it first.
+
+00:01:48.159 --> 00:01:51.786
+Upload the same name again, and it becomes the next version.

@@ -1,3 +1,7 @@
+import type videos from "./videos.json";
+
+export type VideoName = keyof typeof videos;
+
 /**
  * Case studies. Per PROP-PR-6, team context, Joshua's own contribution, and
  * team outcomes are labelled separately. Platform-wide figures (4,000+
@@ -6,10 +10,27 @@
  * team lead's published case studies, and are always labelled as team figures.
  */
 export type CaseStudySection = {
-  label: "Team context" | "The problem" | "My contribution" | "What shipped" | "Outcome" | "Team outcome" | "Approach";
+  label:
+    | "Team context"
+    | "The problem"
+    | "My contribution"
+    | "What shipped"
+    | "Outcome"
+    | "Team outcome"
+    | "Approach"
+    | "Architecture"
+    | "Data flow"
+    | "Design system"
+    | "Research"
+    | "How it's made"
+    | "Reliability"
+    | "Security"
+    | "Next";
   title: string;
   body: string[];
   bullets?: string[];
+  /** Show the technical video at the top of this section. */
+  technicalVideo?: boolean;
 };
 
 export type CaseStudy = {
@@ -28,6 +49,12 @@ export type CaseStudy = {
   /** Left-to-right flow for the case study's diagram. */
   flow: { label: string; detail?: string; mine?: boolean }[];
   flowNote?: string;
+  /**
+   * Names of the narrated videos in public/work/videos/, made by videos/render.mjs.
+   * `overview` (about 30 s) sits under the header; `technical` goes in the
+   * section marked `technicalVideo`.
+   */
+  videos?: { overview: VideoName; technical: VideoName };
   sections: CaseStudySection[];
   links?: { label: string; url: string }[];
 };
@@ -306,6 +333,239 @@ export const caseStudies: CaseStudy[] = [
         title: "Where it stands",
         body: [
           "The site is live. The contact backend passes its tests and scans in CI, and it now runs on AWS at aws.juasoh.com, deployed through the approval-gated pipeline. If the API is ever unreachable, the form falls back to opening the visitor's email app, so no message is lost.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "video-editing-workflow",
+    title: "Josh's Edits: a video workflow where the edit is code",
+    eyebrow: "Personal project · 2026",
+    lede:
+      "I film parties, trips and my cat. This is how raw clips become finished vertical videos: scripts that cut them, a design system that keeps them consistent, Claude as the editor I direct, and a site that delivers them to a phone.",
+    role: "Creative direction, requirements and review; Claude wrote the code",
+    period: "November 2026 – present",
+    published: "2026-12-31",
+    videos: { overview: "edits-site-overview", technical: "edits-site-technical" },
+    stack: ["Python", "FFmpeg", "faster-whisper", "Pillow", "OpenCV", "NumPy", "Cloudflare Workers", "R2", "JavaScript", "Claude"],
+    facts: [
+      { value: "9", label: "Finished edits on the site, from two parties (December 2026)" },
+      { value: "20–35 s", label: "Target for arrival videos; my first ran 80" },
+      { value: "3", label: "Points where nothing moves on without my yes" },
+      { value: "0", label: "Original clips changed" },
+    ],
+    tldr: {
+      problem: "My clips were spread across a phone, iCloud, OneDrive and two computers, and a finished video sat on a computer when I post from my phone.",
+      did: "Directed an editing workflow with Claude: scripted cuts with Python and FFmpeg, one written style, an automatic quality check, and a site to watch and save each version.",
+      result: "Nine finished edits from two parties in one place, and a repeatable process that starts from what I've already asked for.",
+    },
+    flow: [
+      { label: "Raw clips", detail: "Phone, DJI camera, iCloud, OneDrive" },
+      { label: "Edit scripts", detail: "Python drives FFmpeg", mine: true },
+      { label: "Automatic check", detail: "Black frames, freezes, sound", mine: true },
+      { label: "My review", detail: "Notes, then another cut", mine: true },
+      { label: "Edits site", detail: "Cloudflare Worker and R2", mine: true },
+    ],
+    flowNote: "I set the direction, the style and the rules. Claude wrote the scripts and the site's code.",
+    sections: [
+      {
+        label: "The problem",
+        title: "Good footage in too many places",
+        body: [
+          "The first project was a Friendsgiving party: 15 party clips on a laptop and 21 clips of people arriving on my phone. Just getting them into one folder took a few tries. Then each finished video had to get back to the phone, because that's where I post from.",
+        ],
+      },
+      {
+        label: "Data flow",
+        title: "Where a clip goes",
+        technicalVideo: true,
+        body: [
+          "Footage starts on my phone or a DJI camera and syncs through iCloud and OneDrive. Much of the library exists only in the cloud, so an edit downloads just the clips it needs instead of the whole library.",
+          "Every edit works on copies. The scripts write new files to an output folder and leave the originals alone. File dates in a synced folder are often the sync date, so the real time comes from the metadata inside each clip. That matters, because the time is printed on screen.",
+        ],
+      },
+      {
+        label: "How it's made",
+        title: "The edit is a script",
+        body: [
+          "There's no timeline to drag. A Python file holds the shot list (which file, which second, how to crop it, what the text says) and calls FFmpeg to build it. Changing one shot means changing one line and rendering that part again.",
+        ],
+        bullets: [
+          "FFmpeg cuts, crops sideways clips to vertical, converts HDR footage to standard color, joins the parts and evens out the sound.",
+          "faster-whisper turns speech into text on my own computer, to find the good lines and write captions.",
+          "Pillow draws the time stamps and names. OpenCV and NumPy build photo grids and zooms.",
+          "For music-led videos, cut points are calculated from the song's tempo, so they land on the beat.",
+          "PowerShell's part was small: installing FFmpeg on Windows.",
+        ],
+      },
+      {
+        label: "Design system",
+        title: "One look for every video",
+        body: [
+          "A written style guide works like a design system for a website: fixed parts, with only the content changing. The signature is a gold time stamp showing the clip's real time, with a short white line under it.",
+        ],
+        bullets: [
+          "Type: JetBrains Mono for times, Plus Jakarta Sans for everything else.",
+          "Color: gold for time, white for names and speech, blue for small labels, navy for cards.",
+          "Structure: a hook on the first frame that's done by 2.5 seconds, hard cuts, and a closing card that names the next video.",
+          "Series: arrivals, outings, dances and the cat each have a set length and a set kind of opening.",
+        ],
+      },
+      {
+        label: "Research",
+        title: "What TikTok changed",
+        body: [
+          "Before the style was written, Claude studied popular party arrival videos on TikTok. The three it compared ran 18, 34 and 36 seconds, gave each person roughly 2.5 to 5 seconds, and two of them put the party's start time on screen at the start. Mine ran 80 seconds and never gave a start time.",
+          "Time per person was estimated from sampled frames, and three videos is a small sample, so I treat the targets as a starting point. Trending sounds go stale in days, so they're checked again for each video.",
+        ],
+        bullets: [
+          "Arrival videos now aim for 20 to 35 seconds, with 2.5 to 4 seconds per person.",
+          "My own reel's numbers showed that most views came from people who don't follow me, so every video now ends by asking for the follow.",
+          "Each video can be exported with royalty-free music or with natural sound only, so I can add a trending song in the app.",
+        ],
+      },
+      {
+        label: "My contribution",
+        title: "How I work with Claude",
+        body: [
+          "I treat Claude as an editor on my team. I decide what the video is about, who's in it and what's funny. Claude proposes a plan, writes the scripts and renders a cut. I watch it and send notes, often by voice from my phone.",
+          "Three points need my approval: the plan, the finished cut, and the post itself. A new cut needs a new approval. My standing notes are saved, so I don't repeat them for the next video.",
+        ],
+        bullets: [
+          "Real notes from the first project: sound out of step with the picture, names missing from captions, and a different closing photo. The sound problem took two rounds, because the first fix missed a bug that cut the audio short.",
+          "A script now checks each file before I see it: vertical and full resolution, no black gaps, no frozen picture, no silent gaps, sensible loudness, no clipping.",
+          "It can't judge a story or spot a misspelled name. That's still my job.",
+        ],
+      },
+      {
+        label: "Architecture",
+        title: "The site that delivers the videos",
+        body: [
+          "Finished edits go to a small site: one Cloudflare Worker in front of R2 storage. There's no database. The library is one JSON file, which is enough for a few dozen videos.",
+        ],
+        bullets: [
+          "Uploads go in 16 MB parts, and a part that fails is retried without starting over.",
+          "Publishing needs a pass that expires after an hour. Only a hash of it is stored.",
+          "The library file is saved only if nobody else changed it since it was read. If someone did, the change is applied again to the newer copy.",
+          "Uploading the same name again adds a version, and older versions stay available.",
+        ],
+      },
+      {
+        label: "Outcome",
+        title: "Where it stands",
+        body: [
+          "Two parties are finished and on the site, and the process carries over: the second party reused the first one's format. My social planner can already pull in a finished edit. The next step is posting one through it for real.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "social-planner",
+    title: "A social planner that never posts twice",
+    eyebrow: "Personal project · 2026",
+    lede:
+      "My own version of a social media scheduler: write a post once, schedule it for Instagram, Threads, LinkedIn and TikTok, and see stats, comments and messages in one place. The hard part is publishing safely when a network doesn't answer.",
+    role: "Requirements, design rules and review; Claude wrote the code and tests",
+    period: "December 2026 – present",
+    published: "2026-12-31",
+    videos: { overview: "social-planner-overview", technical: "social-planner-technical" },
+    stack: ["JavaScript", "Cloudflare Workers", "D1 (SQLite)", "R2", "Cron Triggers", "OAuth", "Web Push", "Miniflare", "Claude"],
+    facts: [
+      { value: "4", label: "Networks, each with its own rules" },
+      { value: "57", label: "Automated checks against simulated networks" },
+      { value: "1 min", label: "Between scheduler runs" },
+      { value: "5 min", label: "Head start on uploads, so posts go out on time" },
+    ],
+    tldr: {
+      problem: "Posting one video to four networks means four apps, four sets of rules, and four places to check stats and replies.",
+      did: "Specified a private planner and the rules it must keep, then directed Claude to build it: one Cloudflare Worker, a SQL database, file storage, and a scheduler that runs every minute.",
+      result: "It's deployed and passes 57 checks against simulated networks. It hasn't posted to a real account yet; connecting those is next.",
+    },
+    flow: [
+      { label: "Planner page", detail: "Write once, pick a time", mine: true },
+      { label: "Worker", detail: "API and scheduler", mine: true },
+      { label: "D1 + R2", detail: "Posts and media", mine: true },
+      { label: "Networks", detail: "Instagram, Threads, LinkedIn, TikTok" },
+    ],
+    flowNote: "I set the requirements and the rules. Claude wrote the code and tests.",
+    sections: [
+      {
+        label: "The problem",
+        title: "Four apps for one video",
+        body: [
+          "Each network has its own caption limit, its own upload process and its own inbox. Tools like Metricool already bring them together. I wanted my own version, limited to the four networks I use, that I can explain line by line.",
+        ],
+      },
+      {
+        label: "Architecture",
+        title: "One Worker, two jobs",
+        technicalVideo: true,
+        body: [
+          "A single Cloudflare Worker answers web requests, and a timer wakes it every minute to publish anything that's due. Posts, accounts, stats and messages live in D1, a SQL database. Photos and videos live in R2 storage. There's no framework, and nothing from npm runs in production.",
+          "I chose this over a server because it's one person's small job, run every minute. The cost is strict limits on each run, and those limits shaped the rest of the design.",
+        ],
+      },
+      {
+        label: "Data flow",
+        title: "From my phone to a network",
+        body: [
+          "The browser cuts a video into 10 MB parts and sends them through the Worker into storage. A part that fails is tried up to three times.",
+          "Saving a post writes one row for the content and one row for each network. Every network row has its own status, error and retry count, so if LinkedIn fails, Instagram isn't affected and only LinkedIn is retried.",
+        ],
+      },
+      {
+        label: "Approach",
+        title: "Publishing as a state machine",
+        body: [
+          "Networks need time to process a video, and a Worker shouldn't wait around for that. So each network row moves through states: waiting, working, publishing, posted. Every minute the scheduler does a small amount of work, saves its progress and stops. The next run carries on from there.",
+          "Preparation starts five minutes early, so the slow part is usually done by the post time.",
+        ],
+        bullets: [
+          "The database table is the queue. Posts have to be edited, cancelled and shown on a calendar, so they'd be in a table anyway.",
+          "Background jobs such as stats and comments run one at a time, most overdue first, because the free plan allows 50 outside requests per run.",
+        ],
+      },
+      {
+        label: "Reliability",
+        title: "Never post twice",
+        body: [
+          "This is the rule I cared about most. Two scheduler runs can overlap, and a run can stop at any point, so three things protect a post.",
+        ],
+        bullets: [
+          "A lock: one SQL statement checks the lock and takes it, so only one run gets the row.",
+          "A fencing token: every later write must match that lock's value, so a slow run can't overwrite a newer one.",
+          "A last claim: just before publishing, the row is claimed only if the lock still holds and I haven't pulled the post back.",
+          "If a network times out after that, the post might be live. It's marked unsure, I'm notified, and it's never resent on its own.",
+          "Engineers call this at-most-once delivery. I'd rather fix a missed post than explain a duplicate.",
+        ],
+      },
+      {
+        label: "Security",
+        title: "Keeping accounts safe",
+        body: ["The planner will hold keys to my social accounts, so those got the most care."],
+        bullets: [
+          "Account tokens are encrypted with AES-256-GCM. The key is a Cloudflare secret, kept out of the database and the code.",
+          "The password is stored only as a salted PBKDF2 hash, and sign-in attempts are limited.",
+          "Claude can add drafts and nothing more. The server blocks it from scheduling or posting.",
+        ],
+      },
+      {
+        label: "Outcome",
+        title: "Tested by breaking it",
+        body: [
+          "57 automated checks run the real Worker on my side with every network replaced by a stand-in. They replay the bad days: a network that never answers, overlapping runs, a crash in the middle of publishing, and a post pulled back at the last second.",
+          "What they can't prove is that the real networks behave the way their documentation says.",
+        ],
+      },
+      {
+        label: "Next",
+        title: "What's still open",
+        body: ["The planner is live but not finished. These are the known gaps."],
+        bullets: [
+          "Connect real accounts, starting with Instagram.",
+          "TikTok's rules reject apps made for personal use, so the fallback is a reminder on my phone.",
+          "LinkedIn gives personal apps no stats or inbox.",
+          "The tests run by hand before each deploy. They should run automatically.",
         ],
       },
     ],

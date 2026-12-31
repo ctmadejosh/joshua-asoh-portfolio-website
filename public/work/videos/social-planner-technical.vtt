@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.702
+The planner is one Cloudflare Worker with two jobs.
+
+00:00:03.702 --> 00:00:08.237
+It answers web requests, and a timer wakes it every minute to publish
+
+00:00:08.237 --> 00:00:09.288
+whatever is due.
+
+00:00:09.408 --> 00:00:12.383
+Posts live in D1, a SQL database.
+
+00:00:12.383 --> 00:00:14.998
+Photos and videos live in R2.
+
+00:00:15.817 --> 00:00:21.705
+One post is one row. Each network it goes to is a separate row, with its own status.
+
+00:00:21.825 --> 00:00:26.796
+So if LinkedIn fails, the others are untouched, and only LinkedIn is retried.
+
+00:00:27.616 --> 00:00:32.500
+Networks take time to process a video, and a Worker shouldn't sit and wait.
+
+00:00:32.500 --> 00:00:35.040
+So publishing is a small state machine.
+
+00:00:35.160 --> 00:00:39.270
+Each minute it does a little work, saves its progress and stops.
+
+00:00:39.270 --> 00:00:41.389
+Uploads start five minutes early.
+
+00:00:41.509 --> 00:00:44.624
+At the post time, it claims the post and publishes.
+
+00:00:45.444 --> 00:00:49.476
+Two runs can overlap, and both could try to send the same post.
+
+00:00:49.596 --> 00:00:54.801
+One SQL statement checks the lock and takes it, so only one run gets the row.
+
+00:00:54.921 --> 00:01:00.212
+Every later write must match that lock, so a slow run can't overwrite a newer one.
+
+00:01:01.032 --> 00:01:03.520
+Errors are handled by when they happen.
+
+00:01:03.520 --> 00:01:07.347
+Before publishing, nothing is public, so it's safe to retry.
+
+00:01:07.467 --> 00:01:09.856
+A clear refusal is marked as failed.
+
+00:01:09.976 --> 00:01:12.813
+But after a timeout, the post might be live.
+
+00:01:12.813 --> 00:01:15.907
+It's marked unsure, and never resent on its own.
+
+00:01:16.027 --> 00:01:17.972
+That's at-most-once publishing.
+
+00:01:17.972 --> 00:01:21.360
+I'd rather fix a missed post than explain a duplicate.
+
+00:01:22.180 --> 00:01:27.049
+Fifty-seven automated checks run the real Worker against fake networks,
+
+00:01:27.049 --> 00:01:29.860
+replaying timeouts, crashes and overlaps.
+
+00:01:29.980 --> 00:01:34.439
+Account tokens are encrypted, and the key is kept outside the database.
+
+00:01:34.559 --> 00:01:38.048
+What tests can't prove is how the real networks behave.
+
+00:01:38.048 --> 00:01:39.380
+That's the next step.

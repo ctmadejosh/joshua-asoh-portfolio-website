@@ -25,6 +25,24 @@ export type ProjectLink = {
 
 export const projects: Project[] = [
   {
+    title: "Social planner",
+    context: "Personal, 2026",
+    description:
+      "My own social media scheduler: write a post once and schedule it for Instagram, Threads, LinkedIn and TikTok, with stats and one inbox. Built with Claude around one rule: never post twice. Tested against simulated networks; real accounts are next.",
+    stack: ["JavaScript", "Cloudflare Workers", "D1", "R2"],
+    status: "Beta",
+    caseStudy: "social-planner",
+  },
+  {
+    title: "Josh's Edits",
+    context: "Personal, 2026",
+    description:
+      "How my raw clips become finished vertical videos: Python and FFmpeg scripts, a design system for the look, Claude as the editor I direct, and a site to watch and save every version.",
+    stack: ["Python", "FFmpeg", "Cloudflare Workers", "R2"],
+    status: "Live",
+    caseStudy: "video-editing-workflow",
+  },
+  {
     title: "VNS Caregivers website",
     context: "Family business, 2026",
     description:

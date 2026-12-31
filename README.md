@@ -38,6 +38,9 @@ flowchart LR
 | Tests | Playwright, Lighthouse, Python `unittest` |
 | Media | Playwright, ffmpeg, Kokoro text-to-speech |
 
+## Case study videos
+Two case studies open with a short narrated overview and have a longer technical video further down. They're made from code: [`videos/README.md`](videos/README.md) explains how to change one or add one for another project.
+
 ## Getting Started
 1. **Clone the repository:**
    ```sh

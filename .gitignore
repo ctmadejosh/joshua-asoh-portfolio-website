@@ -39,3 +39,9 @@ __pycache__/
 /test-results/
 /playwright-report/
 /.lighthouseci/
+
+# Local Wrangler state
+.wrangler/
+
+# Video working files (narration, stills)
+videos/.work/
