@@ -4,6 +4,7 @@ import { StaticRouter } from "react-router-dom/server";
 import App from "./App";
 import { HeadContext, type HeadData } from "./components/site/Seo";
 import { caseStudies } from "./data/work";
+import { CHANGELOG_PATH, changelogs } from "./data/changelogs";
 import { posts } from "./data/posts";
 import { notes, FEED_TITLE, FEED_DESCRIPTION, RSS_PATH } from "./data/notes";
 
@@ -19,6 +20,8 @@ export const routes = [
   "/notes",
   ...posts.map((post) => `/notes/${post.slug}`),
   "/projects",
+  CHANGELOG_PATH,
+  ...changelogs.map((log) => `${CHANGELOG_PATH}/${log.slug}`),
   "/coding",
   "/experience",
   "/resume",

@@ -17,6 +17,7 @@ const MAIN_PAGES: [name: string, path: string][] = [
 
 const FOOTER_PAGES: [name: string, path: string][] = [
   ["Notes", "/notes"],
+  ["Changelog", "/projects/changelog"],
   ["Resume", "/resume"],
   ["Status", "/status"],
   ["Websites for small businesses", "/web-design"],
