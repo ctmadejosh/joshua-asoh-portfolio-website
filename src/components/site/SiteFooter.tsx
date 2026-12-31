@@ -4,6 +4,7 @@ import { ADMIN_PATH, FOOTER_PAGES, NAV_PAGES, SITE_NAME } from "@/data/site";
 import { useSignedIn } from "@/lib/useSignedIn";
 import SocialLinks from "./SocialLinks";
 import Logo from "./Logo";
+import VisitorCount from "./VisitorCount";
 import { OPEN_SHORTCUTS_EVENT } from "./KeyboardShortcuts";
 
 const footerLink = "text-muted-foreground transition-colors hover:text-foreground";
@@ -29,6 +30,7 @@ const SiteFooter = () => {
               How it's built
             </Link>
           </p>
+          <VisitorCount host="juasoh.com" className="mt-4" />
           <p className="mt-2 text-sm text-subtle">© {new Date().getFullYear()} {SITE_NAME}</p>
         </div>
         <div className="flex flex-col gap-5 md:items-end">

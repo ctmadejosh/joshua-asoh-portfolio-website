@@ -23,6 +23,7 @@ const MEASUREMENT_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID as string | undef
 
 /** Only the real site is counted: not Cloudflare previews, localhost, or tests. */
 const PRODUCTION_HOSTS = new Set(["juasoh.com", "www.juasoh.com"]);
+const OWNER_KEY = "juasoh:owner";
 let initialised = false;
 /** Set when the visitor turns cookies off (src/lib/cookieChoice.ts). */
 let stopped = false;
@@ -33,6 +34,25 @@ export const analyticsEnabled = () =>
   import.meta.env.PROD &&
   !stopped &&
   (PRODUCTION_HOSTS.has(window.location.hostname) || Boolean(import.meta.env.VITE_GA_MEASUREMENT_ID));
+
+/** True in a browser where I've signed in to the admin page: my own visits aren't visitors. */
+export function isOwnerBrowser() {
+  try {
+    return localStorage.getItem(OWNER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Called once I'm signed in. From then on, this browser isn't counted. */
+export function markOwnerBrowser() {
+  try {
+    localStorage.setItem(OWNER_KEY, "1");
+  } catch {
+    // Storage unavailable; this visit still stops being counted below.
+  }
+  stopAnalytics();
+}
 
 export function initAnalytics() {
   if (initialised || !analyticsEnabled()) return;
@@ -78,6 +98,7 @@ export function stopAnalytics() {
 
 /** Count this visitor again. */
 export function startAnalytics() {
+  if (isOwnerBrowser()) return;
   stopped = false;
   setGoogleOff(false);
   initAnalytics();
