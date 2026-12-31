@@ -45,6 +45,7 @@ export const changelogs: Changelog[] = [
     slug: "this-website",
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
+      { date: "2026-12-31", kind: "New", title: "A New Year opening, seasonal themes and What's new", note: "The home page counts down to 2027 with fireworks, changes with the season, and shows what I've been working on lately.", prs: [76] },
       { date: "2026-12-31", kind: "New", title: "Visitor numbers you can see", note: "The bottom of each page and some project cards show how many people visited in the last 28 days. They're totals only, and my own visits aren't counted.", prs: [75] },
       { date: "2026-12-31", kind: "New", title: "Explainer videos for three more case studies", note: "Mụta Igbo, VNS Caregivers and Metro Testing Service each got a 30-second narrated video, with plain English and technical versions.", prs: [69] },
       { date: "2026-12-31", kind: "New", title: "Maps you can zoom and click", note: "The case studies for this website, the social planner and Mụta Igbo each have an interactive map, drawn by a free tool called Driftwood. Click any part to see what depends on it, or follow a request step by step.", prs: [73] },
@@ -182,6 +183,16 @@ export const changelogs: Changelog[] = [
 export const CHANGELOG_PATH = "/projects/changelog";
 
 export const getChangelog = (slug: string | undefined) => changelogs.find((log) => log.slug === slug);
+
+/** Each project's latest addition (or improvement, if nothing was added), newest first. For the home page. */
+export const latestNews = (count: number) =>
+  changelogs
+    .flatMap(({ slug, changes }) => {
+      const change = changes.find((c) => c.kind === "New") ?? changes.find((c) => c.kind === "Improved");
+      return change ? [{ slug, change }] : [];
+    })
+    .sort((a, b) => b.change.date.localeCompare(a.change.date))
+    .slice(0, count);
 
 /** "2026-12" -> "December 2026". */
 export const formatMonth = (month: string) =>

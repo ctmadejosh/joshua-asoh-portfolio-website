@@ -10,7 +10,10 @@ import TerminalCard from "@/components/site/TerminalCard";
 import ExplainerVideo from "@/components/site/ExplainerVideo";
 import WordingToggle from "@/components/site/WordingToggle";
 import FlowDiagram from "@/components/site/FlowDiagram";
-import SeasonalNote from "@/components/site/SeasonalNote";
+import NewYear from "@/components/season/NewYear";
+import SeasonalBackdrop from "@/components/season/SeasonalBackdrop";
+import SeasonalNote from "@/components/season/SeasonalNote";
+import WhatsNew from "@/components/site/WhatsNew";
 import { copyEmail } from "@/components/site/CommandPalette";
 import { CaseStudyCard, Container, SectionHeading } from "@/components/site/Cards";
 import type { Cut } from "@/data/explainers";
@@ -78,7 +81,10 @@ const Home = () => {
   const [featured, ...rest] = caseStudies;
 
   return (
-    <>
+    // `isolate` keeps the seasonal backdrop above the page colour but behind everything else.
+    <div className="relative isolate">
+      <NewYear />
+      <SeasonalBackdrop />
       <Seo description={SITE_DESCRIPTION} ogType="profile" jsonLd={[personJsonLd, websiteJsonLd, ...explainerJsonLd("home")]} />
 
       {/* Hero: who, then the video, then the detail. On a phone they stack in that order. */}
@@ -86,7 +92,9 @@ const Home = () => {
         <div aria-hidden="true" className="bg-grid pointer-events-none absolute inset-0" />
         <Container className="relative grid gap-x-12 gap-y-8 py-10 md:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:py-20 xl:gap-x-16">
           <div>
-            <SeasonalNote />
+            <div className="season-slot">
+              <SeasonalNote />
+            </div>
             <div className="mb-6 flex items-center gap-4">
               <img
                 src={portraitClose}
@@ -155,6 +163,8 @@ const Home = () => {
       </section>
 
       <Container>
+        <WhatsNew />
+
         {/* Proof strip: every figure comes from proofPoints and links to its evidence. */}
         <section aria-label="Results at a glance" className="grid grid-cols-2 border-b border-border lg:grid-cols-4">
           {proofPoints.map((point, i) => (
@@ -375,7 +385,7 @@ const Home = () => {
           </div>
         </section>
       </Container>
-    </>
+    </div>
   );
 };
 
