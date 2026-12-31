@@ -139,7 +139,7 @@ const architectures: Record<string, Architecture> = {
         technical: { title: "GET /status", text: "A read-only Lambda queries CloudWatch for uptime and latency, and caches the answer in memory for 60 seconds." },
       },
     ],
-    driftwoodAlt: "Request flow drawn by Driftwood. From the internet, juasoh.com serves the finished pages, and the API at aws.juasoh.com passes requests to the contact form, the private inbox and the status page data. Those use the message storage, my list of sites, email and the health records. Separately, a timer starts the uptime check every five minutes.",
+    driftwoodAlt: "Request flow drawn by Driftwood. From the internet, juasoh.com serves the finished pages, and the API at aws.juasoh.com passes requests to the contact form, the private inbox, and the status and visitor totals. Those use the message storage, my list of sites, the public visitor totals, email and the health records. Separately, one timer starts the uptime check every five minutes and another refreshes the visitor totals every hour.",
     links: [
       { label: "Read the full technical write-up on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/ARCHITECTURE.md" },
     ],

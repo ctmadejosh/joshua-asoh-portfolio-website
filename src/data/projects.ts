@@ -14,6 +14,8 @@ export type Project = {
   /** Outbound links, in order: the live site or demo first, then the source. */
   links?: ProjectLink[];
   caseStudy?: string;
+  /** The site's address, when its visitor total is public. Must be in LISTED_SITES in services/contact/status.py. */
+  statsHost?: string;
 };
 
 export type ProjectStatus = "Live" | "Beta";
@@ -63,6 +65,7 @@ export const projects: Project[] = [
     status: "Live",
     links: [{ kind: "site", url: "https://igbo.juasoh.com", label: "Open the app" }, docs("muta-igbo")],
     caseStudy: "muta-igbo",
+    statsHost: "igbo.juasoh.com",
   },
   {
     title: "VNS Caregivers website",
@@ -105,6 +108,7 @@ export const projects: Project[] = [
     stack: ["JavaScript", "HTML Canvas", "pdf.js", "Cloudflare Workers"],
     status: "Live",
     links: [{ kind: "site", url: "https://nursing.juasoh.com", label: "Play it" }, docs("rosewood-rounds")],
+    statsHost: "nursing.juasoh.com",
   },
   {
     title: "AI-Powered Lead Generation",
@@ -144,5 +148,6 @@ export const projects: Project[] = [
     status: "Live",
     links: [{ kind: "source", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website" }],
     caseStudy: "this-website",
+    statsHost: "juasoh.com",
   },
 ];

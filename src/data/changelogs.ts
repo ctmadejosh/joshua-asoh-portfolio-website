@@ -55,6 +55,11 @@ export const changelogs: Changelog[] = [
         tech: "Two optional fields on each entry, shown with the browser's own details element, so they open without any JavaScript.",
         tradeoff: "The notes stay folded so the page still reads in plain English, which means engineers have to click. One button opens them all. Older entries only have a note where the reasoning was written down at the time.",
       },
+      {
+        date: "2026-12-31", kind: "New", title: "Visitor numbers you can see", note: "The bottom of each page and some project cards show how many people visited in the last 28 days. They're totals only, and my own visits aren't counted.", prs: [75],
+        tech: "Once an hour, a Lambda reads 28-day totals from Google Analytics and copies only the public ones to a separate DynamoDB table. The public API route can read that table and nothing else, so it can't reach my private list of sites.",
+        tradeoff: "Numbers can be about an hour old, a small site shows nothing until it reaches 10 visitors, and people who block analytics aren't counted. It's also one more table and an hourly job to look after.",
+      },
       { date: "2026-12-31", kind: "New", title: "Explainer videos for three more case studies", note: "Mụta Igbo, VNS Caregivers and Metro Testing Service each got a 30-second narrated video, with plain English and technical versions.", prs: [69] },
       {
         date: "2026-12-31", kind: "New", title: "Maps you can zoom and click", note: "The case studies for this website, the social planner and Mụta Igbo each have an interactive map, drawn by a free tool called Driftwood. Click any part to see what depends on it, or follow a request step by step.", prs: [73],

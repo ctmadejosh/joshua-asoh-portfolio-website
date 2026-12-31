@@ -8,6 +8,7 @@ import SitesPanel from "@/components/inbox/SitesPanel";
 import CostsPanel from "@/components/inbox/CostsPanel";
 import AnalyticsPanel from "@/components/inbox/AnalyticsPanel";
 import { ADMIN_TABS as TABS } from "@/data/menu";
+import { markOwnerBrowser } from "@/lib/analytics";
 import { finishSignIn, getToken, inboxConfigured, signIn, signOut } from "@/lib/inboxAuth";
 
 /**
@@ -51,6 +52,11 @@ const InboxPage = () => {
       .then(() => setView(getToken() ? { kind: "signed-in" } : { kind: "signed-out" }))
       .catch((err: Error) => setView({ kind: "signed-out", note: err.message }));
   }, []);
+
+  // The API only answers me, so a signed-in browser is mine: leave it out of the visitor numbers.
+  useEffect(() => {
+    if (view.kind === "signed-in") markOwnerBrowser();
+  }, [view.kind]);
 
   const choose = (id: TabId) => {
     setTab(id);
