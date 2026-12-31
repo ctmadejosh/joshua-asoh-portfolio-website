@@ -45,3 +45,6 @@ __pycache__/
 
 # Video working files (narration, stills)
 videos/.work/
+
+# Drawn by scripts/driftwood.mjs on every build
+/public/architecture/
