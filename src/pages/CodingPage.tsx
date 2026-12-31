@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import Seo from "@/components/site/Seo";
 import { Container, PageIntro } from "@/components/site/Cards";
+import TerminalCard from "@/components/site/TerminalCard";
 import { GITHUB_URL } from "@/data/site";
 import {
   ACTIVITY_AS_OF,
@@ -107,6 +108,10 @@ const CodingPage = () => (
     </dl>
 
     <ActivityGraph />
+
+    <div className="mt-12 max-w-3xl">
+      <TerminalCard />
+    </div>
 
     {busiestDays.length > 0 && (
       <section className="mt-12" aria-labelledby="busiest-days">

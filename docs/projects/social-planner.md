@@ -100,7 +100,7 @@ Facebook can be connected too, only to look up public numbers for other Instagra
 
 ## Tests
 
-57 checks run the real Worker in Miniflare with every network replaced. They cover overlapping runs, a crash in the middle of publishing, a network that never answers, and a post pulled back at the last second. They can't prove that the real networks behave as documented.
+120 checks run the real Worker in Miniflare with every network replaced. They cover overlapping runs, a crash in the middle of publishing, a network that never answers, and a post pulled back at the last second. They can't prove that the real networks behave as documented.
 
 ## Known limits
 

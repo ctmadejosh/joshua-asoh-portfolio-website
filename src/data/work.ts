@@ -271,9 +271,9 @@ export const caseStudies: CaseStudy[] = [
       "Google Analytics 4",
     ],
     facts: [
-      { value: "11", label: "Pages pre-rendered to static HTML on every build" },
-      { value: "17", label: "Unit tests on the contact backend" },
-      { value: "0", label: "Failed Checkov security checks (121 passed)" },
+      { value: "30+", label: "Pages pre-rendered to static HTML on every build" },
+      { value: "90", label: "Unit tests on the backend (December 2026)" },
+      { value: "0", label: "Failed Checkov security checks (238 passed, December 2026)" },
       { value: "~$1", label: "Estimated AWS cost per month" },
     ],
     tldr: {
@@ -506,14 +506,14 @@ export const caseStudies: CaseStudy[] = [
     stack: ["JavaScript", "Cloudflare Workers", "D1 (SQLite)", "R2", "Cron Triggers", "OAuth", "Web Push", "Miniflare", "Claude"],
     facts: [
       { value: "4", label: "Networks, each with its own rules" },
-      { value: "57", label: "Automated checks against simulated networks" },
+      { value: "120", label: "Automated checks against simulated networks" },
       { value: "1 min", label: "Between scheduler runs" },
       { value: "5 min", label: "Head start on uploads, so posts go out on time" },
     ],
     tldr: {
       problem: "Posting one video to four networks means four apps, four sets of rules, and four places to check stats and replies.",
       did: "Specified a private planner and the rules it must keep, then directed Claude to build it: one Cloudflare Worker, a SQL database, file storage, and a scheduler that runs every minute.",
-      result: "It's deployed and passes 57 checks against simulated networks. It hasn't posted to a real account yet; connecting those is next.",
+      result: "It's deployed and passes 120 checks against simulated networks. It hasn't posted to a real account yet; connecting those is next.",
     },
     flow: [
       { label: "Planner page", detail: "Write once, pick a time", mine: true },
@@ -615,7 +615,7 @@ export const caseStudies: CaseStudy[] = [
         label: "Outcome",
         title: "Tested by breaking it",
         body: [
-          "57 automated checks run the real Worker on my side with every network replaced by a stand-in. They replay the bad days: a network that never answers, overlapping runs, a crash in the middle of publishing, and a post pulled back at the last second.",
+          "120 automated checks run the real Worker on my side with every network replaced by a stand-in. They replay the bad days: a network that never answers, overlapping runs, a crash in the middle of publishing, and a post pulled back at the last second.",
           "What they can't prove is that the real networks behave the way their documentation says.",
         ],
       },

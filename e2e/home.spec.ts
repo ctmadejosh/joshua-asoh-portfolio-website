@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { tours } from "../src/data/tours";
+import { fakeLiveServices } from "./fakes";
 
 test("the video is on the first screen and plays from its button", async ({ page }) => {
   await page.goto("/");
@@ -9,29 +11,39 @@ test("the video is on the first screen and plays from its button", async ({ page
   await expect(page.locator("video")).toHaveAttribute("controls", "");
 });
 
-test("the page opens in plain English and switches to technical", async ({ page }) => {
+test("each kind of visitor gets their own route", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("I build the tools and shortcuts they work with")).toBeVisible();
-  await expect(page.getByText("whoami --verbose")).toHaveCount(0);
-  await page.getByRole("group", { name: "Page wording" }).getByRole("button", { name: "Technical" }).click();
-  await expect(page.getByText("whoami --verbose")).toBeVisible();
-  await expect(page.getByText("pull requests merged", { exact: true })).toBeVisible();
+  const picker = page.getByRole("region", { name: "What brings you here?" });
+  await expect(picker.getByRole("button", { name: "I'm hiring" })).toHaveAttribute("aria-pressed", "true");
+  for (const tour of tours) {
+    await picker.getByRole("button", { name: tour.label }).click();
+    await expect(picker.getByText(tour.intro)).toBeVisible();
+    await expect(picker.getByRole("listitem")).toHaveCount(tour.stops.length);
+  }
 });
 
-// The role text used to be pulled up over the portrait.
-for (const width of [320, 390, 768, 1024, 1440, 2560]) {
-  test(`nothing covers the portrait at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+for (const tour of tours) {
+  test(`the "${tour.label}" route leads from stop to stop`, async ({ page }) => {
+    await fakeLiveServices(page);
     await page.goto("/");
-    const portrait = page.getByRole("img", { name: /^Portrait of Joshua/ });
-    for (const wording of ["Plain English", "Technical"]) {
-      await page.getByRole("group", { name: "Page wording" }).getByRole("button", { name: wording }).click();
-      await portrait.scrollIntoViewIfNeeded();
-      const photo = (await portrait.boundingBox())!;
-      const facts = (await page.getByRole("heading", { name: "A little about me" }).locator("..").boundingBox())!;
-      const apart =
-        facts.y >= photo.y + photo.height || facts.x >= photo.x + photo.width || facts.y + facts.height <= photo.y;
-      expect(apart, `${wording}: photo ${JSON.stringify(photo)}, text ${JSON.stringify(facts)}`).toBe(true);
+    await page.getByRole("button", { name: tour.label }).click();
+    await page.getByRole("region", { name: "What brings you here?" }).getByRole("link").first().click();
+    for (const [i, stop] of tour.stops.entries()) {
+      await expect(page).toHaveURL(new RegExp(`${stop.to}$`));
+      const next = page.getByRole("link", { name: /^Next stop/ });
+      if (i === tour.stops.length - 1) await expect(next).toHaveCount(0);
+      else {
+        await expect(page.getByRole("link", { name: /^Next case study/ })).toHaveCount(0);
+        await next.click();
+      }
     }
   });
 }
+
+test("the headline results are on Work, each linked to its case study", async ({ page }) => {
+  await page.goto("/work");
+  const results = page.getByRole("region", { name: "Results at a glance" });
+  await expect(results.getByRole("link", { name: /See how$/ })).toHaveCount(4);
+  await results.getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/work\/atlas-developer-platform$/);
+});

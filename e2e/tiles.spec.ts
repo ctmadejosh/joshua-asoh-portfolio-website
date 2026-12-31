@@ -51,14 +51,3 @@ test("with reduced motion the pictures stay still", async ({ page }) => {
   await page.waitForTimeout(600);
   await expect(page.locator("[data-scene]")).toHaveCount(0);
 });
-
-test("the home page shows every project of my own", async ({ page }) => {
-  await fakeLiveServices(page);
-  await page.goto("/");
-  const section = page.getByRole("region", { name: "Made in my own time" });
-  await expect(section.getByRole("listitem")).toHaveCount(projects.length);
-  for (const project of projects) {
-    const href = project.caseStudy ? `/work/${project.caseStudy}` : `/projects#${project.thumbnail}`;
-    await expect(section.locator(`a[href="${href}"]`)).toContainText(project.short);
-  }
-});

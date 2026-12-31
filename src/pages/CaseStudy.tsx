@@ -7,6 +7,7 @@ import ChangeList from "@/components/site/ChangeList";
 import ArchitectureDiagram from "@/components/site/ArchitectureDiagram";
 import CaseStudyVideo from "@/components/site/CaseStudyVideo";
 import ExplainerVideo from "@/components/site/ExplainerVideo";
+import { useTourStop } from "@/lib/tour";
 import FlowDiagram from "@/components/site/FlowDiagram";
 import { CHANGELOG_PATH, getChangelog } from "@/data/changelogs";
 import { getArchitecture } from "@/data/architecture";
@@ -45,6 +46,7 @@ function useActiveSection(ids: string[]) {
 }
 
 const CaseStudy = () => {
+  const tourStop = useTourStop();
   const { slug } = useParams();
   const study = getCaseStudy(slug);
   const architecture = getArchitecture(slug);
@@ -263,7 +265,7 @@ const CaseStudy = () => {
             </ul>
           </section>
 
-          {next && next.slug !== study.slug && (
+          {!tourStop?.next && next && next.slug !== study.slug && (
             <Link
               to={`/work/${next.slug}`}
               className="surface-card group mt-16 flex items-center justify-between gap-6 px-6 py-5 hover:border-border-strong"

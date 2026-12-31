@@ -1,5 +1,6 @@
 import Seo from "@/components/site/Seo";
 import { CaseStudyCard, Container, PageIntro } from "@/components/site/Cards";
+import ResultsStrip from "@/components/site/ResultsStrip";
 import { caseStudies } from "@/data/work";
 
 const Work = () => (
@@ -14,6 +15,7 @@ const Work = () => (
       for anyone who wants it. Team context and my own contribution are always labelled
       separately.
     </PageIntro>
+    <ResultsStrip />
     <div className="grid gap-4 md:grid-cols-2">
       {caseStudies.map((study, i) => (
         <CaseStudyCard key={study.slug} study={study} index={i} />
