@@ -72,6 +72,17 @@ export const posts: Post[] = [
         ],
       },
       {
+        title: "What I traded away",
+        body: ["Each of those choices has a cost, and I'd rather name them than pretend they were free."],
+        bullets: [
+          "No framework: I understand every piece, but I also have to write and maintain what a framework would have given me.",
+          "Rules before a model for routing: keyword and regex rules are fast, free and easy to test, but they miss a request that's worded in a way I didn't expect.",
+          "Events over direct logging: a broken listener can't break a run, but the code is harder to follow, because nothing in a component shows who is listening.",
+          "A mock model by default: tests are quick and repeatable, but they say nothing about how good a real model's answers would be.",
+          "Partial results over all-or-nothing: one failed service doesn't sink the run, but whoever reads the answer has to notice that part of it is missing.",
+        ],
+      },
+      {
         title: "What's next",
         body: [
           "Part 2 is the AI provider layer: one interface over Anthropic, OpenAI and an open-source model, native tool use so the model can pick tools itself, and retrieval-augmented generation with a vector store. Part 3 takes it to AWS with Docker, Kubernetes and Terraform, which lines up with the AWS certification I'm studying for.",
