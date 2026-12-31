@@ -389,7 +389,7 @@ export const changelogs: Changelog[] = [
   },
   {
     slug: "rosewood-rounds",
-    source: NOTES_SOURCE,
+    repo: "ctmadejosh/rosewood-rounds",
     changes: [
       {
         date: "2026-12-31", kind: "New", title: "A live patient monitor, and patients with attitude", note: "Each patient case has a bedside view: a heart monitor and a patient whose breathing, color and face get better or worse with your choices. Patients and people in town now react like real people, grumpy or impatient but never rude past PG.",
