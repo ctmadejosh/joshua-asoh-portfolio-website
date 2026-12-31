@@ -159,7 +159,7 @@ resource "aws_lambda_function" "status" {
   #checkov:skip=CKV_AWS_117:The function talks only to CloudWatch's public endpoint. A VPC would need a NAT gateway (~$32/month) and add nothing.
   #checkov:skip=CKV_AWS_115:New AWS accounts have a 10-execution concurrency quota and Lambda refuses reservations that leave under 10 unreserved. API Gateway throttling caps concurrency instead.
   #checkov:skip=CKV_AWS_272:Code signing guards against tampered deploy artifacts in multi-team pipelines; here Terraform zips the reviewed source directly.
-  #checkov:skip=CKV_AWS_173:There are no environment variables to encrypt.
+  #checkov:skip=CKV_AWS_173:The one environment variable is a table name, not a secret.
   function_name = "${local.name}-status"
   description   = "Public, read-only status data for juasoh.com/status"
   role          = aws_iam_role.status.arn
@@ -171,6 +171,12 @@ resource "aws_lambda_function" "status" {
   architectures    = ["arm64"]
   memory_size      = 128
   timeout          = 10
+
+  environment {
+    variables = {
+      PUBLIC_STATS_TABLE_NAME = aws_dynamodb_table.public_stats.name
+    }
+  }
 
   tracing_config {
     mode = "Active"
@@ -195,6 +201,12 @@ data "aws_iam_policy_document" "status" {
     sid       = "ReadMetrics"
     actions   = ["cloudwatch:GetMetricStatistics"]
     resources = ["*"]
+  }
+  statement {
+    # Only the published totals: never the private list of sites, or messages.
+    sid       = "ReadPublicStats"
+    actions   = ["dynamodb:GetItem"]
+    resources = [aws_dynamodb_table.public_stats.arn]
   }
   statement {
     sid       = "SendXRayTraces"
@@ -235,4 +247,20 @@ resource "aws_lambda_permission" "status_api" {
   function_name = aws_lambda_function.status.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.contact.execution_arn}/*/GET/status"
+}
+
+# Visitor totals I've chosen to make public (services/contact/sites.py).
+resource "aws_apigatewayv2_route" "stats" {
+  #checkov:skip=CKV_AWS_309:Public numbers can't require a login. It returns only visitor totals already marked public; it's read-only, cached and throttled.
+  api_id    = aws_apigatewayv2_api.contact.id
+  route_key = "GET /stats"
+  target    = "integrations/${aws_apigatewayv2_integration.status.id}"
+}
+
+resource "aws_lambda_permission" "stats_api" {
+  statement_id  = "AllowStatsFromApiGateway"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.status.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.contact.execution_arn}/*/GET/stats"
 }

@@ -25,8 +25,9 @@ flowchart LR
 | `host` | **Partition key**, such as `example.juasoh.com` |
 | `name`, `note` | Up to 80 and 300 characters |
 | `decision` | `undecided`, `show` or `private`. A note to myself: it publishes nothing |
+| `public_stats` | Whether its visitor totals are public |
 
-Visitor numbers aren't stored. Google keeps them, and the Lambda remembers the last answer for 15 minutes.
+Visitor numbers aren't stored, apart from the [public totals](#public-visitor-numbers). Google keeps them, and the Lambda remembers the last answer for 15 minutes.
 
 ## How the numbers are worked out
 
@@ -34,6 +35,28 @@ Visitor numbers aren't stored. Google keeps them, and the Lambda remembers the l
 - `www.juasoh.com` counts towards `juasoh.com`. Hostnames that aren't ours, such as translation proxies, are dropped.
 - A subdomain that gets visits but isn't on the list is offered with an **Add** button, so a new site can't go unnoticed once it has the tag.
 - Visitors who block analytics aren't counted, so real numbers are a little higher.
+
+## Bounce rate
+
+Each site shows how many visits ended straight away, against a goal of **under 30%**. It's Google's definition: a visit counts as a bounce when it lasted under 10 seconds, saw one page, and had no key event.
+
+**It's only right if each page is counted once.** If a page is counted twice, every visit looks like two pages and almost nothing counts as a bounce. Two things keep it right:
+
+- **The first page of a visit is counted by Google, not by this site.** Google sends that view even when told not to (`send_page_view: false`), so `src/lib/analytics.ts` skips its own.
+- **Later pages are counted by this site, not by Google.** In Google Analytics → Admin → Data streams → Enhanced measurement → Page views → advanced settings, **"Page changes based on browser history events" must be off**.
+
+Numbers from before January 2027 were counted twice, so their bounce rate looks far too low.
+
+My own visits aren't counted on juasoh.com: signing in to the admin page marks that browser (`src/lib/analytics.ts`).
+
+## Public visitor numbers
+
+`GET https://aws.juasoh.com/stats` returns 28-day totals for the sites this repository already links to. `?site=<address>` returns one other site, if I ticked **Show visitor numbers publicly** for it.
+
+- **Totals only.** Visitors and visits, nothing about any one person, and nothing at all under 10 visitors.
+- **Unlisted sites stay unlisted.** A site that isn't public gets the same 404 as one that doesn't exist.
+- **The public function can't reach the private list.** Once an hour the admin Lambda copies the public totals to their own table, `juasoh-contact-public-stats`, and the public one can read only that.
+- **Another site can show its own number** by asking from its server (a Cloudflare Worker, for example). Browsers on other addresses are refused by CORS.
 
 ## Why there's no Google key
 

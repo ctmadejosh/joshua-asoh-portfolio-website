@@ -8,6 +8,10 @@ admin.py calls these functions after it has checked the caller is the owner:
   DELETE /sites/{host}   ->  removes one from the list (not the site itself)
   GET    /traffic        ->  Google Analytics numbers, split by hostname
 
+and, once an hour, publish_stats(), which copies the visitor totals I've agreed
+to make public into their own table. The public API (status.py) reads only that
+table, so it can't reach the list or any other number.
+
 The list lives in DynamoDB, never in this repository, because the repository
 is public and some of the sites aren't meant to be found.
 
@@ -38,6 +42,12 @@ MAX_NAME = 80
 MAX_NOTE = 300
 MAX_SITES = 50
 
+# Sites this public repository already links to. Any other site's numbers are
+# published only when I tick "Show visitor numbers publicly" on the Sites tab.
+ALWAYS_PUBLIC = frozenset({DOMAIN, f"igbo.{DOMAIN}", f"nursing.{DOMAIN}"})
+# Below this, a total could point to one person, so it isn't published.
+MIN_PUBLIC_VISITORS = 10
+
 # Google updates standard reports every few hours; don't ask on every click.
 TRAFFIC_CACHE_SECONDS = 15 * 60
 DAYS = 28
@@ -61,33 +71,54 @@ def _table():
     return _clients["table"]
 
 
+def _public_table():
+    if "public" not in _clients:
+        import boto3
+
+        _clients["public"] = boto3.resource("dynamodb").Table(os.environ["PUBLIC_STATS_TABLE_NAME"])
+    return _clients["public"]
+
+
 # --- The list ---------------------------------------------------------------
 
 
-def list_sites() -> Result:
+def _scan(table) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     kwargs: dict[str, Any] = {}
     while True:
-        page = _table().scan(**kwargs)
+        page = table.scan(**kwargs)
         items.extend(page.get("Items", []))
         if "LastEvaluatedKey" not in page:
-            break
+            return items
         kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
-    sites = [{k: str(i.get(k, "")) for k in ("host", "name", "note", "decision")} for i in items]
+
+
+def list_sites() -> Result:
+    sites = [
+        {**{k: str(i.get(k, "")) for k in ("host", "name", "note", "decision")}, "public_stats": _is_public(i)}
+        for i in _scan(_table())
+    ]
     sites.sort(key=lambda s: s["host"])
     return 200, {"ok": True, "sites": sites}
 
 
-def _clean(raw: Any) -> dict[str, str] | None:
+def _is_public(site: dict[str, Any]) -> bool:
+    return site.get("host") in ALWAYS_PUBLIC or site.get("public_stats") is True
+
+
+def _clean(raw: Any) -> dict[str, Any] | None:
     """One valid site, or None."""
     if not isinstance(raw, dict):
         return None
     values = {k: raw.get(k, "") for k in ("host", "name", "note")}
     if not all(isinstance(v, str) for v in values.values()):
         return None
-    site = {k: v.strip() for k, v in values.items()}
+    site: dict[str, Any] = {k: v.strip() for k, v in values.items()}
     site["host"] = site["host"].lower()
     site["decision"] = raw.get("decision", "undecided")
+    site["public_stats"] = raw.get("public_stats", False)
+    if not isinstance(site["public_stats"], bool):
+        return None
     if site["decision"] not in DECISIONS or not HOST_RE.match(site["host"]) or len(site["host"]) > 253:
         return None
     if len(site["name"]) > MAX_NAME or len(site["note"]) > MAX_NOTE:
@@ -109,6 +140,9 @@ def save_sites(body: str | None) -> Result:
         return 400, {"ok": False, "errors": [f"Entry {n} isn't a valid {DOMAIN} address" for n in bad]}
     for site in sites:
         _table().put_item(Item=site)
+        if not _is_public(site):
+            # Unticking takes effect now, not at the next hourly run.
+            _public_table().delete_item(Key={"host": site["host"]})
     return 200, {"ok": True}
 
 
@@ -117,6 +151,8 @@ def delete_site(host: str) -> Result:
     if not HOST_RE.match(host):
         return 400, {"ok": False, "errors": ["Invalid address"]}
     _table().delete_item(Key={"host": host})
+    if host not in ALWAYS_PUBLIC:
+        _public_table().delete_item(Key={"host": host})
     return 200, {"ok": True}
 
 
@@ -204,7 +240,7 @@ def _requests() -> list[dict[str, Any]]:
         }
 
     return [
-        report(["hostName"], ["screenPageViews", "activeUsers"], [recent, previous]),
+        report(["hostName"], ["screenPageViews", "activeUsers", "sessions", "engagedSessions"], [recent, previous]),
         report(["hostName", "date"], ["screenPageViews"], [recent]),
         report(["hostName", "pagePath"], ["screenPageViews"], [recent]),
         report(["hostName", "sessionSource"], ["sessions"], [recent]),
@@ -227,17 +263,20 @@ def _summarise(reports: list[dict[str, Any]], today: datetime) -> dict[str, dict
         return sites.setdefault(
             key,
             {
-                "views": 0, "visitors": 0, "previous_views": 0, "previous_visitors": 0,
+                "views": 0, "visitors": 0, "visits": 0, "engaged_visits": 0,
+                "previous_views": 0, "previous_visitors": 0, "previous_visits": 0, "previous_engaged_visits": 0,
                 "daily_views": [0] * DAYS, "pages": {}, "sources": {},
             },
         )  # fmt: skip
 
     totals, daily, pages, sources = reports
-    for (host, period), (views, visitors) in _rows(totals):
+    for (host, period), (views, visitors, visits, engaged) in _rows(totals):
         if site := entry(host):
             prefix = "previous_" if period == "previous" else ""
             site[f"{prefix}views"] += views
             site[f"{prefix}visitors"] += visitors
+            site[f"{prefix}visits"] += visits
+            site[f"{prefix}engaged_visits"] += engaged
     for (host, day), (views,) in _rows(daily):
         if (site := entry(host)) and day in days:
             site["daily_views"][days.index(day)] += views
@@ -289,3 +328,35 @@ def _property_today(reports: list[dict[str, Any]], now: datetime) -> datetime:
         return now.astimezone(ZoneInfo(name)) if name else now
     except (KeyError, ValueError, OSError):  # unknown zone: UTC is at most a day out
         return now
+
+
+# --- The public totals --------------------------------------------------------
+
+
+def publish_stats(now: datetime | None = None) -> int:
+    """Copies each public site's totals to the public table, and removes any
+    site that's no longer public. Returns how many are published."""
+    now = now or datetime.now(timezone.utc)
+    _, traffic = get_traffic(now)
+    if not traffic["connected"]:
+        return 0
+    public = ALWAYS_PUBLIC | {s["host"] for s in _scan(_table()) if _is_public(s)}
+    published = set()
+    for host in public:
+        site = traffic["sites"].get(host)
+        if not site or site["visitors"] < MIN_PUBLIC_VISITORS:
+            continue
+        _public_table().put_item(
+            Item={
+                "host": host,
+                "visitors": site["visitors"],
+                "visits": site["visits"],
+                "days": DAYS,
+                "updated_at": now.isoformat(timespec="seconds"),
+            }
+        )
+        published.add(host)
+    for old in _scan(_public_table()):
+        if old["host"] not in published:
+            _public_table().delete_item(Key={"host": old["host"]})
+    return len(published)

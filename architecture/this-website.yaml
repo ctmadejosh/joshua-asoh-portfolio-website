@@ -34,7 +34,7 @@ entities:
       to:
         - { to: aws_lambda_function.contact, via: request, label: POST /contact }
         - { to: aws_lambda_function.admin, via: request, label: private inbox routes }
-        - { to: aws_lambda_function.status, via: request, label: GET /status }
+        - { to: aws_lambda_function.status, via: request, label: GET /status and /stats }
   - id: aws_cognito_user_pool.admin
     kind: aws_cognito_user_pool
     name: Inbox sign-in
@@ -58,14 +58,16 @@ entities:
       to:
         - { to: aws_dynamodb_table.messages, via: request, label: reads and deletes }
         - { to: aws_dynamodb_table.sites, via: request, label: keeps my list }
+        - { to: aws_dynamodb_table.public_stats, via: request, label: publishes visitor totals }
   - id: aws_lambda_function.status
     kind: aws_lambda_function
-    name: Status page data
+    name: Status and visitor totals
     group: AWS
     platform: aws
     flow:
       to:
         - { to: cloudwatch, via: request, label: reads uptime }
+        - { to: aws_dynamodb_table.public_stats, via: request, label: reads visitor totals }
   - id: aws_lambda_function.status_check
     kind: aws_lambda_function
     name: Uptime check
@@ -82,6 +84,14 @@ entities:
     flow:
       to:
         - { to: aws_lambda_function.status_check, via: event, label: starts it }
+  - id: aws_cloudwatch_event_rule.publish_stats
+    kind: aws_cloudwatch_event_rule
+    name: Every hour
+    group: AWS
+    platform: aws
+    flow:
+      to:
+        - { to: aws_lambda_function.admin, via: event, label: refreshes visitor totals }
   - id: aws_dynamodb_table.messages
     kind: aws_dynamodb_table
     name: Messages
@@ -90,6 +100,11 @@ entities:
   - id: aws_dynamodb_table.sites
     kind: aws_dynamodb_table
     name: My list of sites
+    group: AWS
+    platform: aws
+  - id: aws_dynamodb_table.public_stats
+    kind: aws_dynamodb_table
+    name: Public visitor totals
     group: AWS
     platform: aws
   - id: aws_sesv2_email_identity.domain
@@ -127,6 +142,9 @@ edges:
   - { from: aws_lambda_function.contact, to: aws_sesv2_email_identity.domain }
   - { from: aws_lambda_function.admin, to: aws_dynamodb_table.messages }
   - { from: aws_lambda_function.admin, to: aws_dynamodb_table.sites }
+  - { from: aws_lambda_function.admin, to: aws_dynamodb_table.public_stats }
+  - { from: aws_lambda_function.status, to: aws_dynamodb_table.public_stats }
+  - { from: aws_cloudwatch_event_rule.publish_stats, to: aws_lambda_function.admin }
   - { from: aws_lambda_function.status, to: cloudwatch }
   - { from: aws_lambda_function.status_check, to: cloudwatch }
   - { from: aws_cloudwatch_event_rule.status_check, to: aws_lambda_function.status_check }
