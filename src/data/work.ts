@@ -23,6 +23,7 @@ export type CaseStudySection = {
     | "Approach"
     | "Architecture"
     | "Data flow"
+    | "Connecting accounts"
     | "Design system"
     | "Research"
     | "How it's made"
@@ -509,7 +510,7 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
-        label: "Architecture",
+        label: "How it's made",
         title: "One Worker, two jobs",
         technicalVideo: true,
         body: [
@@ -549,6 +550,21 @@ export const caseStudies: CaseStudy[] = [
           "A last claim: just before publishing, the row is claimed only if the lock still holds and I haven't pulled the post back.",
           "If a network times out after that, the post might be live. It's marked unsure, I'm notified, and it's never resent on its own.",
           "Engineers call this at-most-once delivery. I'd rather fix a missed post than explain a duplicate.",
+        ],
+      },
+      {
+        label: "Connecting accounts",
+        title: "How my accounts connect without sharing a password",
+        body: [
+          "The planner never asks for my Instagram, Threads, LinkedIn or TikTok password. It uses OAuth, the same idea as a \"Sign in with Google\" button: I sign in on the network's own page and approve a list of permissions, and the network gives the planner a pass, called a token.",
+          "Each network needs a free developer app first, which tells it who is asking. I create one per network and save its ID and secret in the planner, where they're encrypted.",
+        ],
+        bullets: [
+          "I tap Connect. The planner adds a random one-time value to the request and sends me to the network.",
+          "I approve, and the network sends me back with a short-lived code. If the one-time value doesn't match, the planner stops there.",
+          "The server trades the code for a token, encrypts it and saves it. The token never reaches the browser.",
+          "Instagram and Threads tokens renew up to ten days early, and TikTok's renews when it's needed. LinkedIn's can't, so I get a reminder to sign in again.",
+          "Disconnect deletes the saved token. I can also remove the planner from the network's own settings.",
         ],
       },
       {
