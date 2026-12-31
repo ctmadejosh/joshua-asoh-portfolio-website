@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Keyboard, Lock, ShieldCheck } from "lucide-react";
 import { ADMIN_PATH, FOOTER_PAGES, NAV_PAGES, SITE_NAME } from "@/data/site";
-import { getToken } from "@/lib/inboxAuth";
+import { useSignedIn } from "@/lib/useSignedIn";
 import SocialLinks from "./SocialLinks";
 import Logo from "./Logo";
 import { OPEN_SHORTCUTS_EVENT } from "./KeyboardShortcuts";
@@ -10,14 +9,7 @@ import { OPEN_SHORTCUTS_EVENT } from "./KeyboardShortcuts";
 const footerLink = "text-muted-foreground transition-colors hover:text-foreground";
 
 const SiteFooter = () => {
-  const { pathname } = useLocation();
-  // Whether the owner is signed in to the admin page. Read after mount (the
-  // token lives in sessionStorage), so the pre-rendered HTML is the same for
-  // everyone and hydration never disagrees.
-  const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => {
-    setSignedIn(Boolean(getToken()));
-  }, [pathname]);
+  const signedIn = useSignedIn();
   const AdminIcon = signedIn ? ShieldCheck : Lock;
 
   return (

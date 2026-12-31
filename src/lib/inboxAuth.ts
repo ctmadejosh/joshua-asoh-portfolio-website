@@ -17,6 +17,9 @@ import { INBOX_AUTH } from "@/data/site";
 const TOKEN_KEY = "juasoh:inbox:token";
 const PENDING_KEY = "juasoh:inbox:pkce";
 
+/** Fired when the owner signs in or is signed out, so the header and footer can follow. */
+export const AUTH_CHANGE_EVENT = "inbox-auth-change";
+
 type StoredToken = { accessToken: string; expiresAt: number };
 
 const redirectUri = () => `${window.location.origin}/inbox`;
@@ -112,6 +115,7 @@ export async function finishSignIn(): Promise<"signed-in" | "nothing-to-do"> {
     expiresAt: Date.now() + tokens.expires_in * 1000,
   };
   safeStorage()?.setItem(TOKEN_KEY, JSON.stringify(stored));
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
   return "signed-in";
 }
 
@@ -122,4 +126,7 @@ export function signOut() {
 }
 
 /** Drop the token locally (e.g. after a 401) without leaving the page. */
-export const forgetToken = () => safeStorage()?.removeItem(TOKEN_KEY);
+export function forgetToken() {
+  safeStorage()?.removeItem(TOKEN_KEY);
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+}

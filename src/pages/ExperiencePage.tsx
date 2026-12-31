@@ -110,7 +110,7 @@ const ExperiencePage = () => {
     </Accordion.Root>
 
     <div className="mt-24 grid gap-16 lg:grid-cols-2">
-      <section data-reveal>
+      <section id="education" data-reveal>
         <h2 className="text-3xl font-bold tracking-tight">Education</h2>
         <ul className="mt-6 space-y-4">
           {education.map((item) => (
@@ -126,7 +126,7 @@ const ExperiencePage = () => {
         </p>
       </section>
 
-      <section data-reveal>
+      <section id="certifications" data-reveal>
         <h2 className="text-3xl font-bold tracking-tight">Certifications</h2>
         <ul className="mt-6 divide-y divide-border border-y border-border">
           {certifications.map((cert) => (

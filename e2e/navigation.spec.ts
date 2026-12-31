@@ -3,7 +3,8 @@ import { fakeLiveServices } from "./fakes";
 
 /**
  * The main menu holds the five career pages; everything else (Notes, Resume,
- * Status, the websites page, admin sign-in) is in the footer.
+ * Status, the websites page) is in the footer. What drops down under each
+ * item, and the header's admin sign-in, are tested in menus.spec.ts.
  */
 
 const MAIN_PAGES: [name: string, path: string][] = [
@@ -39,7 +40,6 @@ test("the main menu has only the five career pages", async ({ page, isMobile }) 
   for (const [name] of FOOTER_PAGES) {
     await expect(menu.getByRole("list").first().getByRole("link", { name, exact: true })).toHaveCount(0);
   }
-  await expect(page.getByRole("banner").getByRole("link", { name: /Admin/ })).toHaveCount(0);
 });
 
 test("secondary pages are in the footer and open", async ({ page }) => {
