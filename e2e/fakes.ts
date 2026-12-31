@@ -67,6 +67,7 @@ export const fakeVisitorTotals = (page: Page, stats: object | null = fakeStats) 
   );
 
 export async function fakeLiveServices(page: Page, status: object | null = fakeStatus) {
+  await fakeVisitorTotals(page);
   await page.route("https://aws.juasoh.com/status", (route) =>
     status
       ? route.fulfill({ status: 200, headers: CORS, contentType: "application/json", body: JSON.stringify(status) })

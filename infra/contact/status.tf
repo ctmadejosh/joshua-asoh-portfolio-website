@@ -65,8 +65,9 @@ resource "aws_lambda_function" "status_check" {
 }
 
 resource "aws_iam_role" "status_check" {
-  name               = "${local.name}-status-check-lambda"
-  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
+  name                 = "${local.name}-status-check-lambda"
+  assume_role_policy   = data.aws_iam_policy_document.lambda_trust.json
+  permissions_boundary = local.permissions_boundary
 }
 
 data "aws_iam_policy_document" "status_check" {
@@ -191,8 +192,9 @@ resource "aws_lambda_function" "status" {
 }
 
 resource "aws_iam_role" "status" {
-  name               = "${local.name}-status-lambda"
-  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
+  name                 = "${local.name}-status-lambda"
+  assume_role_policy   = data.aws_iam_policy_document.lambda_trust.json
+  permissions_boundary = local.permissions_boundary
 }
 
 data "aws_iam_policy_document" "status" {

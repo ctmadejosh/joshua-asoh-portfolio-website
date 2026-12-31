@@ -46,6 +46,7 @@ export const changelogs: Changelog[] = [
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
       { date: "2026-12-31", kind: "Fixed", title: "Setup script for the visitor numbers", note: "The script that lets my admin page read Google Analytics stopped partway. It used a name Google considers too short, and it didn't wait for a new project to be ready.", prs: [83] },
+      { date: "2026-12-31", kind: "Behind the scenes", title: "Stricter safety rules", note: "I tightened who and what can change the site's servers, added a limit on how many messages one sender can submit, and updated the tools that build the site.", prs: [81] },
       { date: "2026-12-31", kind: "New", title: "Pictures that move, and all my projects on the home page", note: "Every project and case study has an animated picture that shows what it does. With a mouse, move across one to play it back and forth.", prs: [77] },
       { date: "2026-12-31", kind: "New", title: "A New Year opening, seasonal themes and What's new", note: "The home page counts down to 2027 with fireworks, changes with the season, and shows what I've been working on lately.", prs: [76] },
       { date: "2026-12-31", kind: "New", title: "Visitor numbers you can see", note: "The bottom of each page and some project cards show how many people visited in the last 28 days. They're totals only, and my own visits aren't counted.", prs: [75] },

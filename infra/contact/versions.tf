@@ -51,4 +51,8 @@ data "aws_caller_identity" "current" {}
 
 locals {
   name = "juasoh-contact" # prefix for every resource name
+
+  # The most any role here can do, whatever its own policy says. Made by
+  # infra/bootstrap; AWS refuses to let the pipeline create a role without it.
+  permissions_boundary = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/juasoh-stack-boundary"
 }
