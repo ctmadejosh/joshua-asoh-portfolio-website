@@ -7,7 +7,7 @@ test("the seasonal note shows for its season and stays closed once closed", asyn
   await fakeLiveServices(page);
   await page.goto("/?season=new-year");
   const note = page.getByRole("note", { name: "Seasonal greeting" });
-  await expect(note).toContainText("Happy New Year");
+  await expect(note).toContainText(/starts in|Happy New Year/);
   await note.getByRole("button", { name: "Close the seasonal greeting" }).click();
   await expect(note).toHaveCount(0);
 });

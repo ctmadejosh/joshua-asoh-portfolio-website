@@ -53,6 +53,8 @@ flowchart TB
 
 **Why pre-render instead of server-side rendering?** The content only changes when I deploy, so rendering per visit would add cost and failure points for the same HTML. **Why not a plain single-page app?** Search engines and link previews would get an empty page.
 
+The home page also changes with the season and counts down to New Year: see [seasons.md](seasons.md).
+
 ## Where content and data come from
 
 **Short answer:** almost everything is in the repo. Three things come from outside.
