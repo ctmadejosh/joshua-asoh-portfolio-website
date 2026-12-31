@@ -7,7 +7,7 @@ const gaCookies = async (context: import("@playwright/test").BrowserContext) =>
 test("the notice leads to the privacy page and stays until it's answered", async ({ page }) => {
   await page.goto("/");
   const notice = page.getByRole("region", { name: "Cookies" });
-  await notice.getByRole("link", { name: "Read the privacy page" }).click();
+  await notice.getByRole("link", { name: "How privacy works here" }).click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(notice).toBeHidden();
 
