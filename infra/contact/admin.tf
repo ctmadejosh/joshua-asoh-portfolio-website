@@ -160,6 +160,30 @@ resource "aws_apigatewayv2_route" "costs" {
   authorizer_id      = aws_apigatewayv2_authorizer.inbox.id
 }
 
+# The Sites tab: the private list of subdomains, and Google Analytics numbers.
+resource "aws_apigatewayv2_route" "sites" {
+  for_each = toset(["GET /sites", "POST /sites", "DELETE /sites/{host}", "GET /traffic"])
+
+  api_id             = aws_apigatewayv2_api.contact.id
+  route_key          = each.key
+  target             = "integrations/${aws_apigatewayv2_integration.admin.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.inbox.id
+}
+
+resource "aws_lambda_permission" "admin_sites" {
+  for_each = {
+    sites   = "*/sites*"
+    traffic = "GET/traffic"
+  }
+
+  statement_id  = "AllowSitesFromApiGateway-${each.key}"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.admin.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.contact.execution_arn}/*/${each.value}"
+}
+
 resource "aws_lambda_permission" "admin_costs" {
   statement_id  = "AllowCostsFromApiGateway"
   action        = "lambda:InvokeFunction"
@@ -180,8 +204,15 @@ resource "aws_lambda_permission" "admin_api" {
 
 data "archive_file" "admin" {
   type        = "zip"
-  source_file = "${path.module}/../../services/contact/admin.py"
   output_path = "${path.module}/.build/admin.zip"
+
+  dynamic "source" {
+    for_each = toset(["admin.py", "sites.py"])
+    content {
+      filename = source.value
+      content  = file("${path.module}/../../services/contact/${source.value}")
+    }
+  }
 }
 
 resource "aws_cloudwatch_log_group" "admin" {
@@ -196,9 +227,9 @@ resource "aws_lambda_function" "admin" {
   #checkov:skip=CKV_AWS_117:The function talks only to DynamoDB's public endpoint. A VPC would need a NAT gateway (~$32/month) and add nothing.
   #checkov:skip=CKV_AWS_115:New AWS accounts have a 10-execution concurrency quota and Lambda refuses reservations that leave under 10 unreserved. API Gateway throttling caps concurrency instead.
   #checkov:skip=CKV_AWS_272:Code signing guards against tampered deploy artifacts in multi-team pipelines; here Terraform zips the reviewed source directly.
-  #checkov:skip=CKV_AWS_173:The environment variables are a table name and a user ID, not secrets; Lambda encrypts them at rest with an AWS-managed key anyway.
+  #checkov:skip=CKV_AWS_173:The environment variables are names and IDs, not secrets (Google sign-in uses the role itself, with no key); Lambda encrypts them at rest with an AWS-managed key anyway.
   function_name = "${local.name}-admin"
-  description   = "juasoh.com private inbox: messages and costs (behind Cognito login)"
+  description   = "juasoh.com private inbox: messages, costs and sites (behind Cognito login)"
   role          = aws_iam_role.admin.arn
 
   filename         = data.archive_file.admin.output_path
@@ -218,6 +249,12 @@ resource "aws_lambda_function" "admin" {
       # For the costs view: which budget to read.
       ACCOUNT_ID  = data.aws_caller_identity.current.account_id
       BUDGET_NAME = aws_budgets_budget.monthly.name
+      # For the Sites tab. The last two are empty until the one-time Google
+      # setup is done (docs/subdomain-analytics.md); the tab then says so.
+      SITES_TABLE_NAME   = aws_dynamodb_table.sites.name
+      GA_PROPERTY_ID     = var.ga_property_id
+      GCP_WIF_PROVIDER   = var.gcp_wif_provider
+      GA_SERVICE_ACCOUNT = var.ga_service_account
     }
   }
 
@@ -256,6 +293,11 @@ data "aws_iam_policy_document" "admin" {
     sid       = "ReadAndDeleteMessages"
     actions   = ["dynamodb:Scan", "dynamodb:DeleteItem"]
     resources = [aws_dynamodb_table.messages.arn]
+  }
+  statement {
+    sid       = "ManageSitesList"
+    actions   = ["dynamodb:Scan", "dynamodb:PutItem", "dynamodb:DeleteItem"]
+    resources = [aws_dynamodb_table.sites.arn]
   }
   statement {
     sid       = "SendXRayTraces"

@@ -94,7 +94,7 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 
 ## How data is stored
 
-**Short answer:** one DynamoDB table for messages, CloudWatch for metrics, and nothing else server-side.
+**Short answer:** two small DynamoDB tables (messages, and my private list of sites), CloudWatch for metrics, and nothing else server-side.
 
 **Messages** are in the table `juasoh-contact-messages`, one item per message:
 
@@ -110,13 +110,15 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 - **Protection:** encrypted at rest, restorable to any second in the last 35 days, and locked against accidental deletion.
 - **Access pattern:** the inbox reads the whole table with a `Scan`, sorts by date in Python, and returns at most 1,000. For a personal contact form that's simpler and cheaper than an index. With many thousands of messages I'd add a secondary index on date and use `Query` with paging.
 
+**My list of subdomains** is in `juasoh-contact-sites`, one item per site. It's kept out of this public repository on purpose. Visitor numbers come from Google Analytics when the admin page asks. See [the Sites tab](subdomain-analytics.md).
+
 **Uptime history** is CloudWatch custom metrics: `Up` (1 or 0) and `LatencyMs`, per target. Uptime percentage is the sum of `Up` divided by the number of checks, so CloudWatch does the time-series storage and there's no second database.
 
 **In the visitor's browser:** the theme choice (`localStorage`), the visit's traffic source, and, for me only, the inbox login token (both `sessionStorage`, gone when the tab closes).
 
 ## Caching
 
-**Short answer:** the pages are files on Cloudflare's network, and the two slower AWS reads are cached in Lambda memory.
+**Short answer:** the pages are files on Cloudflare's network, and the slower reads are cached in Lambda memory.
 
 | What | Where | How long | Why |
 |---|---|---|---|
@@ -124,7 +126,8 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 | Explainer videos, posters, captions | Browser | 1 year | The URL carries a fingerprint that changes when the video does |
 | `GET /status` | Lambda memory, plus `max-age=60` | 60 seconds | A busy page costs a few CloudWatch reads a minute at most |
 | `GET /costs` | Lambda memory | 15 minutes | Billing figures change only a few times a day |
-| `GET /messages` | Nowhere (`no-store`) | Never | Private messages mustn't sit in a cache |
+| `GET /traffic` | Lambda memory | 15 minutes | Google updates its reports every few hours |
+| `GET /messages`, `GET /sites` | Nowhere (`no-store`) | Never | Private data mustn't sit in a cache |
 | CORS preflight | Browser | 1 hour | Saves a request before each form post |
 
 Lambda memory belongs to one running copy of the function, so two copies can each hold their own version for up to a minute. That's fine for a status page. If it had to be exact, I'd use a shared cache such as ElastiCache, which would cost more than the rest of the site.

@@ -128,6 +128,9 @@ change plus `resume_download`, `contact_submit`, `email_copied`, `command_palett
 where each visit came from (see [docs/share-links.md](docs/share-links.md)). To test against another
 property, build with `VITE_GA_MEASUREMENT_ID`.
 
+The private admin page's **Sites** tab lists every subdomain with its visitors:
+[docs/subdomain-analytics.md](docs/subdomain-analytics.md).
+
 Changing that variable does nothing until the next build, so retry the latest build (or push to
 `main`) afterwards. To check it took, search the live `/assets/index-*.js` bundle for the
 measurement ID, or open the site and watch GA's *Reports → Realtime*.
