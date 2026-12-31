@@ -82,7 +82,7 @@ export const monthlyCovers =
 
 export const terms: string[] = [
   "12-month minimum on every plan.",
-  "If you cancel before 12 months, there's an early-cancel fee of three months of your plan's monthly fee: $300 on Starter, $525 on Business, $750 on Operations.",
+  "If you cancel before 12 months, there's an early-cancel fee of three months of your plan's monthly fee ($300 on Starter, $525 on Business, $750 on Operations). If fewer than three months are left, you pay only for the months left.",
   "The domain is in your name from day one.",
   "If you cancel, I hand over the site files and point your domain where you want within 30 days.",
 ];
