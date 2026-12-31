@@ -24,11 +24,14 @@ const MEASUREMENT_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID as string | undef
 /** Only the real site is counted: not Cloudflare previews, localhost, or tests. */
 const PRODUCTION_HOSTS = new Set(["juasoh.com", "www.juasoh.com"]);
 let initialised = false;
+/** Set when the visitor turns cookies off (src/lib/cookieChoice.ts). */
+let stopped = false;
 
 export const analyticsEnabled = () =>
   typeof window !== "undefined" &&
   Boolean(MEASUREMENT_ID) &&
   import.meta.env.PROD &&
+  !stopped &&
   (PRODUCTION_HOSTS.has(window.location.hostname) || Boolean(import.meta.env.VITE_GA_MEASUREMENT_ID));
 
 export function initAnalytics() {
@@ -53,6 +56,31 @@ export function initAnalytics() {
   const attribution = captureAttribution();
   window.gtag("config", MEASUREMENT_ID, { send_page_view: false, ...(refOnlyCampaign() ?? {}) });
   window.gtag("set", "user_properties", { first_source: attribution.source });
+}
+
+/** Google's own off switch: while it's true, gtag sends nothing and sets no cookies. */
+const setGoogleOff = (off: boolean) => {
+  (window as unknown as Record<string, boolean>)[`ga-disable-${MEASUREMENT_ID}`] = off;
+};
+
+/** Stop counting this visitor, and delete the cookies Google Analytics already set. */
+export function stopAnalytics() {
+  stopped = true;
+  setGoogleOff(true);
+  // They're set on the whole domain (.juasoh.com), so clear them there and on this exact host.
+  const host = window.location.hostname;
+  const domains = ["", `; domain=${host}`, `; domain=.${host.replace(/^www\./, "")}`];
+  for (const name of document.cookie.split("; ").map((c) => c.split("=")[0])) {
+    if (!/^_ga(_|$)/.test(name)) continue;
+    for (const domain of domains) document.cookie = `${name}=; path=/; max-age=0${domain}`;
+  }
+}
+
+/** Count this visitor again. */
+export function startAnalytics() {
+  stopped = false;
+  setGoogleOff(false);
+  initAnalytics();
 }
 
 export function trackPageView(path: string, title: string) {
