@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://cdn.jsdelivr.net/npm/@brignano/driftwood/schema/architecture.schema.json
+#
+# The social planner as a Driftwood model. `npm run driftwood` checks it and
+# draws juasoh.com/architecture/social-planner/. How it works: docs/driftwood.md
+# Its code is in a private repository, so this is written by hand from
+# docs/projects/social-planner.md. Keep the two in step.
+version: 1
+name: the social planner
+entities:
+  - id: page
+    kind: web_app
+    name: Planner page
+    group: My devices
+    flow:
+      entry: { from: internet, note: only I can sign in }
+      to:
+        - { to: worker, via: request, label: JSON API }
+  - id: phone
+    kind: notification
+    name: My phone
+    group: My devices
+  - id: timer
+    kind: cloudflare_cron_trigger
+    name: Every minute
+    group: Cloudflare
+    platform: cloudflare
+    flow:
+      to:
+        - { to: worker, via: event, label: wakes it }
+  - id: worker
+    kind: cloudflare_workers_script
+    name: The engine
+    group: Cloudflare
+    platform: cloudflare
+    flow:
+      to:
+        - { to: db, via: request, label: posts and locked passes }
+        - { to: media, via: request, label: photos and videos }
+        - { to: networks, via: request, label: publishes }
+        - { to: phone, via: event, label: reminders }
+  - id: key
+    kind: secret
+    name: Encryption key
+    group: Cloudflare
+    platform: cloudflare
+  - id: db
+    kind: cloudflare_d1_database
+    name: Records (D1)
+    group: Cloudflare
+    platform: cloudflare
+  - id: media
+    kind: cloudflare_r2_bucket
+    name: Media storage (R2)
+    group: Cloudflare
+    platform: cloudflare
+  - id: signin
+    kind: identity_provider
+    name: Network's sign-in page
+    group: Social networks
+  - id: networks
+    kind: external_api
+    name: Instagram, Threads, LinkedIn, TikTok
+    group: Social networks
+
+edges:
+  - { from: page, to: worker }
+  - { from: timer, to: worker }
+  - { from: worker, to: key, label: unlocks passes with }
+  - { from: worker, to: db }
+  - { from: worker, to: media }
+  - { from: worker, to: networks }
+  - { from: worker, to: phone }
+  - { from: worker, to: signin, label: sends me to }
+
+flows:
+  - id: connect
+    name: I connect an account
+    steps:
+      - { from: page, to: worker, label: Connect, say: I tap Connect on the planner. }
+      - { from: worker, to: signin, label: sends me to, say: "It sends me to the network's own sign-in page, so it never sees that password." }
+      - { from: worker, to: networks, label: trades the code, say: The network sends back a one-time code and the planner trades it for a pass. }
+      - { from: worker, to: key, label: locks it with, say: The pass is locked with a key kept apart from the data. }
+      - { from: worker, to: db, label: saves it, say: Only the locked pass is saved. }
+  - id: schedule
+    name: I schedule a post
+    steps:
+      - { from: page, to: worker, label: post and video, say: I write the post and add the video. }
+      - { from: worker, to: media, label: stores the video, say: "The video is stored first, in pieces." }
+      - { from: worker, to: db, label: saves the post, say: Then the post is saved with one line for each network. }
+  - id: publish
+    name: A post goes out
+    steps:
+      - { from: timer, to: worker, label: every minute, say: A timer wakes the planner every minute. }
+      - { from: worker, to: db, label: finds what is due, say: It looks for posts that are due and locks each one so it can't go out twice. }
+      - { from: worker, to: networks, label: publishes, say: It sends the post to each network. }
+      - { from: worker, to: phone, label: warns me, say: "If a network doesn't answer, it tells my phone and never sends the post again by itself." }

@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://cdn.jsdelivr.net/npm/@brignano/driftwood/schema/architecture.schema.json
+#
+# Mụta Igbo as a Driftwood model. `npm run driftwood` checks it and draws
+# juasoh.com/architecture/muta-igbo/. How it works: docs/driftwood.md
+# Its code isn't in a public repository, so this is written by hand from
+# docs/projects/muta-igbo.md. Keep the two in step.
+version: 1
+name: Mụta Igbo
+entities:
+  - id: app
+    kind: web_app
+    name: The app
+    group: Your phone or laptop
+    flow:
+      entry: { from: internet, note: igbo.juasoh.com }
+      to:
+        - { to: progress, via: request, label: saves your streak and cards }
+        - { to: worker, via: request, label: asks for a translation }
+  - id: progress
+    kind: storage
+    name: Your progress
+    group: Your phone or laptop
+  - id: worker
+    kind: cloudflare_workers_script
+    name: The translator
+    group: Cloudflare
+    platform: cloudflare
+    flow:
+      to:
+        - { to: cache, via: request, label: looks here first }
+        - { to: model1, via: request, label: asks }
+        - { to: model2, via: request, label: asks if the first fails }
+  - id: cache
+    kind: cache
+    name: Saved answers (30 days)
+    group: Cloudflare
+    platform: cloudflare
+  - id: model1
+    kind: ai_model
+    name: First AI model
+    group: Cloudflare
+    platform: cloudflare
+  - id: model2
+    kind: ai_model
+    name: Backup AI model
+    group: Cloudflare
+    platform: cloudflare
+
+edges:
+  - { from: app, to: progress }
+  - { from: app, to: worker }
+  - { from: worker, to: cache }
+  - { from: worker, to: model1 }
+  - { from: worker, to: model2 }
+
+flows:
+  - id: practice
+    name: You practice a phrase
+    steps:
+      - { from: app, to: progress, label: saves, say: "The lessons are inside the page, so practicing only saves your progress, and it stays on your device." }
+  - id: translate
+    name: You translate something new
+    steps:
+      - { from: app, to: worker, label: sends the text, say: The text goes to a small program on Cloudflare. }
+      - { from: worker, to: cache, label: looks for a saved answer, say: "If someone asked the same thing before, the saved answer usually comes straight back." }
+      - { from: worker, to: model1, label: asks, say: "If not, it asks an AI model and checks the answer." }
+      - { from: worker, to: model2, label: asks the backup, say: "If the first model fails or answers in the wrong format, a second one tries." }
+      - { from: worker, to: cache, label: saves it, say: A good answer is saved for up to 30 days. }

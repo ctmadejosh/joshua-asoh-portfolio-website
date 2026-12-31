@@ -164,6 +164,31 @@ const ArchitectureDiagram = ({ id, diagram }: { id: string; diagram: Architectur
         </dl>
       </details>
 
+      {diagram.driftwoodAlt && (
+        <figure className="surface-card mt-6 p-4 sm:p-5">
+          <a href={`/architecture/${id}/`} className="block" onClick={() => trackEvent("driftwood_open", { diagram: id })}>
+            {(["light", "dark"] as const).map((theme) => (
+              <img
+                key={theme}
+                src={`/architecture/${id}/${theme}.svg`}
+                alt={diagram.driftwoodAlt}
+                loading="lazy"
+                className={`h-auto w-full ${theme === "light" ? "dark:hidden" : "hidden dark:block"}`}
+              />
+            ))}
+            <span className="mt-4 inline-block font-semibold text-primary-ink">Explore the interactive map</span>
+          </a>
+          <figcaption className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            The same system, drawn automatically by{" "}
+            <a href="https://www.npmjs.com/package/@brignano/driftwood" target="_blank" rel="noopener noreferrer" className="text-link">
+              Driftwood
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            , a free tool, from a short description I keep with the code. Zoom in, click any part to see what depends on it, or follow a request step by step.
+          </figcaption>
+        </figure>
+      )}
+
       {diagram.links?.map((link) => (
         <p key={link.url} className="mt-4 text-sm">
           <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-link">
