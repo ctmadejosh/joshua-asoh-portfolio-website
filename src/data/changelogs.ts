@@ -45,6 +45,7 @@ export const changelogs: Changelog[] = [
     slug: "this-website",
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
+      { date: "2026-12-31", kind: "Improved", title: "Rosewood Rounds links to its code", note: "Its project card now links to the game's public code and shows a real screenshot of a patient case instead of a drawing.", prs: [70] },
       { date: "2026-12-31", kind: "New", title: "Maps you can zoom and click", note: "The case studies for this website, the social planner and Mụta Igbo each have an interactive map, drawn by a free tool called Driftwood. Click any part to see what depends on it, or follow a request step by step.", prs: [73] },
       { date: "2026-12-31", kind: "New", title: "A changelog for each project", note: "You're looking at it. Each project now has a list of what changed and when, in plain English.", prs: [68, 74] },
       { date: "2026-12-31", kind: "New", title: "Cookie notice", note: "A small message on your first visit links to the privacy page and lets you turn off the cookies that count visits.", prs: [72] },
@@ -162,6 +163,8 @@ export const changelogs: Changelog[] = [
     slug: "rosewood-rounds",
     source: NOTES_SOURCE,
     changes: [
+      { date: "2026-12-31", kind: "New", title: "A live patient monitor, and patients with attitude", note: "Each patient case has a bedside view: a heart monitor and a patient whose breathing, color and face get better or worse with your choices. Patients and people in town now react like real people, grumpy or impatient but never rude past PG." },
+      { date: "2026-12-31", kind: "Behind the scenes", title: "The code is public", note: "Anyone can read how the game works on GitHub, with a full write-up, a changelog and a picture that shows when the link is shared." },
       { date: "2026-12-04", kind: "New", title: "Exam-style questions, a notebook and saved progress", note: "Added after a player's feedback: 27 questions in the style of the nursing license exam, a \"Why?\" on every answer, practice from your own class notes, and saving as you play." },
       { date: "2026-12-03", kind: "New", title: "First version", note: "A small town to walk around, patients to visit, and a handoff to give after each one." },
     ],
