@@ -66,6 +66,33 @@ test("analytics stays off outside juasoh.com", async ({ page }) => {
   expect(analytics).toEqual([]);
 });
 
+test("on juasoh.com, each page is counted once", async ({ page, baseURL }) => {
+  // Serve the local build as juasoh.com. Google's script never loads; we read what we'd have asked it to do.
+  await page.route(/googletagmanager|google-analytics|aws\.juasoh\.com/, (route) => route.abort());
+  await page.route("https://juasoh.com/**", async (route) => {
+    const { pathname, search } = new URL(route.request().url());
+    await route.fulfill({ response: await route.fetch({ url: `${baseURL}${pathname}${search}` }) });
+  });
+  const sent = () =>
+    page.evaluate(() =>
+      (window.dataLayer ?? [])
+        .map((args) => Array.from(args as ArrayLike<unknown>))
+        .filter(([command, name]) => command === "config" || name === "page_view")
+        .map(([command, , params]) => [command, (params as { page_path?: string }).page_path ?? null]),
+    );
+  // Google counts the first page itself, as part of "config", so ours must stay quiet.
+  await page.goto("https://juasoh.com/about");
+  await expect.poll(sent).toEqual([["config", null]]);
+  await page.waitForTimeout(300);
+  expect(await sent()).toEqual([["config", null]]);
+  // Every page after that is ours to count, including going back to the first one.
+  await page.locator('a[href="/"]').first().click();
+  await expect.poll(sent).toEqual([["config", null], ["event", "/"]]);
+  await page.goBack();
+  await expect.poll(sent).toEqual([["config", null], ["event", "/"], ["event", "/about"]]);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
 test("the private admin page is hidden from search", async ({ page, request }) => {
   const html = await (await request.get("/inbox")).text();
   expect(html).toContain('<meta name="robots" content="noindex"');

@@ -7,7 +7,7 @@ import CommandPalette from "./CommandPalette";
 import KeyboardShortcuts from "./KeyboardShortcuts";
 import NextPageLink from "./NextPageLink";
 import CookieNotice from "./CookieNotice";
-import { initAnalytics, stopAnalytics, trackPageView } from "@/lib/analytics";
+import { initAnalytics, isOwnerBrowser, stopAnalytics, trackPageView } from "@/lib/analytics";
 import { captureAttribution } from "@/lib/attribution";
 import { readCookieChoice } from "@/lib/cookieChoice";
 
@@ -18,7 +18,7 @@ const Layout = () => {
   useEffect(() => {
     // Record where this visit came from before anything else reads it.
     captureAttribution();
-    if (readCookieChoice() === "off") stopAnalytics();
+    if (readCookieChoice() === "off" || isOwnerBrowser()) stopAnalytics();
     else initAnalytics();
   }, []);
 

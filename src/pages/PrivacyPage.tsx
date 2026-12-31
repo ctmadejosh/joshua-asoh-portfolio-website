@@ -11,6 +11,7 @@ import { setCookieChoice, useCookieChoice } from "@/lib/cookieChoice";
  * same pull request as the code:
  *   - analytics: src/lib/analytics.ts, and turning it off: src/lib/cookieChoice.ts
  *   - messages, and how long they're kept: services/contact/handler.py
+ *   - public visitor totals: publish_stats() in services/contact/sites.py
  *   - server logs: log_retention_days in infra/contact/variables.tf
  *   - browser storage: src/lib/theme.ts, src/lib/attribution.ts, SeasonalNote.tsx
  */
@@ -72,6 +73,10 @@ const PrivacyPage = () => (
           <Out href="https://policies.google.com/technologies/partner-sites">how it uses this data</Out>. If you turn the
           cookies off here, this site stops loading Google Analytics and deletes the ones it set. Everything still works
           without them.
+        </p>
+        <p>
+          Some pages show how many people visited in the last 28 days. That's one total per site from Google Analytics,
+          with nothing about any one person, and it's hidden when fewer than 10 people visited.
         </p>
         <CookieSwitch />
       </Section>
