@@ -8,6 +8,7 @@ import base64
 import json
 import os
 import unittest
+from datetime import datetime
 
 os.environ.update(TABLE_NAME="test-table", FROM_EMAIL="from@example.com", TO_EMAIL="to@example.com")
 
@@ -84,6 +85,13 @@ class ContactHandlerTest(unittest.TestCase):
     def test_unknown_route_is_404(self):
         status, _ = self.call({"routeKey": "DELETE /contact"})
         self.assertEqual(status, 404)
+
+    def test_message_expires_after_a_year(self):
+        self.call(event(VALID))
+        item = self.table.items[0]
+        sent = datetime.fromisoformat(item["created_at"]).timestamp()
+        self.assertIsInstance(item["expires_at"], int)
+        self.assertAlmostEqual(item["expires_at"] - sent, 365 * 86400, delta=1)
 
     def test_valid_message_is_saved_then_emailed(self):
         status, body = self.call(event(VALID))

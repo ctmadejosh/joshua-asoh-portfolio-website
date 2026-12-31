@@ -25,7 +25,7 @@ import logging
 import os
 import re
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 logger = logging.getLogger()
@@ -69,6 +69,10 @@ PLACEHOLDER_SUBJECTS = {"subject", "your subject", "test", "no subject", "(no su
 MIN_FILL_MS = 3_000
 URL_RE = re.compile(r"https?://|www\.", re.IGNORECASE)
 SPAM_THRESHOLD = 2
+
+# How long a message is kept. DynamoDB deletes the item within a few days of
+# its expires_at time. juasoh.com/privacy promises this, so change both.
+KEEP_DAYS = 365
 
 # boto3 clients are created on first use, not at import time, so tests can
 # swap in fakes and cold starts don't pay for clients a route doesn't need.
@@ -174,7 +178,7 @@ def spam_reasons(clean: dict[str, str], data: dict[str, Any]) -> list[str]:
     return reasons if points >= SPAM_THRESHOLD else []
 
 
-def _send_email(record: dict[str, str]) -> None:
+def _send_email(record: dict[str, Any]) -> None:
     body = (
         f"New message from juasoh.com\n\n"
         f"From:    {record['user_name']} <{record['user_email']}>\n"
@@ -214,9 +218,11 @@ def handle_contact(event: dict[str, Any]) -> dict[str, Any]:
         return _response(400, {"ok": False, "errors": errors})
 
     http = (event.get("requestContext") or {}).get("http") or {}
+    now = datetime.now(timezone.utc)
     record = {
         "id": str(uuid.uuid4()),
-        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "created_at": now.isoformat(timespec="seconds"),
+        "expires_at": int((now + timedelta(days=KEEP_DAYS)).timestamp()),
         **clean,
         "source": clean_source(data.get("source")),
         "source_ip": http.get("sourceIp", ""),
