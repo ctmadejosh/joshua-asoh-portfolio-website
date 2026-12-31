@@ -28,8 +28,8 @@ test("a case study's video switches between the two versions", async ({ page }) 
   await expect(video).toHaveAttribute("poster", /this-website-plain\.jpg/);
   await expect(video.locator("track[kind=captions]")).toHaveAttribute("src", /this-website-plain\.vtt/);
 
-  await page.getByRole("button", { name: "Technical" }).click();
-  await expect(page.getByRole("button", { name: "Technical" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("group", { name: "Video version" }).getByRole("button", { name: "Technical" }).click();
+  await expect(page.getByRole("group", { name: "Video version" }).getByRole("button", { name: "Technical" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("video source")).toHaveAttribute("src", /this-website-technical\.mp4/);
   await page.getByText("Read the transcript").click();
   await expect(page.getByText("The contact form posts to API Gateway.")).toBeVisible();
