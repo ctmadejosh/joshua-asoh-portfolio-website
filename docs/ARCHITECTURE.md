@@ -2,7 +2,7 @@
 
 This is the technical tour: what each part does, where data comes from, where it's stored, what's cached, and how to rebuild it. It's written to be explained out loud, so each section starts with the short answer.
 
-There's an interactive version of the diagram, in plain English and technical wording, on [the case study](https://juasoh.com/work/this-website#architecture). It's drawn from `src/data/architecture.ts`, so update that file when the system changes.
+There's an interactive version of the diagram, in plain English and technical wording, on [the case study](https://juasoh.com/work/this-website#architecture). It's drawn from `src/data/architecture.ts`, so update that file when the system changes. Next to it is [a map drawn by Driftwood](https://juasoh.com/architecture/this-website/) from `architecture/this-website.yaml` ([how that works](driftwood.md)).
 
 Deeper guides: [the AWS backend](aws/contact-backend.md) · [explainer videos](explainer-videos.md) · [share links and attribution](share-links.md)
 
@@ -167,6 +167,7 @@ The pull request is where problems get caught: Cloudflare's deploy doesn't wait 
 |---|---|---|---|
 | `bun run build` | Full production build | `src/`, GitHub's API | `dist/` |
 | `bun run test:e2e` | Browser tests against the build | `dist/` | A report |
+| `npm run driftwood` | Interactive architecture maps (also part of the build) | `architecture/*.yaml`, `wrangler.jsonc` | `public/architecture/`, not committed |
 | `npm run thumbs` | Card pictures for projects and case studies | `scripts/thumbnails.mjs`, screenshots in `scripts/thumbnails/` | `public/thumbs/` |
 | `npm run og` | Social preview images | `work.ts`, site fonts | `public/og/` |
 | `npm run videos` | Explainer videos | `explainers.ts` | `public/explainers/`, `explainerFiles.json` |
