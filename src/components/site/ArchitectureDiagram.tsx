@@ -1,12 +1,8 @@
 import { useId, useState } from "react";
+import WordingToggle from "@/components/site/WordingToggle";
 import type { Architecture, Journey, Layout } from "@/data/architecture";
 import type { Cut } from "@/data/explainers";
 import { trackEvent } from "@/lib/analytics";
-
-const VIEWS: { view: Cut; label: string }[] = [
-  { view: "plain", label: "Plain English" },
-  { view: "technical", label: "Technical" },
-];
 
 /** One drawing of the system. Unrelated parts fade while a journey is picked. */
 const Drawing = ({
@@ -112,24 +108,14 @@ const ArchitectureDiagram = ({ id, diagram }: { id: string; diagram: Architectur
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <p className="min-w-0 flex-1 basis-72 text-lg leading-relaxed text-muted-foreground">{diagram.intro[view]}</p>
-        <div role="group" aria-label="Diagram wording" className="flex shrink-0 rounded-lg border border-border-strong p-0.5">
-          {VIEWS.map((option) => (
-            <button
-              key={option.view}
-              type="button"
-              aria-pressed={view === option.view}
-              onClick={() => {
-                setView(option.view);
-                trackEvent("architecture_view", { diagram: id, version: option.view });
-              }}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                view === option.view ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <WordingToggle
+          label="Diagram wording"
+          value={view}
+          onChange={(next) => {
+            setView(next);
+            trackEvent("architecture_view", { diagram: id, version: next });
+          }}
+        />
       </div>
 
       <div role="group" aria-label="Trace what happens when" className="mt-6 flex flex-wrap gap-2">

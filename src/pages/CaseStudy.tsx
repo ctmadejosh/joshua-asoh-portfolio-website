@@ -4,9 +4,11 @@ import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import Seo, { absoluteUrl } from "@/components/site/Seo";
 import { Container } from "@/components/site/Cards";
 import ArchitectureDiagram from "@/components/site/ArchitectureDiagram";
+import CaseStudyVideo from "@/components/site/CaseStudyVideo";
 import ExplainerVideo from "@/components/site/ExplainerVideo";
 import FlowDiagram from "@/components/site/FlowDiagram";
 import { getArchitecture } from "@/data/architecture";
+import videos from "@/data/videos.json";
 import { caseStudies, getCaseStudy, readingMinutes } from "@/data/work";
 import { SITE_NAME, SITE_URL } from "@/data/site";
 import { ogImage } from "@/data/og";
@@ -64,6 +66,20 @@ const CaseStudy = () => {
     author: { "@type": "Person", name: SITE_NAME, url: `${SITE_URL}/` },
     keywords: study.stack.join(", "),
     timeRequired: `PT${minutes}M`,
+    ...(study.videos && {
+      video: ([["overview", "overview"], ["technical", "how it works"]] as const).map(([kind, label]) => {
+        const name = study.videos![kind];
+        return {
+          "@type": "VideoObject",
+          name: `${study.title}: ${label}`,
+          description: videos[name].transcript[0],
+          thumbnailUrl: `${SITE_URL}/work/videos/${name}.jpg`,
+          contentUrl: `${SITE_URL}/work/videos/${name}.mp4`,
+          uploadDate: study.published,
+          duration: `PT${videos[name].seconds}S`,
+        };
+      }),
+    }),
   };
 
   const toc = [{ id: "summary", label: "Summary" }, ...(architecture ? [{ id: "architecture", label: "Architecture" }] : []), ...study.sections.map((s) => ({ id: sectionId(s.title), label: s.label === "My contribution" ? s.title : s.label }))];
@@ -131,6 +147,7 @@ const CaseStudy = () => {
             </ul>
           </header>
 
+          {study.videos && <CaseStudyVideo name={study.videos.overview} title={`${study.title}: overview`} label="Watch the overview" className="mb-10" />}
           <ExplainerVideo id={study.slug} className="mb-10" />
 
           {/* The 30-second version. */}
@@ -175,6 +192,9 @@ const CaseStudy = () => {
               <section key={section.title} id={sectionId(section.title)} className="scroll-mt-24" data-reveal>
                 <p className={`eyebrow mb-2 ${section.label === "My contribution" ? "text-primary-ink" : ""}`}>{section.label}</p>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{section.title}</h2>
+                {section.technicalVideo && study.videos && (
+                  <CaseStudyVideo name={study.videos.technical} title={`${study.title}: how it works`} label="Watch the technical walkthrough" className="mb-6 mt-5" />
+                )}
                 <div className="mt-4 space-y-4 text-lg leading-relaxed text-muted-foreground">
                   {section.body.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>

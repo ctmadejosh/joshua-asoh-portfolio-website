@@ -1,0 +1,42 @@
+{
+  "edits-site-overview": {
+    "seconds": 31,
+    "transcript": [
+      "My clips are scattered across my phone, iCloud and OneDrive. And a video edited on a computer has to get back to my phone to be posted.",
+      "So I built one page for finished videos: sorted by event, ready to watch or save.",
+      "Behind it is a workflow I run with Claude. I direct. Claude writes the code that cuts the video. I send notes until it's right.",
+      "So far, that's nine finished edits from two parties, all in one place."
+    ]
+  },
+  "edits-site-technical": {
+    "seconds": 113,
+    "transcript": [
+      "Here's how a raw clip becomes a finished video. Footage comes from my phone and a DJI camera, and syncs through iCloud and OneDrive. Many files exist only in the cloud, so each edit downloads just the clips it needs. The originals are never changed.",
+      "The edit is code. A Python script holds the shot list: which file, which second, which caption. It drives FFmpeg, which cuts, crops to vertical, fixes HDR color and levels the sound. faster-whisper transcribes speech, to find the good lines and write captions. Other libraries draw the text and time the cuts to the beat.",
+      "The look is a system, so every video matches. A gold time stamp shows the clip's real time, with a short white line under it. Every video opens on a hook and closes on the same end card.",
+      "The rules came from research. Claude studied popular party arrival videos on TikTok: the hook, the length, the pacing. They ran eighteen to thirty-six seconds. My first one ran eighty. So the target became twenty to thirty-five. Trending sounds get checked again for each video.",
+      "Each new video follows the same loop. Claude proposes a plan, and I approve it. Claude edits, and a script checks the file for black frames, frozen pictures, silence and clipped sound. I review, send notes, and nothing is posted until I say so. My notes are saved, so the next edit starts from what I already asked for.",
+      "A publish script uploads the video in parts and retries any part that fails. A Cloudflare Worker checks a short-lived pass, then stores the parts in R2. The library is one JSON file. A write only succeeds if nobody else changed it first. Upload the same name again, and it becomes the next version."
+    ]
+  },
+  "social-planner-overview": {
+    "seconds": 34,
+    "transcript": [
+      "Posting one video to Instagram, TikTok, Threads and LinkedIn means four apps, with four sets of rules.",
+      "So I built my own planner. I write a post once and schedule it everywhere. It gathers the stats each network shares, and puts comments and messages in one inbox.",
+      "One rule shaped it: never post twice. If a network doesn't confirm a post, the planner stops and asks me.",
+      "It's live, and tested against simulated networks. Connecting my real accounts is the next step."
+    ]
+  },
+  "social-planner-technical": {
+    "seconds": 101,
+    "transcript": [
+      "The planner is one Cloudflare Worker with two jobs. It answers web requests, and a timer wakes it every minute to publish whatever is due. Posts live in D1, a SQL database. Photos and videos live in R2.",
+      "One post is one row. Each network it goes to is a separate row, with its own status. So if LinkedIn fails, the others are untouched, and only LinkedIn is retried.",
+      "Networks take time to process a video, and a Worker shouldn't sit and wait. So publishing is a small state machine. Each minute it does a little work, saves its progress and stops. Uploads start five minutes early. At the post time, it claims the post and publishes.",
+      "Two runs can overlap, and both could try to send the same post. One SQL statement checks the lock and takes it, so only one run gets the row. Every later write must match that lock, so a slow run can't overwrite a newer one.",
+      "Errors are handled by when they happen. Before publishing, nothing is public, so it's safe to retry. A clear refusal is marked as failed. But after a timeout, the post might be live. It's marked unsure, and never resent on its own. That's at-most-once publishing. I'd rather fix a missed post than explain a duplicate.",
+      "Fifty-seven automated checks run the real Worker against fake networks, replaying timeouts, crashes and overlaps. Account tokens are encrypted, and the key is kept outside the database. What tests can't prove is how the real networks behave. That's the next step."
+    ]
+  }
+}

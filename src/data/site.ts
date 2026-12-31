@@ -14,7 +14,7 @@ export const GITHUB_URL = "https://github.com/ctmadejosh";
 export const CONTACT_API_URL: string =
   (import.meta.env.VITE_CONTACT_API_URL as string | undefined) || "https://aws.juasoh.com/contact";
 
-/** The private admin API (GET/DELETE /messages, GET /costs), on the same API as the form. */
+/** The private admin API (/messages, /sites, /traffic, /costs), on the same API as the form. */
 export const ADMIN_API_URL = CONTACT_API_URL.replace(/\/contact$/, "");
 
 /** The public status API behind juasoh.com/status (no login). */
@@ -53,18 +53,18 @@ export const SITE_DESCRIPTION =
  * `source` says where it comes from, for anyone checking.
  */
 export const proofPoints = [
-  { value: "144", label: "pull requests merged", context: "of mine, across 21 ATLAS platform repositories", source: "atlas-developer-platform" },
-  { value: "800+", label: "engineers supported", context: "by the GenAI documentation chatbot I built", source: "documentation-chatbot" },
-  { value: "1–2 hrs", label: "saved per lookup", context: "on internal documentation questions", source: "documentation-chatbot" },
-  { value: "20,000+", label: "inventory items tracked", context: "in a real-time BSL2 lab inventory system", source: "lab-inventory-system" },
+  { value: "144", label: "pull requests merged", context: "of mine, across 21 ATLAS platform repositories", plain: { label: "of my own changes added", context: "to the platform engineers use at The Hartford" }, source: "atlas-developer-platform" },
+  { value: "800+", label: "engineers supported", context: "by the GenAI documentation chatbot I built", plain: { label: "engineers helped", context: "by an AI assistant I built that answers questions about company guides" }, source: "documentation-chatbot" },
+  { value: "1–2 hrs", label: "saved per lookup", context: "on internal documentation questions", plain: { label: "saved per question", context: "when someone needs an answer from company guides" }, source: "documentation-chatbot" },
+  { value: "20,000+", label: "inventory items tracked", context: "in a real-time BSL2 lab inventory system", plain: { label: "lab supplies tracked", context: "by a system I built that keeps the count up to date" }, source: "lab-inventory-system" },
 ] as const;
 
 /** ATLAS platform-wide figures: the team's numbers, shown as context for Joshua's work. */
 export const PLATFORM_FIGURES_AS_OF = "November 2026";
 export const platformFigures = [
   { value: "4,000+", label: "engineers on the platform" },
-  { value: "95,000+", label: "pipelines supported" },
-  { value: "13,000+", label: "repositories tracked" },
+  { value: "95,000+", label: "pipelines supported", plain: "automated software builds and releases set up" },
+  { value: "13,000+", label: "repositories tracked", plain: "code projects tracked" },
   { value: "1,000+", label: "engineers adopted the tools in 90 days" },
 ] as const;
 
@@ -73,21 +73,25 @@ export const platformFigures = [
 export const atlasWork = [
   {
     title: "CLI and desktop agent",
+    plain: { title: "One-click setup", detail: "I helped build the part where you click a button on a website and your own computer does the setup." },
     detail: "CLI features, and the agent's bridge that lets a button on the platform site run a command on an engineer's own machine.",
     to: "/work/atlas-developer-platform#the-cli-and-the-desktop-agent",
   },
   {
     title: "VS Code extension",
+    plain: { title: "Help inside the code editor", detail: "Features for an add-on to the program engineers write code in, and a guided tour for day one." },
     detail: "Extension features, and the day-one walkthrough that installs it and tours the editor.",
     to: "/work/atlas-developer-platform#the-vs-code-extension",
   },
   {
     title: "Self-service onboarding",
+    plain: { title: "A smoother first week", detail: "Guided walkthroughs and narrated videos that let new engineers set themselves up without waiting on someone." },
     detail: "In-browser walkthroughs, Atlas Studio's narrated videos, Harness provisioning, and onboarding people through it, for the CEO-sponsored initiative.",
     to: "/work/self-service-onboarding",
   },
   {
     title: "Telemetry and quality",
+    plain: { title: "Knowing what works", detail: "Dashboards that show how the tools are used, and automatic checks that catch problems before a release." },
     detail: "The OpenTelemetry pipeline behind the usage dashboards, cross-platform tests with an 80%+ coverage gate, and release checks.",
     to: "/work/atlas-developer-platform#telemetry-for-devops-intelligence",
   },

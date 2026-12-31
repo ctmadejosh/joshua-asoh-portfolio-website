@@ -1,11 +1,12 @@
 """Private inbox backend for juasoh.com/inbox.
 
-API Gateway calls this Lambda for two routes, both behind a Cognito JWT
+API Gateway calls this Lambda for these routes, all behind a Cognito JWT
 authorizer (see infra/contact/admin.tf):
 
   GET    /messages        ->  every message, newest first
   DELETE /messages/{id}   ->  deletes one message
   GET    /costs           ->  this AWS account's costs, by service
+  /sites and /traffic     ->  my subdomains and their visitors (see sites.py)
 
 Costs come from two free sources (Cost Explorer's API would charge $0.01 a
 call): CloudWatch billing metrics, which give each service's estimated
@@ -32,6 +33,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Any
+
+import sites
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -240,6 +243,17 @@ def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
         if route == "GET /costs":
             logger.info(json.dumps({"event": "INBOX_COSTS"}))
             return get_costs()
+        if route == "GET /sites":
+            return _response(*sites.list_sites())
+        if route == "POST /sites":
+            logger.info(json.dumps({"event": "SITES_SAVE"}))
+            return _response(*sites.save_sites(event.get("body")))
+        if route == "DELETE /sites/{host}":
+            host = (event.get("pathParameters") or {}).get("host", "")
+            logger.info(json.dumps({"event": "SITES_DELETE", "host": host}))
+            return _response(*sites.delete_site(host))
+        if route == "GET /traffic":
+            return _response(*sites.get_traffic())
         if route == "DELETE /messages/{id}":
             message_id = (event.get("pathParameters") or {}).get("id", "")
             logger.info(json.dumps({"event": "INBOX_DELETE", "id": message_id}))

@@ -30,6 +30,30 @@ resource "aws_dynamodb_table" "messages" {
   deletion_protection_enabled = true
 }
 
+# The private list of subdomains on the inbox's Sites tab. It's data, not code,
+# so no address is written down in this public repository.
+resource "aws_dynamodb_table" "sites" {
+  #checkov:skip=CKV_AWS_119:Encrypted at rest with an AWS-managed key, same as the messages table.
+  name         = "${local.name}-sites"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "host"
+
+  attribute {
+    name = "host"
+    type = "S"
+  }
+
+  point_in_time_recovery {
+    enabled = true
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+
+  deletion_protection_enabled = true
+}
+
 # ---------------------------------------------------------------------------
 # SES: sends the notification email.
 # ---------------------------------------------------------------------------

@@ -50,7 +50,7 @@ export const CaseStudyCard = ({ study, index = 0 }: { study: CaseStudy; index?: 
     to={`/work/${study.slug}`}
     data-reveal
     data-reveal-delay={index * 70}
-    className="surface-card group flex h-full flex-col px-6 py-6 hover:border-border-strong"
+    className="surface-card group flex h-full min-w-0 flex-col px-6 py-6 hover:border-border-strong"
   >
     <p className="eyebrow mb-3">
       {study.eyebrow} · {readingMinutes(study)} min
