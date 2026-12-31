@@ -1,6 +1,6 @@
 # Rosewood Rounds
 
-A free browser game for nursing students: [nursing.juasoh.com](https://nursing.juasoh.com). The code isn't in a public repository yet. I set the idea and the rules. Claude wrote the code and drafted the questions.
+A free browser game for nursing students: [nursing.juasoh.com](https://nursing.juasoh.com). The code is public at [ctmadejosh/rosewood-rounds](https://github.com/ctmadejosh/rosewood-rounds), with the full write-up in its [docs/ARCHITECTURE.md](https://github.com/ctmadejosh/rosewood-rounds/blob/main/docs/ARCHITECTURE.md) and a [changelog](https://github.com/ctmadejosh/rosewood-rounds/blob/main/CHANGELOG.md). I set the idea and the rules. Claude wrote the code and drafted the questions.
 
 > It's a study aid, not a clinical reference.
 

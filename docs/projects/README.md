@@ -8,7 +8,7 @@ How each project on [juasoh.com](https://juasoh.com) works: what it's for, where
 | Social planner | Private for now | [social-planner.md](social-planner.md) |
 | Josh's Edits | Private for now | [video-editing-workflow.md](video-editing-workflow.md) |
 | Mụta Igbo | Not published yet | [muta-igbo.md](muta-igbo.md) |
-| Rosewood Rounds | Not published yet | [rosewood-rounds.md](rosewood-rounds.md) |
+| Rosewood Rounds | [Public](https://github.com/ctmadejosh/rosewood-rounds) | [rosewood-rounds.md](rosewood-rounds.md) |
 | AgentFlow | Not published yet | [agentflow.md](agentflow.md) |
 | VNS Caregivers website | Private, belongs to the business | [vns-caregivers-website.md](vns-caregivers-website.md) |
 | Metro Testing Service website | Private, belongs to the business | [metro-testing-website.md](metro-testing-website.md) |
