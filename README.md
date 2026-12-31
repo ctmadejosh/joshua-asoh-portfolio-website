@@ -100,7 +100,7 @@ result; a test fails if a video no longer matches its script. See
 [docs/explainer-videos.md](docs/explainer-videos.md).
 
 ## Changelogs
-Each project has a plain-English list of what changed, from `src/data/changelogs.ts`. Every pull
+Each project has a plain-English list of what changed, with technical notes and trade-offs underneath, from `src/data/changelogs.ts`. Every pull
 request here adds an entry. See [docs/changelogs.md](docs/changelogs.md).
 
 ## Telling search engines

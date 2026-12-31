@@ -29,6 +29,7 @@ export type CaseStudySection = {
     | "How it's made"
     | "Reliability"
     | "Security"
+    | "Trade-offs"
     | "Next";
   title: string;
   body: string[];
@@ -338,6 +339,18 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        label: "Trade-offs",
+        title: "What I chose, and what it cost",
+        body: ["Every choice here gave something up. These are the ones I'd expect to be asked about."],
+        bullets: [
+          "Pre-rendered pages over server rendering: the content only changes when I deploy, so rendering per visit would add cost and ways to fail for the same HTML. The cost is that every wording change needs a deploy.",
+          "Two clouds over one: Cloudflare serves the pages for free, and AWS is where I wanted hands-on depth. That's two sets of tools to look after, but the pages stay up if AWS goes down.",
+          "DynamoDB over Postgres: the form only adds, lists and deletes messages, and the table costs almost nothing while idle. If I needed to join or search the data, I'd choose differently.",
+          "No queue: messages are saved before they're emailed, so a failed email loses nothing. At higher volume I'd put SQS in between so failures retry themselves.",
+          "A low request limit on the API: a flood of traffic can't run up the bill, but real visitors would get the email fallback during one.",
+        ],
+      },
+      {
         label: "Outcome",
         title: "Where it stands",
         body: [
@@ -462,6 +475,16 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        label: "Trade-offs",
+        title: "What I chose, and what it cost",
+        body: ["These choices fit a few dozen videos made by one person. They wouldn't all fit a studio."],
+        bullets: [
+          "A script over an editing timeline: an edit is easy to repeat and change, but slower for a one-off creative experiment.",
+          "One JSON file over a database: simple and cheap, but wrong for thousands of videos or many editors.",
+          "Working on copies: the originals can't be damaged, but each edit takes extra storage and time.",
+        ],
+      },
+      {
         label: "Outcome",
         title: "Where it stands",
         body: [
@@ -578,6 +601,17 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        label: "Trade-offs",
+        title: "What I chose, and what it cost",
+        body: ["The rule about never posting twice decided most of these."],
+        bullets: [
+          "A missed post over a duplicate: when a network doesn't answer, the planner stops and asks me. I sometimes have to check by hand.",
+          "A database table over a queue service: posts have to be edited, cancelled and shown on a calendar, so they'd be in a table anyway. The cost is writing the locking myself.",
+          "A one-minute timer over an always-on server: there's no server to run, but each run has strict limits, so the work is split into small steps.",
+          "Simulated networks in the tests: I can replay failures that are hard to cause for real, but it can't prove the real networks follow their documentation.",
+        ],
+      },
+      {
         label: "Outcome",
         title: "Tested by breaking it",
         body: [
@@ -680,6 +714,16 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        label: "Trade-offs",
+        title: "What I chose, and what it cost",
+        body: ["I wanted it to be free to run and to ask nothing of the learner."],
+        bullets: [
+          "Browser storage over accounts: there's nothing personal to protect, but progress doesn't move between devices.",
+          "AI translation over a fixed dictionary: it can try any short phrase, but it can be wrong.",
+          "Pronunciation by rule over recordings: every new translation gets a guide right away, but it doesn't mark pitch, which Igbo uses to tell words apart.",
+        ],
+      },
+      {
         label: "Next",
         title: "What to know before relying on it",
         body: ["AI translation can be wrong, and more so for a language with less text online than English. Treat a translation as a starting point and check anything important with a fluent speaker."],
@@ -771,6 +815,17 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        label: "Trade-offs",
+        title: "What I chose, and what it cost",
+        body: ["The site has to run for years with little attention, so I leaned toward fewer moving parts."],
+        bullets: [
+          "Plain HTML over a framework: pages are fast and there's little to maintain, but shared parts need a build script.",
+          "One program for the site and the portal: there's one thing to deploy and test. If the portal grew a lot, I'd split it out.",
+          "Saving suspected spam over deleting it: a real message can always be found, but someone has to look.",
+          "Paper for some forms: documents with their own signing rules, such as the I-9, aren't signed on screen. It's slower, but it avoids guessing at those rules.",
+        ],
+      },
+      {
         label: "Outcome",
         title: "Where it stands",
         body: [
@@ -855,6 +910,16 @@ export const caseStudies: CaseStudy[] = [
           "A test checks that every old address lands on a page that exists.",
           "Every page is opened in a real browser on each change, at computer and phone sizes, in light and dark mode.",
           "Until launch, the new site asks search engines not to list it, so it can't compete with the old one.",
+        ],
+      },
+      {
+        label: "Trade-offs",
+        title: "What I chose, and what it cost",
+        body: ["The simplest version that answers a nervous visitor's questions won most of these."],
+        bullets: [
+          "No booking or forms: people book with their exam's sponsor, so the site stores nothing personal. It also means nobody can book here.",
+          "A calendar file over email or text reminders: it's made in the visitor's browser and nothing is collected, but the center can't update a reminder once it's saved.",
+          "A shared design over a custom one: the second site took less work, but the two family businesses look related.",
         ],
       },
       {

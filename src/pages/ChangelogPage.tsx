@@ -13,11 +13,13 @@ const ChangelogPage = () => {
   const log = getChangelog(slug);
   const project = projects.find((p) => p.thumbnail === slug);
   const [filter, setFilter] = useState<ChangeKind | null>(null);
+  const [showTech, setShowTech] = useState(false);
   if (!log || !project) return <NotFound />;
 
   const count = (kind: ChangeKind) => log.changes.filter((c) => c.kind === kind).length;
   const kinds = CHANGE_KINDS.filter(({ kind }) => count(kind) > 0);
   const shown = log.changes.filter((c) => !filter || c.kind === filter);
+  const hasTech = log.changes.some((c) => c.tech || c.tradeoff);
   const months = [...new Set(shown.map((c) => c.date.slice(0, 7)))];
   const path = `${CHANGELOG_PATH}/${log.slug}`;
 
@@ -33,7 +35,7 @@ const ChangelogPage = () => {
         ]}
       />
       <PageIntro eyebrow="Changelog" title={project.title}>
-        <p>What was added, improved and fixed, newest first.</p>
+        <p>What was added, improved and fixed, newest first.{hasTech && " Open an entry's notes for how it works and what I traded off."}</p>
         {log.source && <p className="mt-3 text-base">{log.source}</p>}
         <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-base">
           <Link to={CHANGELOG_PATH} className="text-link inline-flex items-center gap-1.5">
@@ -69,13 +71,19 @@ const ChangelogPage = () => {
           </div>
         )}
 
+        {hasTech && (
+          <button type="button" aria-pressed={showTech} onClick={() => setShowTech(!showTech)} className="text-link mb-8 min-h-11 text-sm font-medium">
+            {showTech ? "Hide all technical notes" : "Show all technical notes"}
+          </button>
+        )}
+
         <div className="space-y-12">
           {months.map((month) => (
             <section key={month} aria-labelledby={`m-${month}`}>
               <h2 id={`m-${month}`} className="mb-4 text-2xl font-semibold tracking-tight">
                 {formatMonth(month)}
               </h2>
-              <ChangeList changes={shown.filter((c) => c.date.startsWith(month))} repo={log.repo} />
+              <ChangeList changes={shown.filter((c) => c.date.startsWith(month))} repo={log.repo} open={showTech} />
             </section>
           ))}
         </div>
