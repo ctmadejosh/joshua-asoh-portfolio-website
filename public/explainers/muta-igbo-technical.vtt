@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:05.383
+Mụta Igbo is a static page with one small endpoint, on Cloudflare Workers.
+
+00:00:06.183 --> 00:00:08.302
+A translation checks the cache first.
+
+00:00:08.462 --> 00:00:12.087
+Then it asks an AI model for a fixed format, and falls
+
+00:00:12.087 --> 00:00:15.175
+back to a second model if the first one fails.
+
+00:00:15.975 --> 00:00:19.658
+Pronunciation is worked out by rule, so a new translation
+
+00:00:19.658 --> 00:00:22.308
+gets the same guide as a built-in phrase.
+
+00:00:23.108 --> 00:00:27.192
+Progress stays in the browser, so there's no account and no database.
+
+00:00:27.352 --> 00:00:30.659
+The trade-off is that it doesn't sync between devices.
+
+00:00:31.459 --> 00:00:33.712
+The full case study has the details.

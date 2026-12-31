@@ -11,9 +11,11 @@ from unittest import mock
 
 os.environ.setdefault("OWNER_SUB", "owner-sub")
 os.environ["SITES_TABLE_NAME"] = "test-sites"
+os.environ["PUBLIC_STATS_TABLE_NAME"] = "test-public"
 
 import admin  # noqa: E402
 import sites  # noqa: E402
+import status as public_api  # noqa: E402
 
 NOW = datetime(2026, 12, 30, 15, 0, tzinfo=timezone.utc)
 GOOGLE = {
@@ -36,6 +38,10 @@ class FakeTable:
     def delete_item(self, Key):
         self.items.pop(Key["host"], None)
 
+    def get_item(self, Key):
+        item = self.items.get(Key["host"])
+        return {"Item": item} if item else {}
+
 
 def call(route, sub="owner-sub", body=None, path=None):
     response = admin.handler(
@@ -56,7 +62,7 @@ def site(host, **extra):
 class SitesListTest(unittest.TestCase):
     def setUp(self):
         self.table = FakeTable()
-        sites._clients["table"] = self.table
+        sites._clients.update(table=self.table, public=FakeTable())
 
     def test_saves_and_lists_sorted(self):
         self.assertEqual(call("POST /sites", body={"sites": [site("b.juasoh.com"), site(" A.juasoh.com ")]})[0], 200)
@@ -105,11 +111,11 @@ def report(*rows):
 
 REPORTS = [
     report(
-        (["juasoh.com", "recent"], [100, 40]),
-        (["www.juasoh.com", "recent"], [5, 2]),
-        (["juasoh.com", "previous"], [50, 20]),
-        (["demo.juasoh.com", "recent"], [7, 3]),
-        (["juasoh-com.translate.goog", "recent"], [9, 9]),
+        (["juasoh.com", "recent"], [100, 40, 50, 30]),
+        (["www.juasoh.com", "recent"], [5, 2, 10, 10]),
+        (["juasoh.com", "previous"], [50, 20, 25, 20]),
+        (["demo.juasoh.com", "recent"], [7, 3, 4, 4]),
+        (["juasoh-com.translate.goog", "recent"], [9, 9, 9, 9]),
     ),
     report((["demo.juasoh.com", "20261230"], [4]), (["demo.juasoh.com", "20261203"], [3])),
     report(*[(["juasoh.com", f"/{n}"], [n]) for n in range(1, 8)], (["www.juasoh.com", "/7"], [1])),
@@ -117,7 +123,7 @@ REPORTS = [
 ]
 
 
-class TrafficTest(unittest.TestCase):
+class FakeGoogleTest(unittest.TestCase):
     def setUp(self):
         sites._traffic_cache.clear()
         self.calls = []
@@ -138,6 +144,8 @@ class TrafficTest(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+
+class TrafficTest(FakeGoogleTest):
     def test_not_connected_until_google_is_set_up(self):
         os.environ["GCP_WIF_PROVIDER"] = ""
         self.assertEqual(sites.get_traffic(NOW)[1]["connected"], False)
@@ -148,6 +156,7 @@ class TrafficTest(unittest.TestCase):
         self.assertEqual(set(data), {"juasoh.com", "demo.juasoh.com"})
         main = data["juasoh.com"]
         self.assertEqual((main["views"], main["visitors"], main["previous_views"]), (105, 42, 50))
+        self.assertEqual((main["visits"], main["engaged_visits"], main["previous_engaged_visits"]), (60, 40, 20))
 
     def test_daily_views_cover_every_day_oldest_first(self):
         daily = sites.get_traffic(NOW)[1]["sites"]["demo.juasoh.com"]["daily_views"]
@@ -174,6 +183,65 @@ class TrafficTest(unittest.TestCase):
             status, data = call("GET /traffic")
         self.assertEqual(status, 500)
         self.assertNotIn("secret", json.dumps(data))
+
+
+class PublicStatsTest(FakeGoogleTest):
+    """What anyone can read at GET /stats, end to end from the hourly run."""
+
+    def setUp(self):
+        super().setUp()
+        self.list, self.public = FakeTable(), FakeTable()
+        sites._clients.update(table=self.list, public=self.public)
+        public_api._clients["stats"] = self.public
+        public_api._cache.clear()
+
+    def publish(self):
+        public_api._cache.clear()
+        return admin.handler({"task": "publish_stats"})
+
+    def read(self, host=None):
+        query = {"site": host} if host else None
+        response = public_api.handler({"routeKey": "GET /stats", "queryStringParameters": query})
+        return response["statusCode"], json.loads(response["body"])
+
+    def test_lists_only_sites_this_repository_already_links_to(self):
+        self.assertEqual(set(public_api.LISTED_SITES), sites.ALWAYS_PUBLIC)
+        self.list.put_item(site("demo.juasoh.com", public_stats=True))
+        with mock.patch.object(sites, "MIN_PUBLIC_VISITORS", 1):
+            self.publish()
+        _, data = self.read()
+        self.assertEqual([(s["host"], s["visitors"], s["visits"]) for s in data["sites"]], [("juasoh.com", 42, 60)])
+        self.assertEqual(self.read("demo.juasoh.com")[1]["sites"][0]["visitors"], 3)
+
+    def test_a_site_that_is_not_public_looks_like_one_that_does_not_exist(self):
+        self.list.put_item(site("demo.juasoh.com", decision="show"))
+        with mock.patch.object(sites, "MIN_PUBLIC_VISITORS", 1):
+            self.publish()
+        self.assertEqual(self.read("demo.juasoh.com"), self.read("nothing-here.juasoh.com"))
+        self.assertEqual(self.read("demo.juasoh.com")[0], 404)
+        self.assertEqual(self.read("evil.com")[0], 404)
+
+    def test_small_totals_are_not_published(self):
+        self.list.put_item(site("demo.juasoh.com", public_stats=True))
+        self.publish()
+        self.assertEqual(self.read("demo.juasoh.com")[0], 404)
+
+    def test_unticking_removes_the_numbers_at_once(self):
+        with mock.patch.object(sites, "MIN_PUBLIC_VISITORS", 1):
+            call("POST /sites", body={"sites": [site("demo.juasoh.com", public_stats=True)]})
+            self.publish()
+            self.assertEqual(self.read("demo.juasoh.com")[0], 200)
+            call("POST /sites", body={"sites": [site("demo.juasoh.com", public_stats=False)]})
+        self.assertEqual(self.read("demo.juasoh.com")[0], 404)
+
+    def test_a_web_request_cannot_start_the_hourly_run(self):
+        response = admin.handler({"task": "publish_stats", "requestContext": {}, "routeKey": "GET /traffic"})
+        self.assertEqual(response["statusCode"], 403)
+        self.assertEqual(self.public.items, {})
+
+    def test_nothing_is_published_until_google_is_set_up(self):
+        os.environ["GCP_WIF_PROVIDER"] = ""
+        self.assertEqual(self.publish(), {"published": 0})
 
 
 if __name__ == "__main__":

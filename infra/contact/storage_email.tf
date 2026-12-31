@@ -62,6 +62,26 @@ resource "aws_dynamodb_table" "sites" {
   deletion_protection_enabled = true
 }
 
+# Visitor totals that are public. Kept apart from the private list above so the
+# public function can be given this table and nothing else. Rebuilt every hour.
+resource "aws_dynamodb_table" "public_stats" {
+  #checkov:skip=CKV_AWS_119:Encrypted at rest with an AWS-managed key, and the contents are public anyway.
+  #checkov:skip=CKV_AWS_28:Rebuilt from Google Analytics every hour, so there's nothing to restore.
+  #checkov:skip=CKV2_AWS_16:On-demand billing scales by itself.
+  name         = "${local.name}-public-stats"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "host"
+
+  attribute {
+    name = "host"
+    type = "S"
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+}
+
 # ---------------------------------------------------------------------------
 # SES: sends the notification email.
 # ---------------------------------------------------------------------------

@@ -11,6 +11,7 @@ Everything is behind API Gateway at `aws.juasoh.com`, limited to 2 requests a se
 | `GET /health` | Anyone | `handler.py` | Returns only `{"ok": true}` |
 | `POST /contact` | Anyone | `handler.py` | Size and field checks, honeypot, 5 messages an hour per connection, 50 emails a day |
 | `GET /status` | Anyone | `status.py` | Fixed list of public fields (a test checks it), cached for 60 seconds |
+| `GET /stats` | Anyone | `status.py` | Only visitor totals I've marked public. Any other site gets the same "not found" as one that doesn't exist |
 | `GET /messages`, `DELETE /messages/{id}` | Me | `admin.py` | Sign-in checked by API Gateway, then my user ID checked again in the code |
 | `GET /costs` | Me | `admin.py` | Same |
 | `GET /sites`, `POST /sites`, `DELETE /sites/{host}`, `GET /traffic` | Me | `admin.py`, `sites.py` | Same |
@@ -60,8 +61,8 @@ No keys are stored. GitHub signs a short-lived statement of which repository, br
 | Function | May |
 |---|---|
 | Contact form | Add a message, count a sender, send email from the site's address |
-| Private inbox | Read and delete messages, manage the sites list, read billing figures |
-| Status page | Read metrics |
+| Private inbox | Read and delete messages, manage the sites list, publish visitor totals, read billing figures |
+| Status page | Read metrics and the public visitor totals |
 | Uptime check | Write metrics in one namespace |
 
 Each also writes its own logs and traces.

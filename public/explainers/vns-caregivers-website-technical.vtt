@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:02.245
+The pages are plain HTML.
+
+00:00:02.405 --> 00:00:05.588
+One Cloudflare Worker behind them does everything else.
+
+00:00:06.388 --> 00:00:10.040
+The Worker saves each form to a SQL database before it
+
+00:00:10.040 --> 00:00:13.489
+sends the email, so an email problem can't lose it.
+
+00:00:14.289 --> 00:00:17.243
+Permissions are set for each person and each area,
+
+00:00:17.243 --> 00:00:19.842
+and the server checks them on every request.
+
+00:00:20.642 --> 00:00:22.051
+Every change is tested.
+
+00:00:22.211 --> 00:00:26.053
+A bad release rolls back, and each nightly backup is restored
+
+00:00:26.053 --> 00:00:28.762
+into a practice database to prove it works.
+
+00:00:29.562 --> 00:00:31.815
+The full case study has the details.

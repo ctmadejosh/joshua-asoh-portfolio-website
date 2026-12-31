@@ -98,7 +98,7 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 
 ## How data is stored
 
-**Short answer:** three small DynamoDB tables (messages, message counts, and my private list of sites), CloudWatch for metrics, and nothing else server-side.
+**Short answer:** four small DynamoDB tables (messages, message counts, my private list of sites, and public visitor totals), CloudWatch for metrics, and nothing else server-side.
 
 **Messages** are in the table `juasoh-contact-messages`, one item per message:
 
@@ -134,6 +134,7 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 | `GET /status` | Lambda memory, plus `max-age=60` | 60 seconds | A busy page costs a few CloudWatch reads a minute at most |
 | `GET /costs` | Lambda memory | 15 minutes | Billing figures change only a few times a day |
 | `GET /traffic` | Lambda memory | 15 minutes | Google updates its reports every few hours |
+| `GET /stats` | Lambda memory and the browser | 10 minutes | The totals are refreshed once an hour |
 | `GET /messages`, `GET /sites` | Nowhere (`no-store`) | Never | Private data mustn't sit in a cache |
 | CORS preflight | Browser | 1 hour | Saves a request before each form post |
 

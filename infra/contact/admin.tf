@@ -200,6 +200,29 @@ resource "aws_lambda_permission" "admin_api" {
   source_arn    = "${aws_apigatewayv2_api.contact.execution_arn}/*/*/messages*"
 }
 
+# Once an hour, copy the visitor totals I've made public to their own table,
+# where the public GET /stats can read them. This function does it because its
+# role is the only one Google lets read the analytics.
+resource "aws_cloudwatch_event_rule" "publish_stats" {
+  name                = "${local.name}-publish-stats"
+  description         = "Refreshes the public visitor totals"
+  schedule_expression = "rate(1 hour)"
+}
+
+resource "aws_cloudwatch_event_target" "publish_stats" {
+  rule  = aws_cloudwatch_event_rule.publish_stats.name
+  arn   = aws_lambda_function.admin.arn
+  input = jsonencode({ task = "publish_stats" })
+}
+
+resource "aws_lambda_permission" "publish_stats_schedule" {
+  statement_id  = "AllowPublishStatsFromSchedule"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.admin.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.publish_stats.arn
+}
+
 # --- Lambda: the admin function --------------------------------------------
 
 data "archive_file" "admin" {
@@ -251,10 +274,11 @@ resource "aws_lambda_function" "admin" {
       BUDGET_NAME = aws_budgets_budget.monthly.name
       # For the Sites tab. The last two are empty until the one-time Google
       # setup is done (docs/subdomain-analytics.md); the tab then says so.
-      SITES_TABLE_NAME   = aws_dynamodb_table.sites.name
-      GA_PROPERTY_ID     = var.ga_property_id
-      GCP_WIF_PROVIDER   = var.gcp_wif_provider
-      GA_SERVICE_ACCOUNT = var.ga_service_account
+      SITES_TABLE_NAME        = aws_dynamodb_table.sites.name
+      PUBLIC_STATS_TABLE_NAME = aws_dynamodb_table.public_stats.name
+      GA_PROPERTY_ID          = var.ga_property_id
+      GCP_WIF_PROVIDER        = var.gcp_wif_provider
+      GA_SERVICE_ACCOUNT      = var.ga_service_account
     }
   }
 
@@ -298,7 +322,7 @@ data "aws_iam_policy_document" "admin" {
   statement {
     sid       = "ManageSitesList"
     actions   = ["dynamodb:Scan", "dynamodb:PutItem", "dynamodb:DeleteItem"]
-    resources = [aws_dynamodb_table.sites.arn]
+    resources = [aws_dynamodb_table.sites.arn, aws_dynamodb_table.public_stats.arn]
   }
   statement {
     sid       = "SendXRayTraces"
