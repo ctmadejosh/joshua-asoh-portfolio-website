@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.924
+This is a barcode-driven, real-time inventory system
+
+00:00:03.924 --> 00:00:07.224
+for a research lab, built in Python and Neptyne.
+
+00:00:08.024 --> 00:00:11.443
+A scan updates the record in a real-time database,
+
+00:00:11.443 --> 00:00:13.905
+and the live inventory view follows.
+
+00:00:14.705 --> 00:00:18.543
+Each record holds a barcode, a quantity, and a unique
+
+00:00:18.543 --> 00:00:21.875
+ID, so nobody reconciles spreadsheets by hand.
+
+00:00:22.675 --> 00:00:25.835
+It handled sixteen hundred biological samples,
+
+00:00:25.835 --> 00:00:28.926
+and twenty thousand chemical inventory items.
+
+00:00:29.726 --> 00:00:31.979
+The full case study has the details.

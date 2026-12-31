@@ -18,3 +18,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
+
+# Explainer videos: the page asks for them with a fingerprint in the URL
+# (?v=…, see src/data/explainerFiles.ts), so a browser can keep each one for good.
+/explainers/*
+  Cache-Control: public, max-age=31536000, immutable
