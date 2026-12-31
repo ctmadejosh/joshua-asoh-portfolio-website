@@ -39,7 +39,7 @@ test("every response gets the security headers", () => {
 // requests into https://, so it's left out here (it's harmless on juasoh.com).
 const testCsp = csp.replace(/;\s*upgrade-insecure-requests/, "");
 
-for (const url of ["/", "/work/this-website", "/contact", "/status", "/resume", "/notes", "/web-design", "/inbox"]) {
+for (const url of ["/", "/work/this-website", "/contact", "/status", "/resume", "/notes", "/web-design", "/inbox", "/architecture/this-website/"]) {
   test(`${url} runs under the Content-Security-Policy`, async ({ page, baseURL }) => {
     await fakeLiveServices(page);
     await page.route(
@@ -60,8 +60,14 @@ for (const url of ["/", "/work/this-website", "/contact", "/status", "/resume", 
 
     await page.goto(url);
     await expect(page.locator("h1").first()).toBeVisible();
-    // The theme script ran (it adds `js` when motion is allowed), so its hash matched.
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __appStarted?: boolean }).__appStarted)).toBeTruthy();
+    if (url.startsWith("/architecture/")) {
+      // Not part of the React app: Driftwood's own script ran if it can start a trace.
+      await page.getByText("Trace a request").first().click();
+      await expect(page.getByRole("button", { name: "Next" }).first()).toBeVisible();
+    } else {
+      // The theme script ran (it adds `js` when motion is allowed), so its hash matched.
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __appStarted?: boolean }).__appStarted)).toBeTruthy();
+    }
     const violations = await page.evaluate(() => (window as unknown as { __cspViolations: string[] }).__cspViolations);
     expect(violations).toEqual([]);
   });

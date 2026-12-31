@@ -4,7 +4,8 @@
  *
  * Every part has two names: `plain` for anyone, `technical` for engineers. The
  * boxes and arrows are the same in both, so switching only relabels the map.
- * Keep this in step with docs/ARCHITECTURE.md and docs/projects/.
+ * Keep this in step with docs/ARCHITECTURE.md, docs/projects/ and the Driftwood
+ * model of the same system in architecture/<slug>.yaml.
  *
  * Coordinates are SVG units, for a wide and a phone-sized drawing. Labels don't
  * wrap: keep them to about 18 characters, and detail lines to about 22.
@@ -38,6 +39,8 @@ export type Architecture = {
   nodes: ArchNode[];
   edges: ArchEdge[];
   journeys: Journey[];
+  /** For screen readers: what the Driftwood picture shows. Needs architecture/<slug>.yaml, see docs/driftwood.md. */
+  driftwoodAlt?: string;
   links?: { label: string; url: string }[];
 };
 
@@ -136,6 +139,7 @@ const architectures: Record<string, Architecture> = {
         technical: { title: "GET /status", text: "A read-only Lambda queries CloudWatch for uptime and latency, and caches the answer in memory for 60 seconds." },
       },
     ],
+    driftwoodAlt: "Request flow drawn by Driftwood. From the internet, juasoh.com serves the finished pages, and the API at aws.juasoh.com passes requests to the contact form, the private inbox and the status page data. Those use the message storage, my list of sites, email and the health records. Separately, a timer starts the uptime check every five minutes.",
     links: [
       { label: "Read the full technical write-up on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/ARCHITECTURE.md" },
     ],
@@ -213,8 +217,74 @@ const architectures: Record<string, Architecture> = {
         technical: { title: "Ambiguous publish", text: "A timeout or 5xx after the claim marks the target unsure and sends a push. It's never retried automatically: at-most-once." },
       },
     ],
+    driftwoodAlt: "Request flow drawn by Driftwood. The planner page and a timer both call the engine, which uses the records and the media storage, publishes to the social networks and sends reminders to my phone.",
     links: [
       { label: "Read how accounts connect, step by step, on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/projects/social-planner.md#how-an-account-gets-connected" },
+    ],
+  },
+  "muta-igbo": {
+    title: "How the Igbo app fits together",
+    intro: {
+      plain: "Almost everything happens on your own device. Only the translator needs help from outside. Pick something that happens to see which parts it uses.",
+      technical: "A static page with local state, plus one Worker route over Workers AI. Pick a flow to trace it.",
+    },
+    alt: "Architecture diagram. The app runs in the visitor's browser and keeps progress there. For translations it calls a translator on Cloudflare, which looks for a saved answer first, then asks one AI model, and a backup model if that fails. Good answers are saved for up to 30 days. Each path is described as text after the drawing.",
+    size: {
+      wide: { width: 760, height: 336, nodeWidth: 152, nodeHeight: 62 },
+      narrow: { width: 360, height: 424, nodeWidth: 142, nodeHeight: 62 },
+    },
+    zones: [
+      { id: "device", plain: "Your phone or laptop", technical: "Browser", box: { wide: [4, 6, 188, 324], narrow: [4, 4, 352, 108] }, labelX: { wide: 18, narrow: 16 } },
+      { id: "cloudflare", plain: "On Cloudflare", technical: "Cloudflare", box: { wide: [274, 6, 482, 324], narrow: [4, 152, 352, 268] }, labelX: { wide: 288, narrow: 124 } },
+    ],
+    nodes: [
+      { id: "app", at: { wide: [22, 137], narrow: [22, 38] }, plain: { label: "The app", detail: "Lessons, flashcards" }, technical: { label: "Static page", detail: "Lessons, SRS, phonics" } },
+      { id: "progress", at: { wide: [22, 246], narrow: [196, 38] }, plain: { label: "Your progress", detail: "Never leaves here" }, technical: { label: "localStorage", detail: "Streak, cards, phrases" } },
+      { id: "worker", at: { wide: [292, 137], narrow: [22, 192] }, plain: { label: "The translator", detail: "Checks every answer" }, technical: { label: "Worker", detail: "POST /api/translate" } },
+      { id: "cache", at: { wide: [586, 40], narrow: [196, 192] }, plain: { label: "Saved answers", detail: "Kept up to 30 days" }, technical: { label: "Edge cache", detail: "Per location, 30 days" } },
+      { id: "model1", at: { wide: [586, 137], narrow: [196, 270] }, plain: { label: "AI model", detail: "Writes the Igbo" }, technical: { label: "Workers AI", detail: "JSON, low temperature" } },
+      { id: "model2", at: { wide: [586, 246], narrow: [196, 348] }, plain: { label: "Backup AI", detail: "If the first one fails" }, technical: { label: "Fallback model", detail: "On error or bad JSON" } },
+    ],
+    edges: [
+      { id: "app-progress", path: { wide: "M98 199V244", narrow: "M164 69H194" } },
+      { id: "app-worker", path: { wide: "M174 168H290", narrow: "M93 100V190" } },
+      { id: "worker-cache", path: { wide: "M444 168H515V71H584", narrow: "M164 223H194" } },
+      { id: "worker-model1", path: { wide: "M444 168H584", narrow: "M108 254V301H194" } },
+      { id: "worker-model2", path: { wide: "M444 168H515V277H584", narrow: "M78 254V379H194" } },
+    ],
+    journeys: [
+      {
+        id: "practice",
+        nodes: ["app", "progress"],
+        edges: ["app-progress"],
+        plain: { title: "You practice a phrase", text: "The lessons are inside the page. Your streak and flashcards are saved on your own device, with no account." },
+        technical: { title: "Practice", text: "No network calls. Card levels wait 1, 3, 7, 16, then 35 days, and the state is written to localStorage." },
+      },
+      {
+        id: "saved",
+        nodes: ["app", "worker", "cache"],
+        edges: ["app-worker", "worker-cache"],
+        plain: { title: "Someone already asked", text: "If the same phrase was translated before, the saved answer usually comes straight back. It's faster and costs nothing." },
+        technical: { title: "Cache hit", text: "The key is the text in lower case with extra spaces removed. The cache is per Cloudflare location, so a hit is likely but not guaranteed." },
+      },
+      {
+        id: "translate",
+        nodes: ["app", "worker", "model1", "cache"],
+        edges: ["app-worker", "worker-model1", "worker-cache"],
+        plain: { title: "You ask something new", text: "The translator asks an AI model for the Igbo, the meaning, a tip and a likely reply. It checks the answer, then saves it for next time." },
+        technical: { title: "Cache miss", text: "The Worker asks for JSON in a fixed shape, checks every field, drops a half-finished reply, and caches the result for up to 30 days." },
+      },
+      {
+        id: "backup",
+        nodes: ["app", "worker", "model1", "model2", "cache"],
+        edges: ["app-worker", "worker-model1", "worker-model2", "worker-cache"],
+        plain: { title: "The first AI fails", text: "If the first model fails or answers in the wrong format, a second one tries. You just see the answer." },
+        technical: { title: "Fallback", text: "An error or invalid JSON from the first model sends the same request to the second. Its answer goes through the same checks." },
+      },
+    ],
+    driftwoodAlt: "Request flow drawn by Driftwood. The app saves progress on the visitor's device and sends translations to the translator, which uses the saved answers, the first AI model and a backup AI model.",
+    links: [
+      { label: "Read how the app works, on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/projects/muta-igbo.md" },
     ],
   },
 };

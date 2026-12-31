@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=https://cdn.jsdelivr.net/npm/@brignano/driftwood/schema/architecture.schema.json
+#
+# juasoh.com as a Driftwood model. `npm run driftwood` checks it and draws
+# juasoh.com/architecture/this-website/. How it works: docs/driftwood.md
+#
+# An id that starts with aws_ is the resource's address in infra/contact, and
+# the Worker's ids are the ones Driftwood reads from wrangler.jsonc.
+# e2e/driftwood.spec.ts fails if this file and the Terraform code disagree.
+version: 1
+name: juasoh.com
+entities:
+  - id: worker/joshua-asoh-portfolio-website
+    kind: cloudflare_workers_script
+    name: juasoh.com
+    group: Cloudflare
+    platform: cloudflare
+    flow:
+      entry: { from: internet, note: juasoh.com }
+      to:
+        - { to: assets/joshua-asoh-portfolio-website, via: request, label: pages and videos }
+  - id: assets/joshua-asoh-portfolio-website
+    kind: cloudflare_workers_assets
+    name: Finished pages
+    group: Cloudflare
+    platform: cloudflare
+
+  - id: aws_apigatewayv2_api.contact
+    kind: aws_apigatewayv2_api
+    name: API (aws.juasoh.com)
+    group: AWS
+    platform: aws
+    flow:
+      entry: { from: internet, note: aws.juasoh.com }
+      to:
+        - { to: aws_lambda_function.contact, via: request, label: POST /contact }
+        - { to: aws_lambda_function.admin, via: request, label: private inbox routes }
+        - { to: aws_lambda_function.status, via: request, label: GET /status }
+  - id: aws_cognito_user_pool.admin
+    kind: aws_cognito_user_pool
+    name: Inbox sign-in
+    group: AWS
+    platform: aws
+  - id: aws_lambda_function.contact
+    kind: aws_lambda_function
+    name: Contact form
+    group: AWS
+    platform: aws
+    flow:
+      to:
+        - { to: aws_dynamodb_table.messages, via: request, label: saves the message }
+        - { to: aws_sesv2_email_identity.domain, via: request, label: emails it to me }
+  - id: aws_lambda_function.admin
+    kind: aws_lambda_function
+    name: Private inbox
+    group: AWS
+    platform: aws
+    flow:
+      to:
+        - { to: aws_dynamodb_table.messages, via: request, label: reads and deletes }
+        - { to: aws_dynamodb_table.sites, via: request, label: keeps my list }
+  - id: aws_lambda_function.status
+    kind: aws_lambda_function
+    name: Status page data
+    group: AWS
+    platform: aws
+    flow:
+      to:
+        - { to: cloudwatch, via: request, label: reads uptime }
+  - id: aws_lambda_function.status_check
+    kind: aws_lambda_function
+    name: Uptime check
+    group: AWS
+    platform: aws
+    flow:
+      to:
+        - { to: cloudwatch, via: request, label: records the result }
+  - id: aws_cloudwatch_event_rule.status_check
+    kind: aws_cloudwatch_event_rule
+    name: Every 5 minutes
+    group: AWS
+    platform: aws
+    flow:
+      to:
+        - { to: aws_lambda_function.status_check, via: event, label: starts it }
+  - id: aws_dynamodb_table.messages
+    kind: aws_dynamodb_table
+    name: Messages
+    group: AWS
+    platform: aws
+  - id: aws_dynamodb_table.sites
+    kind: aws_dynamodb_table
+    name: My list of sites
+    group: AWS
+    platform: aws
+  - id: aws_sesv2_email_identity.domain
+    kind: aws_sesv2_email_identity
+    name: Email (SES)
+    group: AWS
+    platform: aws
+  - id: cloudwatch
+    kind: monitoring
+    name: Health records (CloudWatch)
+    group: AWS
+    platform: aws
+  - id: aws_sns_topic.alerts
+    kind: aws_sns_topic
+    name: Alerts to me
+    group: AWS
+    platform: aws
+
+  - id: repo
+    kind: git_repository
+    name: Source code
+    group: GitHub
+  - id: actions
+    kind: github_workflow
+    name: Tests and AWS deploys
+    group: GitHub
+
+edges:
+  - { from: worker/joshua-asoh-portfolio-website, to: assets/joshua-asoh-portfolio-website }
+  - { from: aws_apigatewayv2_api.contact, to: aws_cognito_user_pool.admin, label: checks sign-in }
+  - { from: aws_apigatewayv2_api.contact, to: aws_lambda_function.contact }
+  - { from: aws_apigatewayv2_api.contact, to: aws_lambda_function.admin }
+  - { from: aws_apigatewayv2_api.contact, to: aws_lambda_function.status }
+  - { from: aws_lambda_function.contact, to: aws_dynamodb_table.messages }
+  - { from: aws_lambda_function.contact, to: aws_sesv2_email_identity.domain }
+  - { from: aws_lambda_function.admin, to: aws_dynamodb_table.messages }
+  - { from: aws_lambda_function.admin, to: aws_dynamodb_table.sites }
+  - { from: aws_lambda_function.status, to: cloudwatch }
+  - { from: aws_lambda_function.status_check, to: cloudwatch }
+  - { from: aws_cloudwatch_event_rule.status_check, to: aws_lambda_function.status_check }
+  - { from: cloudwatch, to: aws_sns_topic.alerts, label: warns }
+  - { from: repo, to: actions, label: starts }
+  - { from: repo, to: worker/joshua-asoh-portfolio-website, label: publishes the pages }
+  - { from: actions, to: aws_apigatewayv2_api.contact, label: Terraform, after I approve }
+
+flows:
+  - id: message
+    name: You send me a message
+    steps:
+      - { from: aws_apigatewayv2_api.contact, to: aws_lambda_function.contact, label: POST /contact, say: The form sends your message to the API, which limits how fast messages can arrive. }
+      - { from: aws_lambda_function.contact, to: aws_dynamodb_table.messages, label: saves it, say: The message is checked for spam and saved first, so an email problem can't lose it. }
+      - { from: aws_lambda_function.contact, to: aws_sesv2_email_identity.domain, label: emails it, say: Then it is emailed to me. }
+  - id: inbox
+    name: I read my messages
+    steps:
+      - { from: aws_apigatewayv2_api.contact, to: aws_cognito_user_pool.admin, label: checks sign-in, say: I sign in with a password and a code from my phone. }
+      - { from: aws_apigatewayv2_api.contact, to: aws_lambda_function.admin, label: GET /messages, say: Only then does the request reach the inbox. }
+      - { from: aws_lambda_function.admin, to: aws_dynamodb_table.messages, label: reads, say: It reads the saved messages. }
+  - id: uptime
+    name: The site checks itself
+    steps:
+      - { from: aws_cloudwatch_event_rule.status_check, to: aws_lambda_function.status_check, label: every 5 minutes, say: A timer starts the check every five minutes. }
+      - { from: aws_lambda_function.status_check, to: cloudwatch, label: records, say: It asks the site and the API if they are up and records the answer. }
+      - { from: cloudwatch, to: aws_sns_topic.alerts, label: warns, say: Two failures in a row send me an alert. }
+  - id: release
+    name: I change something
+    steps:
+      - { from: repo, to: actions, label: tests, say: Tests run on every change before I accept it. }
+      - { from: repo, to: worker/joshua-asoh-portfolio-website, label: publishes, say: Once accepted, the new pages go live by themselves. }
+      - { from: actions, to: aws_apigatewayv2_api.contact, label: Terraform, say: Changes to the AWS side wait for my approval first. }
