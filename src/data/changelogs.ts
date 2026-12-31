@@ -241,6 +241,11 @@ export const changelogs: Changelog[] = [
     source: PRIVATE_SOURCE,
     changes: [
       {
+        date: "2026-12-31", kind: "Behind the scenes", title: "Built for more than one person", note: "Each person can have their own private planner, with their own posts, stats and connected accounts. New people will sign in with Google and wait for my approval. That sign-in isn't switched on yet.", prs: [3],
+        tech: "Every row has an owner, and every query takes the person from their signed cookie. A test signs in as a friend, tries my records' IDs, and checks that none of my data changed.",
+        tradeoff: "A separate copy for each person would keep their data further apart, but would need setting up every time. Sharing one planner also means one background sync job a minute for everyone, so it suits a few people, not hundreds.",
+      },
+      {
         date: "2026-12-31", kind: "New", title: "Support for a second sign-in step", note: "The planner can ask for a code from an authenticator app as well as a password.", prs: [2],
         tech: "Each code works once, wrong tries are limited, and the secret is stored encrypted. The planner draws the QR code itself, so the secret isn't sent to another service.",
         tradeoff: "It adds a step to signing in, and a lost phone would lock me out. Eight one-time backup codes cover that.",
