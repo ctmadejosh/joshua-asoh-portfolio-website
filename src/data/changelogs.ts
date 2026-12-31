@@ -45,7 +45,7 @@ export const changelogs: Changelog[] = [
     slug: "this-website",
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
-      { date: "2026-12-31", kind: "Improved", title: "Cookies only if you say yes", note: "The site now counts your visit only after you allow it. Until then Google Analytics isn't loaded.", prs: [999] },
+      { date: "2026-12-31", kind: "Improved", title: "Cookies only if you say yes", note: "The site now counts your visit only after you allow it. Until then Google Analytics isn't loaded.", prs: [82] },
       { date: "2026-12-31", kind: "New", title: "Pictures that move, and all my projects on the home page", note: "Every project and case study has an animated picture that shows what it does. With a mouse, move across one to play it back and forth.", prs: [77] },
       { date: "2026-12-31", kind: "New", title: "A New Year opening, seasonal themes and What's new", note: "The home page counts down to 2027 with fireworks, changes with the season, and shows what I've been working on lately.", prs: [76] },
       { date: "2026-12-31", kind: "New", title: "Visitor numbers you can see", note: "The bottom of each page and some project cards show how many people visited in the last 28 days. They're totals only, and my own visits aren't counted.", prs: [75] },
