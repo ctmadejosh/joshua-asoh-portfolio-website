@@ -34,6 +34,25 @@ test("a visitor can get from a project to its changes and filter them", async ({
   await expect(page.getByRole("heading", { name: fixed[0].title })).toBeVisible();
 });
 
+test("the technical side is folded away until a visitor asks for it", async ({ page }) => {
+  await page.goto("/projects/changelog/this-website");
+  const log = changelogs.find((l) => l.slug === "this-website")!;
+  const noted = log.changes.filter((c) => c.tech || c.tradeoff);
+  const change = noted.find((c) => c.tech && c.tradeoff)!;
+  const details = page.locator("main details");
+  await expect(details).toHaveCount(noted.length);
+  await expect(page.getByText(change.tradeoff!)).toBeHidden();
+
+  await details.filter({ hasText: change.tradeoff! }).locator("summary").click();
+  await expect(page.getByText(change.tech!)).toBeVisible();
+  await expect(page.getByText(change.tradeoff!)).toBeVisible();
+
+  await page.getByRole("button", { name: "Show all technical notes" }).click();
+  await expect(page.locator("main details[open]")).toHaveCount(noted.length);
+  await page.getByRole("button", { name: "Hide all technical notes" }).click();
+  await expect(page.locator("main details[open]")).toHaveCount(0);
+});
+
 test("private projects say so and never link to their pull requests", async ({ page }) => {
   await page.goto("/projects/changelog/vns-caregivers-website");
   await expect(page.getByText("The code is private")).toBeVisible();
