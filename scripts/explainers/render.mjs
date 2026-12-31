@@ -49,7 +49,12 @@ if (!jobs.length) throw new Error(`No explainer matches: ${wanted.join(", ")}`);
 const sentences = (say) => say.match(/[^.?!]+[.?!]+(?=\s|$)/g).map((s) => s.trim());
 // Acronyms the voice would read as words ("cly", "sez"). Captions keep the real spelling.
 const SPELL_OUT = /\b(CLI|SES|ECS)\b/g;
-const spoken = (text) => text.replace(SPELL_OUT, (word) => word.split("").join("-"));
+// Names the English voice gets wrong, respelled the way they sound. Captions keep the real spelling.
+const SOUNDS_LIKE = { "Mụta": "Moota", Igbo: "Eebo" };
+const spoken = (text) =>
+  Object.entries(SOUNDS_LIKE)
+    .reduce((t, [name, sound]) => t.replaceAll(name, sound), text)
+    .replace(SPELL_OUT, (word) => word.split("").join("-"));
 const voiceKey = [process.env.EXPLAINER_VOICE ?? "am_michael", process.env.EXPLAINER_SPEED ?? "1.05"].join("@");
 const wavFor = (text) => path.join(cache, `${crypto.createHash("sha256").update(voiceKey + spoken(text)).digest("hex").slice(0, 16)}.wav`);
 

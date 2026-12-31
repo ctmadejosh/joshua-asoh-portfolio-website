@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:04.487
+This redesign reuses one design system across two businesses,
+
+00:00:04.487 --> 00:00:07.472
+and moves a site without breaking its links.
+
+00:00:08.272 --> 00:00:11.672
+The layout, menus, and buttons come from the home care site.
+
+00:00:11.832 --> 00:00:14.804
+Only the colors, the logo, and a few parts differ.
+
+00:00:15.604 --> 00:00:18.784
+The reminder is a calendar file built in the browser.
+
+00:00:18.944 --> 00:00:22.326
+No request is sent, so there's nothing to store or leak.
+
+00:00:23.126 --> 00:00:26.693
+Tests check that every old address lands on a real page,
+
+00:00:26.693 --> 00:00:29.879
+and search engines are asked to wait until launch.
+
+00:00:30.679 --> 00:00:32.931
+The full case study has the details.

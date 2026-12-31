@@ -52,7 +52,7 @@ A shape that works: `title`, the problem, the idea or the flow, the result, `clo
 
 ## How each step works
 
-**1. Narration.** `narrate.py` runs [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open-weight text-to-speech model, on the CPU. It needs no account or API key, and no text leaves the machine. Each sentence becomes one WAV file named after a hash of its text and voice, in `node_modules/.cache/explainers/`. Changing one sentence re-records only that sentence. Acronyms the voice would read as words (CLI, SES, ECS) are spelled out for it; captions keep the normal spelling.
+**1. Narration.** `narrate.py` runs [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), an open-weight text-to-speech model, on the CPU. It needs no account or API key, and no text leaves the machine. Each sentence becomes one WAV file named after a hash of its text and voice, in `node_modules/.cache/explainers/`. Changing one sentence re-records only that sentence. Acronyms the voice would read as words (CLI, SES, ECS) are spelled out for it, and names it gets wrong, such as Igbo, are respelled in `SOUNDS_LIKE` in `render.mjs`. Captions keep the normal spelling.
 
 **2. Timeline.** `render.mjs` measures each WAV and adds fixed pauses. A scene lasts as long as its narration, so sound and picture can't drift apart.
 
