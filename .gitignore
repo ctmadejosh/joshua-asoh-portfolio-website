@@ -39,3 +39,6 @@ __pycache__/
 /test-results/
 /playwright-report/
 /.lighthouseci/
+
+# Local Wrangler state
+.wrangler/
