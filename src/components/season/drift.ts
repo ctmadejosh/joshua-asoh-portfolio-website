@@ -170,8 +170,9 @@ export function startDrift(canvas: HTMLCanvasElement, kind: Theme["drift"], stil
         p.turn += p.spin * dt;
         if (p.x < -30) p.x = width + 25;
         if (p.x > width + 30) p.x = -25;
-        if (p.y > height + 30) Object.assign(p, { y: -25, x: Math.random() * width });
-        if (p.y < -30) Object.assign(p, { y: height + 25, x: Math.random() * width });
+        // Wrap by a full screen, not to the edge: a long jump down the page would line them all up there.
+        const screen = height + 60;
+        if (p.y > height + 30 || p.y < -30) p.y = ((((p.y + 30) % screen) + screen) % screen) - 30;
       }
       drawPiece(p, tones[p.tone], dark);
     }
