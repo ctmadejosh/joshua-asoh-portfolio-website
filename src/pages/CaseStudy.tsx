@@ -3,10 +3,12 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import Seo, { absoluteUrl } from "@/components/site/Seo";
 import { Container } from "@/components/site/Cards";
+import ChangeList from "@/components/site/ChangeList";
 import ArchitectureDiagram from "@/components/site/ArchitectureDiagram";
 import CaseStudyVideo from "@/components/site/CaseStudyVideo";
 import ExplainerVideo from "@/components/site/ExplainerVideo";
 import FlowDiagram from "@/components/site/FlowDiagram";
+import { CHANGELOG_PATH, getChangelog } from "@/data/changelogs";
 import { getArchitecture } from "@/data/architecture";
 import videos from "@/data/videos.json";
 import { caseStudies, getCaseStudy, readingMinutes } from "@/data/work";
@@ -46,6 +48,7 @@ const CaseStudy = () => {
   const { slug } = useParams();
   const study = getCaseStudy(slug);
   const architecture = getArchitecture(slug);
+  const changelog = getChangelog(slug);
   const ids = study ? ["summary", ...(architecture ? ["architecture"] : []), ...study.sections.map((s) => sectionId(s.title))] : [];
   const active = useActiveSection(ids);
   if (!study) return <NotFound />;
@@ -232,6 +235,18 @@ const CaseStudy = () => {
                 ))}
               </ul>
               {study.codeNote && <p className="mt-3 text-muted-foreground">{study.codeNote}</p>}
+            </section>
+          )}
+
+          {changelog && (
+            <section className="mt-12" aria-labelledby="changes-heading">
+              <h2 id="changes-heading" className="eyebrow mb-3">
+                What's changed lately
+              </h2>
+              <ChangeList changes={changelog.changes.slice(0, 3)} repo={changelog.repo} />
+              <Link to={`${CHANGELOG_PATH}/${changelog.slug}`} className="text-link mt-4 inline-block">
+                See all changes
+              </Link>
             </section>
           )}
 
