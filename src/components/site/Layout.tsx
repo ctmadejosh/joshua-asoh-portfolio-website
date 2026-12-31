@@ -10,7 +10,7 @@ import { initAnalytics, trackPageView } from "@/lib/analytics";
 import { captureAttribution } from "@/lib/attribution";
 
 const Layout = () => {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   useScrollReveal();
 
   useEffect(() => {
@@ -27,14 +27,15 @@ const Layout = () => {
     return () => window.clearTimeout(t);
   }, [pathname]);
 
-  // Start each new page at the top, or at the anchor it links to.
+  // Start each new page at the top, or at the anchor it links to. `key` changes on
+  // every click, so picking the same menu link again scrolls back to its section.
   useEffect(() => {
     if (hash) {
       document.getElementById(hash.slice(1))?.scrollIntoView();
     } else {
       window.scrollTo(0, 0);
     }
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   return (
     <div className="flex min-h-screen flex-col">

@@ -1,26 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, DollarSign, Globe, Inbox, LogIn, LogOut } from "lucide-react";
+import { useLocation } from "react-router-dom";
+import { LogIn, LogOut } from "lucide-react";
 import Seo from "@/components/site/Seo";
 import { Container, PageIntro } from "@/components/site/Cards";
 import MessagesPanel from "@/components/inbox/MessagesPanel";
 import SitesPanel from "@/components/inbox/SitesPanel";
 import CostsPanel from "@/components/inbox/CostsPanel";
 import AnalyticsPanel from "@/components/inbox/AnalyticsPanel";
+import { ADMIN_TABS as TABS } from "@/data/menu";
 import { finishSignIn, getToken, inboxConfigured, signIn, signOut } from "@/lib/inboxAuth";
 
 /**
  * Private admin page: contact-form messages, every subdomain with its
- * visitors, AWS costs and site analytics, for the site owner only. Not linked anywhere, kept out of search (noindex,
+ * visitors, AWS costs and site analytics, for the site owner only. The only
+ * links to it are the admin sign-in in the header and footer. Kept out of search (noindex,
  * robots.txt, no sitemap entry), and useless without signing in: the API
  * rejects any request without a Cognito token for the owner's account.
  */
 
-const TABS = [
-  { id: "messages", label: "Messages", icon: Inbox },
-  { id: "sites", label: "Sites", icon: Globe },
-  { id: "costs", label: "Costs", icon: DollarSign },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
-] as const;
 type TabId = (typeof TABS)[number]["id"];
 
 const tabFromHash = (): TabId => {
@@ -41,8 +38,11 @@ const InboxPage = () => {
 
   const onSignedOut = useCallback((note: string) => setView({ kind: "signed-out", note: note || undefined }), []);
 
+  // Follows the header's Admin menu, which links to #sites, #costs and so on.
+  const { key } = useLocation();
+  useEffect(() => setTab(tabFromHash()), [key]);
+
   useEffect(() => {
-    setTab(tabFromHash());
     if (!inboxConfigured()) {
       setView({ kind: "not-configured" });
       return;

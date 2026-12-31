@@ -106,6 +106,7 @@ const linkLabel = (link: ProjectLink) =>
 
 export const ProjectCard = ({ project, index = 0 }: { project: Project; index?: number }) => (
   <article
+    id={project.thumbnail}
     data-reveal
     data-reveal-delay={index * 70}
     className="surface-card flex h-full flex-col overflow-hidden hover:border-border-strong"
