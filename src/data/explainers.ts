@@ -437,6 +437,198 @@ export const explainers: Explainer[] = [
       ],
     },
   },
+  {
+    id: "muta-igbo",
+    title: "Learn Igbo phrases for the moment you're in",
+    description: "How Mụta Igbo teaches everyday Igbo by the time of day, and what happens when you ask it to translate.",
+    published: "2026-12-31",
+    cuts: {
+      plain: [
+        { kind: "title", eyebrow: "Personal project · 2026", title: "Igbo you'd *actually say* today", say: "Mụta Igbo is an app for learning Igbo, a language of southeastern Nigeria." },
+        {
+          kind: "scatter",
+          heading: "Knowing a word *isn't enough*",
+          items: ["When do I say it?", "How does it sound?", "What do I say back?"],
+          say: "You can memorize a greeting and still freeze when someone says it to you.",
+        },
+        {
+          kind: "flow",
+          heading: "It starts with *your day*",
+          steps: [
+            { label: "Pick a moment", detail: "Morning, a meal, evening", mine: true },
+            { label: "See how it sounds", detail: "Beat by beat", mine: true },
+            { label: "Practice", detail: "Flashcards and quizzes", mine: true },
+          ],
+          say: "So the app starts with your day. It gives you phrases for right now, spells out how they sound, and brings back the ones you forget.",
+        },
+        {
+          kind: "points",
+          heading: "Not in the app? *Ask it*",
+          points: ["Translates short phrases with AI", "Save the answer as a flashcard", "Check with a fluent speaker"],
+          say: "If a phrase isn't there, AI can translate it. It can be wrong, so check anything important with a fluent speaker.",
+        },
+        { kind: "close", line: "*Try it* yourself", url: "igbo.juasoh.com", say: "It's free, and it needs no account." },
+      ],
+      technical: [
+        { kind: "title", eyebrow: "Mụta Igbo · Under the hood", title: "A static page and *one endpoint*", say: "Mụta Igbo is a static page with one small endpoint, on Cloudflare Workers." },
+        {
+          kind: "flow",
+          heading: "What a *translation* does",
+          steps: [
+            { label: "Check the cache", detail: "Up to 30 days", mine: true },
+            { label: "Ask model one", detail: "Fixed JSON format", mine: true },
+            { label: "Fall back", detail: "To a second model", mine: true },
+            { label: "Validate", detail: "Then cache it", mine: true },
+          ],
+          say: "A translation checks the cache first. Then it asks an AI model for a fixed format, and falls back to a second model if the first one fails.",
+        },
+        {
+          kind: "flow",
+          heading: "Pronunciation *by rule*",
+          steps: [
+            { label: "Split letters", detail: "gb and kp are one sound", mine: true },
+            { label: "Find syllables", mine: true },
+            { label: "Respell", detail: "For English readers", mine: true },
+          ],
+          say: "Pronunciation is worked out by rule, so a new translation gets the same guide as a built-in phrase.",
+        },
+        {
+          kind: "points",
+          heading: "No account, *no database*",
+          points: ["Progress stays in the browser", "Cards return after 1, 3, 7, 16 and 35 days", "Trade-off: no sync between devices"],
+          say: "Progress stays in the browser, so there's no account and no database. The trade-off is that it doesn't sync between devices.",
+        },
+        { kind: "close", line: "Read the *full case study*", url: "juasoh.com/work", say: "The full case study has the details." },
+      ],
+    },
+  },
+  {
+    id: "vns-caregivers-website",
+    title: "A home care website that also runs the office",
+    description: "How Joshua Asoh rebuilt his family's home care website so families find answers and the office has one place to work.",
+    published: "2026-12-31",
+    cuts: {
+      plain: [
+        { kind: "title", eyebrow: "Family business · 2026", title: "A website that *helps the office*, too", say: "Joshua's family runs a home care agency. Its old website made simple answers hard to find." },
+        {
+          kind: "scatter",
+          heading: "Answers were *everywhere*",
+          items: ["Services", "Office hours", "Directions", "Towns served", "Job packet", "Timesheets"],
+          say: "Thirty separate pages, and staff paperwork scattered across them.",
+        },
+        {
+          kind: "points",
+          heading: "Made for *readers over 60*",
+          points: ["Large type and strong contrast", "The phone number is always in reach", "A short job application, online"],
+          say: "The new one has six main pages, large type, and a phone number that's always in reach.",
+        },
+        {
+          kind: "flow",
+          heading: "One place for *the office*",
+          steps: [
+            { label: "Hire", detail: "Follow each applicant", mine: true },
+            { label: "Sign", detail: "Forms, online", mine: true },
+            { label: "Get help", detail: "Tickets with updates", mine: true },
+          ],
+          say: "It also gives the office one private place to hire people, get forms signed, and ask for help.",
+        },
+        { kind: "close", line: "Read the *full case study*", url: "juasoh.com/work", say: "It's been live since November 2026. The full case study has the details." },
+      ],
+      technical: [
+        { kind: "title", eyebrow: "VNS Caregivers · Under the hood", title: "Plain HTML and *one Worker*", say: "The pages are plain HTML. One Cloudflare Worker behind them does everything else." },
+        {
+          kind: "flow",
+          heading: "A form is *saved first*",
+          steps: [
+            { label: "Visitor", detail: "Sends a form" },
+            { label: "Worker", detail: "Checks it", mine: true },
+            { label: "D1", detail: "SQL database", mine: true },
+            { label: "Email", detail: "To the office", mine: true },
+          ],
+          say: "The Worker saves each form to a SQL database before it sends the email, so an email problem can't lose it.",
+        },
+        {
+          kind: "points",
+          heading: "Access checked *on the server*",
+          points: ["Permissions per person and area", "Checked on every request", "Signing links that expire"],
+          say: "Permissions are set for each person and each area, and the server checks them on every request.",
+        },
+        {
+          kind: "flow",
+          heading: "It *looks after itself*",
+          steps: [
+            { label: "Test", detail: "Every page, every change", mine: true },
+            { label: "Release", mine: true },
+            { label: "Check it's up", detail: "Or roll back", mine: true },
+            { label: "Back up", detail: "And test the restore", mine: true },
+          ],
+          say: "Every change is tested. A bad release rolls back, and each nightly backup is restored into a practice database to prove it works.",
+        },
+        { kind: "close", line: "Read the *full case study*", url: "juasoh.com/work", say: "The full case study has the details." },
+      ],
+    },
+  },
+  {
+    id: "metro-testing-website",
+    title: "A calmer website for test day",
+    description: "How Joshua Asoh redesigned his family's exam center website around what nervous visitors need to know.",
+    published: "2026-12-31",
+    cuts: {
+      plain: [
+        { kind: "title", eyebrow: "Family business · 2026", title: "A calmer *test day*", say: "Joshua's family runs an exam center. People visit its website the week of a big test." },
+        {
+          kind: "scatter",
+          heading: "They want *three things*",
+          items: ["When is it open?", "Where is it?", "What do I bring?"],
+          say: "They want to know when it's open, where it is, and what to bring. The old site didn't make that clear.",
+        },
+        {
+          kind: "points",
+          heading: "So those come *first*",
+          points: ["Hours, address and phone on every page", "Photos of the real building", "20 common questions, answered"],
+          say: "The redesign puts those answers first, with photos of the real building, and a guide from parking to check-out.",
+        },
+        {
+          kind: "flow",
+          heading: "A reminder that *collects nothing*",
+          steps: [
+            { label: "Enter your date" },
+            { label: "Get a reminder", detail: "Made on your device", mine: true },
+            { label: "Arrive ready", detail: "Address and what to bring" },
+          ],
+          say: "Enter your exam date, and it makes a calendar reminder. Nothing you type is sent anywhere.",
+        },
+        { kind: "close", line: "Read the *full case study*", url: "juasoh.com/work", say: "The new site is built and tested, and it launches soon." },
+      ],
+      technical: [
+        { kind: "title", eyebrow: "Metro Testing · Under the hood", title: "Shared parts, *safe move*", say: "This redesign reuses one design system across two businesses, and moves a site without breaking its links." },
+        {
+          kind: "gather",
+          heading: "The second site *took less work*",
+          items: ["Layout", "Menus", "Buttons", "Phone layout"],
+          hub: "Shared parts",
+          say: "The layout, menus, and buttons come from the home care site. Only the colors, the logo, and a few parts differ.",
+        },
+        {
+          kind: "flow",
+          heading: "A calendar file, *made in the browser*",
+          steps: [
+            { label: "Exam date", detail: "Typed by the visitor" },
+            { label: "Calendar file", detail: "Built on the page", mine: true },
+            { label: "Two reminders", detail: "Night before, 90 min", mine: true },
+          ],
+          say: "The reminder is a calendar file built in the browser. No request is sent, so there's nothing to store or leak.",
+        },
+        {
+          kind: "points",
+          heading: "Ready to *switch over*",
+          points: ["Every old address forwards to a real page", "Browser tests on phone and computer", "Hidden from search until launch"],
+          say: "Tests check that every old address lands on a real page, and search engines are asked to wait until launch.",
+        },
+        { kind: "close", line: "Read the *full case study*", url: "juasoh.com/work", say: "The full case study has the details." },
+      ],
+    },
+  },
 ];
 
 export const getExplainer = (id: string | undefined) => explainers.find((explainer) => explainer.id === id);
