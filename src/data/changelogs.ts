@@ -418,6 +418,10 @@ export const changelogs: Changelog[] = [
     repo: "ctmadejosh/ai-tools",
     changes: [
       {
+        date: "2026-12-31", kind: "New", title: "Guides for security checks and safe releases", note: "One guide covers checking a project for security problems and fixing them. The other covers releasing from GitHub to AWS safely.", prs: [7],
+        tradeoff: "They're written guides, not automatic checks, so they only help if they're followed.",
+      },
+      {
         date: "2026-12-31", kind: "New", title: "A guide for keeping my npm package up to date", note: "My details also come as a small package for the command line (npx juasoh). The guide says to update it whenever a project, case study or link on this site changes.", prs: [5],
         tech: "The package copies this site's data when it's released, and doesn't fetch it live.",
         tradeoff: "It works without calling the site, but it's only as fresh as its last release.",
