@@ -1,4 +1,4 @@
-// Serves the case study videos in byte ranges. Everything else on the site is
+// Serves the site's videos in byte ranges. Everything else on the site is
 // a plain static file and never reaches this Worker (see run_worker_first in
 // wrangler.jsonc).
 //

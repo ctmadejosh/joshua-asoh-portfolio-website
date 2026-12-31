@@ -51,4 +51,4 @@ A scene's `type` is `big`, `cards`, `flow`, `shot` (a screenshot), `code` or `ht
 
 ## Why there's a Worker
 
-Cloudflare doesn't answer byte-range requests for static files, and Safari won't play a video without them. `worker/index.js` handles `/work/videos/*` only. Cloudflare's limit is 25 MB a file.
+Cloudflare doesn't answer byte-range requests for static files, and Safari won't play a video without them. `worker/index.js` handles `/work/videos/*` and `/explainers/*`; a new video folder has to be added to `run_worker_first` in `wrangler.jsonc`. Cloudflare's limit is 25 MB a file.
