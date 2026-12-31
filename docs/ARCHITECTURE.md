@@ -50,6 +50,7 @@ flowchart TB
   3. `vite build --ssr` makes a version Node can run.
   4. `scripts/prerender.mjs` renders each route to its own HTML file with its own title, description, preview image, and structured data. It also writes the sitemap, the RSS feed, and the Content-Security-Policy hashes.
 - **Hydration.** The browser shows finished HTML straight away, then React attaches to it. Later clicks change pages without a full reload. The first browser render must match the HTML exactly, so anything only the browser knows (theme, URL hash, screen size) is read after hydration.
+- **Home screen.** `public/site.webmanifest` sets `"display": "standalone"`, so the site opens like an app, without the browser's address bar, when someone adds it to their phone's home screen. There's no service worker, so it still needs a connection, and a new deploy shows up the next time a page loads. Going back uses the phone's own back swipe or button.
 
 **Why pre-render instead of server-side rendering?** The content only changes when I deploy, so rendering per visit would add cost and failure points for the same HTML. **Why not a plain single-page app?** Search engines and link previews would get an empty page.
 

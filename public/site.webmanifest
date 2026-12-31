@@ -2,8 +2,10 @@
   "name": "Joshua Asoh",
   "short_name": "Joshua Asoh",
   "description": "Platform engineer building CI/CD automation and developer tooling.",
+  "id": "/",
   "start_url": "/",
-  "display": "browser",
+  "scope": "/",
+  "display": "standalone",
   "background_color": "#F9F8F5",
   "theme_color": "#1B3BDB",
   "icons": [
