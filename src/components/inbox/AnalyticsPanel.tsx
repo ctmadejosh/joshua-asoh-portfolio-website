@@ -12,7 +12,7 @@ const ExternalLink = ({ href, children }: { href: string; children: React.ReactN
 );
 
 /**
- * Google Analytics, through a Looker Studio report embedded in the page. The
+ * Google Analytics, through a Data Studio (formerly Looker Studio) report embedded in the page. The
  * data stays in Google: the frame only shows it to Google accounts the report
  * is shared with, so nothing about visitors passes through AWS or this site.
  */
@@ -31,7 +31,7 @@ const AnalyticsPanel = () => {
           <div className="surface-card overflow-hidden">
             <iframe
               src={LOOKER_STUDIO_EMBED_URL}
-              title="Site analytics (Looker Studio)"
+              title="Site analytics (Data Studio)"
               className="h-[80vh] min-h-[36rem] w-full border-0"
               sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
               loading="lazy"
@@ -46,7 +46,7 @@ const AnalyticsPanel = () => {
         <div className="surface-card px-6 py-5">
           <h2 className="font-semibold">Connect the analytics report</h2>
           <p className="mt-2 text-muted-foreground">
-            This tab shows a Looker Studio report of your Google Analytics data. Once the report exists, its embed
+            This tab shows a Data Studio report of your Google Analytics data. Once the report exists, its embed
             URL goes in <code>LOOKER_STUDIO_EMBED_URL</code> in <code>src/data/site.ts</code>.
           </p>
         </div>
