@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Flag, Leaf, Snowflake, Sparkles, X } from "lucide-react";
 import { seasonFor, seasons, type Season, type SeasonIcon } from "@/data/seasons";
 import { trackEvent } from "@/lib/analytics";
+import NewYearNote from "./NewYearNote";
 
 const ICONS: Record<SeasonIcon, typeof Sparkles> = {
   snowflake: Snowflake,
@@ -15,6 +16,7 @@ const hiddenKey = (season: Season, date: Date) => `juasoh:season-hidden:${season
 
 /**
  * A one-line seasonal greeting on the home page, from src/data/seasons.ts.
+ * Around New Year it's a live countdown instead.
  * It appears only after the page loads (it depends on the visitor's date, and
  * the HTML is pre-rendered once), and takes no space when there's no season.
  */
@@ -40,6 +42,7 @@ const SeasonalNote = () => {
 
   const close = () => {
     setShown(null);
+    document.documentElement.removeAttribute("data-countdown");
     trackEvent("seasonal_note_closed", { season: season.id });
     try {
       localStorage.setItem(hiddenKey(season, date), "1");
@@ -47,6 +50,8 @@ const SeasonalNote = () => {
       // Storage unavailable; it stays closed until the next visit.
     }
   };
+
+  if (season.id === "new-year") return <NewYearNote date={date} onClose={close} />;
 
   return (
     <div

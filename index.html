@@ -16,8 +16,25 @@
           document.documentElement.classList.add("js");
           // If the app hasn't started in 4s (blocked script, slow network), show everything.
           setTimeout(function () {
-            if (!window.__appStarted) document.documentElement.classList.remove("js");
+            if (!window.__appStarted) {
+              document.documentElement.classList.remove("js");
+              document.documentElement.removeAttribute("data-opening");
+              document.documentElement.removeAttribute("data-countdown");
+            }
           }, 4000);
+          // Dec 26 to Jan 3, on a first visit to the home page: go dark before first
+          // paint, ready for the New Year opening. Same rules as src/lib/newYear.ts.
+          try {
+            var now = new Date(), month = now.getMonth(), day = now.getDate();
+            var before = month === 11 && day >= 26, after = month === 0 && day <= 3;
+            var id = before ? now.getFullYear() + 1 + "-before" : now.getFullYear() + "-after";
+            var seen = localStorage.getItem("juasoh:opening");
+            if ((before || after) && location.pathname === "/" && !location.hash && seen !== "off" && seen !== id)
+              document.documentElement.setAttribute("data-opening", "");
+            // Hold the countdown's space, unless this visitor closed it.
+            if (before && !localStorage.getItem("juasoh:season-hidden:new-year-" + now.getFullYear()))
+              document.documentElement.setAttribute("data-countdown", "");
+          } catch (e) {}
         }
         var dark;
         try { dark = localStorage.getItem("theme"); } catch (e) {}

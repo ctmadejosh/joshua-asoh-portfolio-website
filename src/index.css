@@ -287,6 +287,137 @@
   animation-delay: 1.4s;
 }
 
+/* The seasonal theme behind the home page (SeasonalBackdrop.tsx): a tint at the
+   top of the screen, and a canvas for what drifts. */
+.season-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(120% 70% at 75% -10%, hsl(var(--tint) / 0.16), transparent 70%);
+  animation: season-fade 1.2s ease-out both;
+}
+.season-backdrop[data-theme="winter"] { --tint: 212 90% 62%; }
+.season-backdrop[data-theme="spring"] { --tint: 344 80% 72%; }
+.season-backdrop[data-theme="summer"] { --tint: 44 100% 58%; }
+.season-backdrop[data-theme="autumn"] { --tint: 24 85% 55%; }
+.season-backdrop[data-theme="new-year"] { --tint: 41 100% 55%; }
+.season-backdrop[data-theme="independence-day"] { --tint: 230 80% 60%; }
+
+/* index.html sets data-countdown around New Year, so the countdown's space is
+   held before it appears and nothing jumps. */
+html[data-countdown] .season-slot {
+  min-height: 9rem;
+}
+@media (max-width: 480px) {
+  html[data-countdown] .season-slot {
+    min-height: 9.6rem;
+  }
+}
+
+/* Countdown digits drop in when they change. */
+.countdown-digit {
+  animation: countdown-drop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The New Year opening (NewYearOpening.tsx). index.html sets data-opening to
+   put up the same night sky before first paint. */
+html[data-opening] body::before,
+.ny-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background:
+    radial-gradient(90% 50% at 50% 108%, hsl(230 78% 40% / 0.75), transparent 70%),
+    linear-gradient(#090d1b, #10183a);
+}
+html[data-opening] body::before {
+  content: "";
+}
+.ny-opening {
+  color: #fff;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: none;
+  transition: opacity 850ms ease-in, transform 850ms ease-in;
+}
+.ny-opening[data-leaving] {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+.ny-halo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 1.4s ease-out;
+}
+.ny-halo[data-lit] {
+  opacity: 0.4;
+}
+.ny-words {
+  position: absolute;
+  inset: 57% 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1.5rem;
+  text-align: center;
+  animation: ny-rise 900ms 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ny-enter {
+  position: relative;
+  margin-top: 2.25rem;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 9999px;
+  background: rgb(9 13 27 / 0.6);
+  padding: 0.8rem 1.75rem;
+  font-weight: 600;
+  transition: border-color 200ms;
+}
+.ny-enter:hover {
+  border-color: #fff;
+}
+.ny-opening .ny-enter:focus-visible {
+  outline-color: #fff;
+}
+/* Fills up as the opening gets ready to lift. */
+.ny-enter-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: rgb(255 255 255 / 0.2);
+  animation: ny-fill linear both;
+}
+@media (max-height: 520px) {
+  .ny-enter {
+    margin-top: 1rem;
+    padding-block: 0.5rem;
+  }
+}
+
+@keyframes season-fade {
+  from { opacity: 0; }
+}
+@keyframes countdown-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-55%);
+  }
+}
+@keyframes ny-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes ny-fill {
+  from { transform: scaleX(0); }
+}
+
 /* The first-visit cookie notice (CookieNotice.tsx) slides up into place. */
 .cookie-notice {
   animation: cookie-in 400ms 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
