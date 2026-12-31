@@ -1,5 +1,8 @@
 import type videos from "./videos.json";
 
+/** Public write-ups of how each project works. A case study links to one, or its codeNote says why there's nothing public. */
+const PROJECT_DOCS = "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/projects";
+
 export type VideoName = keyof typeof videos;
 
 /**
@@ -57,6 +60,8 @@ export type CaseStudy = {
   videos?: { overview: VideoName; technical: VideoName };
   sections: CaseStudySection[];
   links?: { label: string; url: string }[];
+  /** Shown under the links when the code itself can't be public: says why, so nobody has to wonder. */
+  codeNote?: string;
 };
 
 export const caseStudies: CaseStudy[] = [
@@ -90,6 +95,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     flowNote: "Highlighted parts are ones I wrote code for; ATLAS as a whole is the platform team's work.",
     links: [{ label: "The platform team lead's public ATLAS case study", url: "https://brignano.io/work/atlas-developer-platform" }],
+    codeNote: "The code and internal documentation belong to The Hartford, so I can't link to them.",
     sections: [
       {
         label: "Team context",
@@ -184,6 +190,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     flowNote: "Highlighted steps are ones I built; the initiative is the platform team's.",
     links: [{ label: "The platform team lead's public onboarding case study", url: "https://brignano.io/work/self-service-developer-onboarding" }],
+    codeNote: "The code and internal documentation belong to The Hartford, so I can't link to them.",
     sections: [
       {
         label: "Team context",
@@ -282,6 +289,7 @@ export const caseStudies: CaseStudy[] = [
     flowNote: "The site deploys from main to Cloudflare; the AWS contact stack deploys through GitHub Actions after a manual approval.",
     links: [
       { label: "Source code on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website" },
+      { label: "How the whole site works, end to end", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/ARCHITECTURE.md" },
       { label: "How the AWS contact backend works", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/aws/contact-backend.md" },
     ],
     sections: [
@@ -367,6 +375,8 @@ export const caseStudies: CaseStudy[] = [
       { label: "Edits site", detail: "Cloudflare Worker and R2", mine: true },
     ],
     flowNote: "I set the direction, the style and the rules. Claude wrote the scripts and the site's code.",
+    links: [{ label: "How it works, on GitHub", url: `${PROJECT_DOCS}/video-editing-workflow.md` }],
+    codeNote: "The code is in a private project for now. The document on GitHub explains how it's built.",
     sections: [
       {
         label: "The problem",
@@ -488,6 +498,8 @@ export const caseStudies: CaseStudy[] = [
       { label: "Networks", detail: "Instagram, Threads, LinkedIn, TikTok" },
     ],
     flowNote: "I set the requirements and the rules. Claude wrote the code and tests.",
+    links: [{ label: "How it works, on GitHub", url: `${PROJECT_DOCS}/social-planner.md` }],
+    codeNote: "The code is in a private project for now. The document on GitHub explains how it's built.",
     sections: [
       {
         label: "The problem",
@@ -571,6 +583,272 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
   {
+    slug: "muta-igbo",
+    title: "Mụta Igbo: learn the phrases you'd actually say today",
+    eyebrow: "Personal project · 2026",
+    lede:
+      "An app for English speakers learning Igbo, a language of southeastern Nigeria. It teaches phrases by the time of day, shows how to say them, and has a translator for anything it doesn't cover.",
+    role: "Idea, direction and review; built with Claude",
+    period: "November 2026 – present",
+    published: "2026-12-31",
+    stack: ["JavaScript", "HTML/CSS", "Cloudflare Workers", "Workers AI", "localStorage", "Claude"],
+    facts: [
+      { value: "120+", label: "Words and phrases built in" },
+      { value: "8", label: "Units, from greetings to verbs" },
+      { value: "5", label: "Moments of the day, each with its own phrases" },
+      { value: "2", label: "AI models. If the first fails, the second answers" },
+    ],
+    tldr: {
+      problem: "Word lists teach vocabulary, but not when to use it, how to say it, or how to answer when someone says it to you.",
+      did: "Directed an app that ties each phrase to a moment, spells out its sounds, shows a typical reply, and brings back what you forget.",
+      result: "It works in any browser with no account. New translations can be saved straight into your flashcards.",
+    },
+    flow: [
+      { label: "Today", detail: "Phrases for right now", mine: true },
+      { label: "Say it", detail: "Sounds, beat by beat", mine: true },
+      { label: "Practice", detail: "Flashcards and quizzes", mine: true },
+      { label: "Ask", detail: "Translate anything short", mine: true },
+      { label: "Keep it", detail: "Saved to your phrases", mine: true },
+    ],
+    flowNote: "I set the direction. Claude wrote the code and drafted the lessons.",
+    links: [
+      { label: "Open the app", url: "https://igbo.juasoh.com" },
+      { label: "How the app works, on GitHub", url: `${PROJECT_DOCS}/muta-igbo.md` },
+    ],
+    codeNote: "The app's code isn't in a public repository yet. The document on GitHub explains how it's built.",
+    sections: [
+      {
+        label: "The problem",
+        title: "Knowing a word isn't knowing when to say it",
+        body: [
+          "You can memorize \"good morning\" and still freeze when someone says it to you. The useful part is the exchange: what they say, what you say back, and when it comes up.",
+          "Igbo adds something English speakers aren't used to. Letters like ị, ọ and ụ are different sounds from i, o and u, and pitch can change what a word means.",
+        ],
+      },
+      {
+        label: "Approach",
+        title: "Start with your day",
+        body: [
+          "The Today screen offers phrases for morning, meals, the afternoon, the evening or any time. Each says when to use it, such as \"when someone calls you\", and many show the usual reply.",
+        ],
+        bullets: [
+          "Every phrase is broken into syllables and respelled for an English reader, with notes on the sounds that trip people up.",
+          "Flashcards come back after 1, 3, 7, 16 and then 35 days, so the ones you know take less of your time.",
+          "Buttons for the special letters sit under the search box, because most keyboards don't have them.",
+        ],
+      },
+      {
+        label: "How it's made",
+        title: "The app sounds out words by rule",
+        body: [
+          "The pronunciation guide isn't typed in by hand. A short piece of code splits a word into syllables, treats pairs like \"gb\" and \"kp\" as one sound, and respells each beat. So a phrase you just translated gets the same guide as a built-in one.",
+        ],
+      },
+      {
+        label: "Data flow",
+        title: "What happens when you translate",
+        body: [
+          "The text goes to a small program on Cloudflare, which asks an AI model for the translation, the word-for-word meaning, a tip and a likely reply, all in a fixed format.",
+        ],
+        bullets: [
+          "If the first model fails or answers in the wrong format, a second one tries.",
+          "A phrase that was asked before is usually answered from a saved copy, kept for up to 30 days, so it's faster and costs nothing.",
+          "Requests are short and limited per minute. If the free daily allowance runs out, the app says so plainly.",
+        ],
+      },
+      {
+        label: "Security",
+        title: "Your progress stays with you",
+        body: [
+          "Your streak, cards and saved phrases live in your own browser. There's no account and no database. The trade-off is that progress doesn't follow you to another device.",
+        ],
+      },
+      {
+        label: "Next",
+        title: "What to know before relying on it",
+        body: ["AI translation can be wrong, and more so for a language with less text online than English. Treat a translation as a starting point and check anything important with a fluent speaker."],
+      },
+    ],
+  },
+  {
+    slug: "vns-caregivers-website",
+    title: "A home care website that also runs the office",
+    eyebrow: "Family business · 2026",
+    lede:
+      "My family's home care agency had 30 separate web pages and its staff paperwork scattered across them. The new site gives families clear answers, and gives the office one place to hire, onboard and get help.",
+    role: "Design, requirements and delivery, built with Claude",
+    period: "November 2026 – present",
+    published: "2026-12-31",
+    stack: ["HTML/CSS", "JavaScript", "Cloudflare Workers", "D1 (SQLite)", "R2", "Cloudflare Access", "GitHub Actions", "Playwright", "Claude"],
+    facts: [
+      { value: "30 → 6", label: "Old pages, now six main ones" },
+      { value: "47", label: "Old page and file links that still work" },
+      { value: "12 days", label: "From first design to live" },
+      { value: "90%+", label: "Of the server code must be tested before a change can publish" },
+    ],
+    tldr: {
+      problem: "Families had to click through page after page for basic answers, job seekers had to download a paper packet, and the office had nowhere to track any of it.",
+      did: "Rebuilt the site around large type and a phone number on every screen, then added online applications, a staff area and an office portal.",
+      result: "Live on vnscaregivers.com since November 27, 2026. There are no traffic or call numbers to share yet.",
+    },
+    flow: [
+      { label: "Visitor", detail: "Family or job seeker" },
+      { label: "Website", detail: "Clear pages, short forms", mine: true },
+      { label: "Saved first", detail: "Database", mine: true },
+      { label: "Then emailed", detail: "To the office", mine: true },
+      { label: "Office portal", detail: "Hiring, forms, help", mine: true },
+    ],
+    flowNote: "A message is saved before it's emailed, so an email problem can't lose it.",
+    links: [
+      { label: "Visit vnscaregivers.com", url: "https://vnscaregivers.com" },
+      { label: "How the site works, on GitHub", url: `${PROJECT_DOCS}/vns-caregivers-website.md` },
+    ],
+    codeNote: "The code belongs to the business and stays private, because the same project holds its staff documents.",
+    sections: [
+      {
+        label: "The problem",
+        title: "Basic answers were hard to find",
+        body: [
+          "The old Weebly site gave every topic its own page: each service, the office hours, the directions, the towns served. Families had to piece the answers together.",
+          "Payroll schedules, timesheets and training files sat in public as loose downloads. Applying for a job meant downloading a packet.",
+        ],
+      },
+      {
+        label: "Design system",
+        title: "Built for readers over 60",
+        body: [
+          "Many of the people choosing home care are older adults or their children, often in a stressful week. So the design puts clarity first and keeps the company's own colors, logo and photos.",
+        ],
+        bullets: [
+          "Large type and strong contrast.",
+          "The phone number is always in reach. On a phone, a call button stays on screen.",
+          "The job application has three short sections and never asks for a Social Security number or bank details.",
+        ],
+      },
+      {
+        label: "Architecture",
+        title: "One small program behind the pages",
+        body: [
+          "The public pages are plain HTML, put together by a small build script. One Cloudflare Worker sits in front of them. It forwards old links, protects the staff area, receives forms and runs the office portal. Records live in D1, a SQL database.",
+        ],
+      },
+      {
+        label: "What shipped",
+        title: "An office portal, not just a website",
+        body: ["The office asked for more than pages, so the site now covers daily work too."],
+        bullets: [
+          "A hiring pipeline and a checklist for each new hire.",
+          "Electronic signatures through a private link that expires. The record keeps a fingerprint of exactly what was signed.",
+          "Payroll dates, and help tickets that email the person when something changes.",
+          "Permissions for each person and each area, checked on the server for every request, not just hidden on the page.",
+        ],
+      },
+      {
+        label: "Reliability",
+        title: "Built so I don't have to watch it",
+        body: ["A family business can't have someone on call for its website, so the site checks itself."],
+        bullets: [
+          "Every change gets its own preview and has to pass the automatic tests, including each page on a computer and a phone.",
+          "After a release, the live site is checked. If it doesn't answer, the previous version goes back up.",
+          "The database is backed up every night. Each backup is loaded into a practice database to prove it can be restored.",
+          "Spam is kept but not emailed, so a real message caught by mistake can still be found.",
+        ],
+      },
+      {
+        label: "Outcome",
+        title: "Where it stands",
+        body: [
+          "The site is live and the office uses it. Its first help ticket came in on December 11, 2026, and the fix was live the same day.",
+          "I don't have results in calls or visitors yet. Google started collecting search data on November 28, so that's the next thing to measure.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "metro-testing-website",
+    title: "Calming test-day nerves with a better website",
+    eyebrow: "Family business · 2026",
+    lede:
+      "Metro Testing Service is an exam center my family runs. People visit its website the week of a big test, wanting to know where to go and what to bring. The redesign answers that first.",
+    role: "Design, requirements and delivery, built with Claude",
+    period: "November 2026 – present",
+    published: "2026-12-31",
+    stack: ["HTML/CSS", "JavaScript", "Cloudflare Workers", "Design system", "GitHub Actions", "Playwright", "Claude"],
+    facts: [
+      { value: "20", label: "Common questions answered before anyone has to call" },
+      { value: "1", label: "Set of office hours. The old site listed two" },
+      { value: "0", label: "Test-taker details collected by the calendar tool" },
+      { value: "Soon", label: "Launch on metrotestingct.com" },
+    ],
+    tldr: {
+      problem: "The old site showed a stock photo of a sofa, listed two different sets of hours, and scrolled sideways on a phone.",
+      did: "Redesigned it with real photos, one set of facts, a test-day guide and a button that puts the exam on your calendar.",
+      result: "The new site is built and tested. It hasn't replaced the old one yet, so there are no results to report.",
+    },
+    flow: [
+      { label: "Exam booked", detail: "With the exam's sponsor" },
+      { label: "Test-day guide", detail: "Parking to check-out", mine: true },
+      { label: "Calendar reminder", detail: "Made in the browser", mine: true },
+      { label: "Exam day", detail: "Arrive knowing the rules" },
+    ],
+    flowNote: "The highlighted parts are new in this redesign.",
+    links: [
+      { label: "See the before and after", url: "https://juasoh.com/web-design#metro" },
+      { label: "How the site works, on GitHub", url: `${PROJECT_DOCS}/metro-testing-website.md` },
+    ],
+    codeNote: "The code belongs to the business, so its repository is private.",
+    sections: [
+      {
+        label: "The problem",
+        title: "A nervous visitor and no clear answers",
+        body: [
+          "Nobody visits a test center's website for fun. They have an exam coming and want three things: when it's open, where it is, and what to bring.",
+          "The old home page had none of that. Two other pages disagreed about the hours, and the page about planning your test was one sentence and a form.",
+        ],
+      },
+      {
+        label: "Approach",
+        title: "Answer the question before the phone rings",
+        body: ["The hours, address and phone number are at the top of every page. After that, the site walks through the day."],
+        bullets: [
+          "A step-by-step guide with photos of the real building, from parking to check-out.",
+          "A page of 20 common questions, also marked up so search engines can read the answers.",
+          "Separate sections for test takers and for the schools and companies that send them.",
+        ],
+      },
+      {
+        label: "What shipped",
+        title: "A reminder that collects nothing",
+        body: [
+          "Type in your exam date and the page makes a calendar file with the address, what to bring, and reminders the night before and 90 minutes ahead.",
+          "The file is made inside the browser. No date or name is sent anywhere, so there's nothing to store or leak.",
+        ],
+      },
+      {
+        label: "Design system",
+        title: "Two businesses, one set of parts",
+        body: [
+          "Metro shares its layout, fonts and page parts with my family's home care site. Only the colors, logo and a few special parts differ. The second site took less work because the first one had already solved the menus, the buttons and the phone layout.",
+        ],
+      },
+      {
+        label: "Reliability",
+        title: "Moving without breaking links",
+        body: ["The old site's page addresses are in bookmarks and Google results, so each one forwards to its new home."],
+        bullets: [
+          "A test checks that every old address lands on a page that exists.",
+          "Every page is opened in a real browser on each change, at computer and phone sizes, in light and dark mode.",
+          "Until launch, the new site asks search engines not to list it, so it can't compete with the old one.",
+        ],
+      },
+      {
+        label: "Next",
+        title: "What's left",
+        body: ["Moving the real address over. Then I can measure what matters: calls from the site, search clicks, and fewer repeat questions about hours, ID and parking."],
+      },
+    ],
+  },
+  {
     slug: "documentation-chatbot",
     title: "A GenAI chatbot for internal documentation",
     eyebrow: "The Hartford · 2025 internship",
@@ -598,6 +876,7 @@ export const caseStudies: CaseStudy[] = [
       { label: "Chat UI", detail: "Responsive Angular app", mine: true },
     ],
     flowNote: "Runs across AWS ECS, Lambda, and S3, provisioned with Terraform within IAM and security policy.",
+    codeNote: "The code and internal documentation belong to The Hartford, so I can't link to them.",
     sections: [
       {
         label: "The problem",
@@ -651,6 +930,7 @@ export const caseStudies: CaseStudy[] = [
       { label: "Real-time database", detail: "Python + Neptyne", mine: true },
       { label: "Live inventory view", detail: "Quantities and unique IDs", mine: true },
     ],
+    codeNote: "The code belongs to the company I interned for, so I can't link to it.",
     sections: [
       {
         label: "The problem",

@@ -165,6 +165,7 @@ The pull request is where problems get caught: Cloudflare's deploy doesn't wait 
 |---|---|---|---|
 | `bun run build` | Full production build | `src/`, GitHub's API | `dist/` |
 | `bun run test:e2e` | Browser tests against the build | `dist/` | A report |
+| `npm run thumbs` | Card pictures for projects and case studies | `scripts/thumbnails.mjs`, screenshots in `scripts/thumbnails/` | `public/thumbs/` |
 | `npm run og` | Social preview images | `work.ts`, site fonts | `public/og/` |
 | `npm run videos` | Explainer videos | `explainers.ts` | `public/explainers/`, `explainerFiles.json` |
 | `npm run resume` | Résumé PDF | `resume/resume.html` | `public/Joshua_Asoh_Resume.pdf` |

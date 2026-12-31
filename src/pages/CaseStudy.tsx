@@ -216,13 +216,13 @@ const CaseStudy = () => {
             ))}
           </div>
 
-          {study.links && study.links.length > 0 && (
+          {(study.links?.length || study.codeNote) && (
             <section className="mt-12" aria-labelledby="related-heading">
               <h2 id="related-heading" className="eyebrow mb-3">
-                Related
+                Links and documentation
               </h2>
               <ul className="space-y-2">
-                {study.links.map((link) => (
+                {study.links?.map((link) => (
                   <li key={link.url}>
                     <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-link">
                       {link.label}
@@ -231,6 +231,7 @@ const CaseStudy = () => {
                   </li>
                 ))}
               </ul>
+              {study.codeNote && <p className="mt-3 text-muted-foreground">{study.codeNote}</p>}
             </section>
           )}
 
