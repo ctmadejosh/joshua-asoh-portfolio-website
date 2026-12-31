@@ -1,21 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, DollarSign, Inbox, LogIn, LogOut } from "lucide-react";
+import { BarChart3, DollarSign, Globe, Inbox, LogIn, LogOut } from "lucide-react";
 import Seo from "@/components/site/Seo";
 import { Container, PageIntro } from "@/components/site/Cards";
 import MessagesPanel from "@/components/inbox/MessagesPanel";
+import SitesPanel from "@/components/inbox/SitesPanel";
 import CostsPanel from "@/components/inbox/CostsPanel";
 import AnalyticsPanel from "@/components/inbox/AnalyticsPanel";
 import { finishSignIn, getToken, inboxConfigured, signIn, signOut } from "@/lib/inboxAuth";
 
 /**
- * Private admin page: contact-form messages, AWS costs and site analytics,
- * for the site owner only. Not linked anywhere, kept out of search (noindex,
+ * Private admin page: contact-form messages, every subdomain with its
+ * visitors, AWS costs and site analytics, for the site owner only. Not linked anywhere, kept out of search (noindex,
  * robots.txt, no sitemap entry), and useless without signing in: the API
  * rejects any request without a Cognito token for the owner's account.
  */
 
 const TABS = [
   { id: "messages", label: "Messages", icon: Inbox },
+  { id: "sites", label: "Sites", icon: Globe },
   { id: "costs", label: "Costs", icon: DollarSign },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
 ] as const;
@@ -59,7 +61,7 @@ const InboxPage = () => {
     <Container>
       <Seo title="Inbox" description="Private." noindex />
       <PageIntro eyebrow="Private" title="Admin">
-        Messages from the contact form, what the AWS backend costs, and who's visiting.
+        Messages from the contact form, all my sites, what the AWS backend costs, and who's visiting.
       </PageIntro>
 
       {view.kind === "starting" && (
@@ -83,7 +85,7 @@ const InboxPage = () => {
       {view.kind === "signed-in" && (
         <>
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border">
-            <div role="tablist" aria-label="Admin sections" className="-mb-px flex gap-1">
+            <div role="tablist" aria-label="Admin sections" className="-mb-px flex max-w-full gap-1 overflow-x-auto">
               {TABS.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
@@ -112,6 +114,7 @@ const InboxPage = () => {
 
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
             {tab === "messages" && <MessagesPanel onSignedOut={onSignedOut} />}
+            {tab === "sites" && <SitesPanel onSignedOut={onSignedOut} />}
             {tab === "costs" && <CostsPanel onSignedOut={onSignedOut} />}
             {tab === "analytics" && <AnalyticsPanel />}
           </div>

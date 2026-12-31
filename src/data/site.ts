@@ -14,7 +14,7 @@ export const GITHUB_URL = "https://github.com/ctmadejosh";
 export const CONTACT_API_URL: string =
   (import.meta.env.VITE_CONTACT_API_URL as string | undefined) || "https://aws.juasoh.com/contact";
 
-/** The private admin API (GET/DELETE /messages, GET /costs), on the same API as the form. */
+/** The private admin API (/messages, /sites, /traffic, /costs), on the same API as the form. */
 export const ADMIN_API_URL = CONTACT_API_URL.replace(/\/contact$/, "");
 
 /** The public status API behind juasoh.com/status (no login). */
