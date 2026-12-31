@@ -20,6 +20,9 @@ export const ADMIN_API_URL = CONTACT_API_URL.replace(/\/contact$/, "");
 /** The public status API behind juasoh.com/status (no login). */
 export const STATUS_API_URL = `${ADMIN_API_URL}/status`;
 
+/** Public visitor totals (no login): services/contact/status.py. */
+export const STATS_API_URL = `${ADMIN_API_URL}/stats`;
+
 /** This site's repository, for the status page's deploy history. */
 export const GITHUB_REPO_URL = "https://github.com/ctmadejosh/joshua-asoh-portfolio-website";
 export const GITHUB_REPO_API = "https://api.github.com/repos/ctmadejosh/joshua-asoh-portfolio-website";

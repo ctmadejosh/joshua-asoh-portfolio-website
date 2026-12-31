@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { readingMinutes, type CaseStudy } from "@/data/work";
 import { CHANGELOG_PATH, getChangelog } from "@/data/changelogs";
 import Tile from "@/components/tiles/Tile";
+import VisitorCount from "./VisitorCount";
 import type { Project, ProjectLink, ProjectStatus } from "@/data/projects";
 
 export const PageIntro = ({
@@ -110,6 +111,7 @@ export const ProjectCard = ({ project, index = 0 }: { project: Project; index?: 
       </div>
       <h3 className="text-xl font-semibold tracking-tight">{project.title}</h3>
       <p className="mt-2 text-muted-foreground">{project.description}</p>
+      <VisitorCount host={project.statsHost} className="mt-4" />
       <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
         {project.stack.map((item) => (
           <li key={item} className="chip">

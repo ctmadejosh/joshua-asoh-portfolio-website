@@ -10,6 +10,15 @@ reads back what status_check.py records and returns, for each target:
 and the account's estimated AWS cost so far this month (one total, from the
 free CloudWatch billing metric; no per-service detail is made public).
 
+It also answers GET /stats, the visitor totals I've chosen to make public
+(sites.py writes them once an hour):
+
+  GET /stats                          ->  the sites juasoh.com itself links to
+  GET /stats?site=example.juasoh.com  ->  one site
+
+A site that isn't public gets the same 404 as one that doesn't exist, so this
+can't be used to find out which sites there are.
+
 Everything is read-only and cached for a minute, so a busy page costs at
 most a few CloudWatch reads per minute, inside the free allowance.
 """
@@ -18,6 +27,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -28,6 +39,12 @@ logger.setLevel(logging.INFO)
 NAMESPACE = "juasoh/Status"
 TARGETS = ("website", "api")
 CACHE_SECONDS = 60
+STATS_CACHE_SECONDS = 10 * 60
+
+# The sites this public repository already links to. Keep in step with
+# ALWAYS_PUBLIC in sites.py (a test checks).
+LISTED_SITES = ("juasoh.com", "igbo.juasoh.com", "nursing.juasoh.com")
+HOST_RE = re.compile(r"^(?:[a-z0-9-]{1,63}\.)?juasoh\.com$")
 
 _clients: dict[str, Any] = {}
 _cache: dict[str, Any] = {}
@@ -42,10 +59,18 @@ def _cloudwatch():
     return _clients["cloudwatch"]
 
 
-def _response(status: int, body: dict[str, Any]) -> dict[str, Any]:
+def _stats_table():
+    if "stats" not in _clients:
+        import boto3
+
+        _clients["stats"] = boto3.resource("dynamodb").Table(os.environ["PUBLIC_STATS_TABLE_NAME"])
+    return _clients["stats"]
+
+
+def _response(status: int, body: dict[str, Any], max_age: int = 60) -> dict[str, Any]:
     return {
         "statusCode": status,
-        "headers": {"Content-Type": "application/json", "Cache-Control": "public, max-age=60"},
+        "headers": {"Content-Type": "application/json", "Cache-Control": f"public, max-age={max_age}"},
         "body": json.dumps(body),
     }
 
@@ -129,10 +154,39 @@ def get_status(now: datetime | None = None) -> dict[str, Any]:
     return _response(200, body)
 
 
+def _site_stats(host: str) -> dict[str, Any] | None:
+    item = _stats_table().get_item(Key={"host": host}).get("Item")
+    if not item:
+        return None
+    return {
+        "host": host,
+        "visitors": int(item["visitors"]),
+        "visits": int(item["visits"]),
+        "days": int(item["days"]),
+        "updated_at": str(item["updated_at"]),
+    }
+
+
+def get_stats(site: str | None = None) -> dict[str, Any]:
+    if site is not None:
+        found = _site_stats(site) if HOST_RE.match(site) else None
+        if not found:
+            return _response(404, {"ok": False, "errors": ["Not found"]})
+        return _response(200, {"ok": True, "sites": [found]}, STATS_CACHE_SECONDS)
+
+    cached = _cache.get("stats")
+    if not cached or time.time() - _cache["stats_at"] >= STATS_CACHE_SECONDS:
+        cached = {"ok": True, "sites": [s for host in LISTED_SITES if (s := _site_stats(host))]}
+        _cache.update(stats=cached, stats_at=time.time())
+    return _response(200, cached, STATS_CACHE_SECONDS)
+
+
 def handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
     try:
         if event.get("routeKey") == "GET /status":
             return get_status()
+        if event.get("routeKey") == "GET /stats":
+            return get_stats((event.get("queryStringParameters") or {}).get("site"))
         return _response(404, {"ok": False, "errors": ["Not found"]})
     except Exception:  # noqa: BLE001 - never leak a stack trace to the caller
         logger.exception(json.dumps({"event": "UNHANDLED_ERROR"}))

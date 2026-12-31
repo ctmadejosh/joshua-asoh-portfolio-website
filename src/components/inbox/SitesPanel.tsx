@@ -17,11 +17,13 @@ const DECISIONS = {
 } as const;
 type Decision = keyof typeof DECISIONS;
 
-type Site = { host: string; name: string; note: string; decision: Decision };
+type Site = { host: string; name: string; note: string; decision: Decision; public_stats: boolean };
 type Count = { label: string; count: number };
 type SiteTraffic = {
   views: number;
   visitors: number;
+  visits: number;
+  engaged_visits: number;
   previous_views: number;
   previous_visitors: number;
   daily_views: number[];
@@ -57,6 +59,27 @@ const change = (now: number, before: number, days: number) => {
   const pct = Math.round(((now - before) / before) * 100);
   if (pct === 0) return `Same as the ${days} days before`;
   return `${pct > 0 ? "Up" : "Down"} ${Math.abs(pct)}% on the ${days} days before`;
+};
+
+/** The most visits that should end with someone leaving straight away. */
+const BOUNCE_GOAL = 30;
+
+/** Google's bounce rate: visits under 10 seconds, with one page and no key event. */
+const BounceRate = ({ traffic }: { traffic: SiteTraffic }) => {
+  if (!traffic.visits) return null;
+  const rate = Math.round(100 * (1 - traffic.engaged_visits / traffic.visits));
+  const met = rate < BOUNCE_GOAL;
+  return (
+    <p className="mt-3 text-sm">
+      <span className={met ? "font-semibold text-emerald-700 dark:text-emerald-400" : "font-semibold text-destructive"}>
+        {rate}% left straight away
+      </span>{" "}
+      <span className="text-subtle">
+        ({met ? "meets" : "misses"} the goal of under {BOUNCE_GOAL}%
+        {traffic.visits < 30 && `, but it's only ${plural(traffic.visits, "visit")}, so it can swing a lot`})
+      </span>
+    </p>
+  );
 };
 
 /** Views per day: one series, one hue, on this site's own scale (the peak is labelled). */
@@ -141,6 +164,7 @@ const TrafficBlock = ({ site, traffic }: { site: Site; traffic: Traffic | null }
       <p className="mt-1 text-sm text-subtle">
         Visitors: {change(data.visitors, data.previous_visitors, traffic.days).replace(/^[A-Z]/, (c) => c.toLowerCase())}
       </p>
+      <BounceRate traffic={data} />
       <DailyBars traffic={data} end={traffic.generated_at} label={site.name || site.host} />
       <details className="mt-4">
         <summary className="cursor-pointer text-sm font-medium">Top pages and where visitors came from</summary>
@@ -235,10 +259,10 @@ const SitesPanel = ({ onSignedOut }: { onSignedOut: (note: string) => void }) =>
   const addLines = async (event: React.FormEvent) => {
     event.preventDefault();
     // Pasting a site that's already listed updates its name and note but keeps your decision.
-    const entries = parseLines(adding).map((entry) => ({
-      ...entry,
-      decision: sites?.find((s) => s.host === entry.host)?.decision ?? ("undecided" as const),
-    }));
+    const entries = parseLines(adding).map((entry) => {
+      const listed = sites?.find((s) => s.host === entry.host);
+      return { ...entry, decision: listed?.decision ?? ("undecided" as const), public_stats: listed?.public_stats ?? false };
+    });
     if (entries.length && (await save(entries))) setAdding("");
   };
 
@@ -317,7 +341,7 @@ const SitesPanel = ({ onSignedOut }: { onSignedOut: (note: string) => void }) =>
                   type="button"
                   className={smallButton}
                   disabled={saving}
-                  onClick={() => void save([{ host, name: "", note: "", decision: "undecided" }])}
+                  onClick={() => void save([{ host, name: "", note: "", decision: "undecided", public_stats: false }])}
                 >
                   <Plus aria-hidden="true" className="h-4 w-4" />
                   Add {host}
@@ -384,6 +408,16 @@ const SitesPanel = ({ onSignedOut }: { onSignedOut: (note: string) => void }) =>
                   ))}
                 </select>
               </label>
+              <label className="flex h-10 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={site.public_stats}
+                  disabled={saving}
+                  onChange={(e) => void save([{ ...site, public_stats: e.target.checked }])}
+                  className="h-4 w-4 accent-primary"
+                />
+                Show visitor numbers publicly
+              </label>
               <button
                 type="button"
                 className={smallButton}
@@ -408,7 +442,10 @@ const SitesPanel = ({ onSignedOut }: { onSignedOut: (note: string) => void }) =>
       </ul>
       {sites.length > 0 && (
         <p className="text-sm text-subtle">
-          "Show on juasoh.com" is a note to yourself. Nothing appears on the public site until it's added there.
+          "Show on juasoh.com" is a note to yourself. Nothing appears on the public site until it's added there. "Show
+          visitor numbers publicly" is real: within an hour, anyone who knows the address can look up its 28-day total,
+          once it has 10 visitors. It never lists the address anywhere. The main site, the Igbo app and the nursing game
+          are always public.
         </p>
       )}
 
