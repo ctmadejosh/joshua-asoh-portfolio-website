@@ -46,6 +46,7 @@ export const changelogs: Changelog[] = [
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
       { date: "2026-12-31", kind: "New", title: "A changelog for each project", note: "You're looking at it. Each project now has a list of what changed and when, in plain English.", prs: [68] },
+      { date: "2026-12-31", kind: "New", title: "Privacy page", note: "It says what this site collects, how long it's kept, and how to ask for it to be deleted.", prs: [71] },
       { date: "2026-12-31", kind: "New", title: "How the social planner connects accounts", note: "Its case study has an interactive diagram, and explains how an account is linked without sharing its password.", prs: [65] },
       { date: "2026-12-31", kind: "New", title: "Drop-down menus", note: "The main menu opens to show what's inside each section, in plain words. My admin sign-in is back at the top of the page.", prs: [66] },
       { date: "2026-12-31", kind: "New", title: "Visitor report on my private admin page", note: "I can see how many people visit, and which pages they read, without leaving the site. Only I can open it.", prs: [67] },
