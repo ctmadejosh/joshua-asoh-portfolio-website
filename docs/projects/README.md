@@ -15,4 +15,4 @@ How each project on [juasoh.com](https://juasoh.com) works: what it's for, where
 
 Work for The Hartford and earlier internships isn't here, because that code and documentation belong to those companies.
 
-**Adding one:** copy the shape of an existing page, leave out anything private (addresses that aren't already on the site, account names, other people's details), then link it from `src/data/work.ts` or `src/data/projects.ts`. `e2e/evidence.spec.ts` fails if a project has no link or a linked page is missing.
+**Adding one:** copy the shape of an existing page, leave out anything private (addresses that aren't already on the site, account names, other people's details), then link it from `src/data/work.ts` or `src/data/projects.ts`, and make its card picture with `scripts/thumbnails.mjs`. `e2e/evidence.spec.ts` fails if a project has no link, a linked page is missing, or there is no thumbnail.

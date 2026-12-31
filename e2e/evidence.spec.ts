@@ -34,3 +34,11 @@ test("a case study shows its links and the note about its code", async ({ page }
   await expect(page.getByRole("link", { name: /How the app works, on GitHub/ })).toBeVisible();
   await expect(page.getByText("isn't in a public repository yet")).toBeVisible();
 });
+
+test("every project and case study has a thumbnail", async ({ page }) => {
+  for (const name of [...projects.map((p) => p.thumbnail), ...caseStudies.map((s) => s.slug)]) {
+    expect(fs.existsSync(`public/thumbs/${name}.jpg`), name).toBe(true);
+  }
+  await page.goto("/projects");
+  await expect(page.locator('main article img[src^="/thumbs/"]')).toHaveCount(projects.length);
+});
