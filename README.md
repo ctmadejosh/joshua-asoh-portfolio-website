@@ -41,6 +41,9 @@ A contact form is available for professional inquiries and networking.
 - **State/UI:** Custom hooks, Radix UI, Lucide icons
 - **Other:** PostCSS, ESLint
 
+## Case study videos
+Two case studies open with a short narrated overview and have a longer technical video further down. They're made from code: [`videos/README.md`](videos/README.md) explains how to change one or add one for another project.
+
 ## Getting Started
 1. **Clone the repository:**
    ```sh
