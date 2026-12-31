@@ -2,6 +2,8 @@
 
 This is the technical tour: what each part does, where data comes from, where it's stored, what's cached, and how to rebuild it. It's written to be explained out loud, so each section starts with the short answer.
 
+There's an interactive version of the diagram, in plain English and technical wording, on [the case study](https://juasoh.com/work/this-website#architecture). It's drawn from `src/data/architecture.ts`, so update that file when the system changes.
+
 Deeper guides: [the AWS backend](aws/contact-backend.md) · [explainer videos](explainer-videos.md) · [share links and attribution](share-links.md)
 
 ## The 60-second version

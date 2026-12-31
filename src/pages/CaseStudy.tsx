@@ -3,9 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import Seo, { absoluteUrl } from "@/components/site/Seo";
 import { Container } from "@/components/site/Cards";
+import ArchitectureDiagram from "@/components/site/ArchitectureDiagram";
 import CaseStudyVideo from "@/components/site/CaseStudyVideo";
 import ExplainerVideo from "@/components/site/ExplainerVideo";
 import FlowDiagram from "@/components/site/FlowDiagram";
+import { getArchitecture } from "@/data/architecture";
 import videos from "@/data/videos.json";
 import { caseStudies, getCaseStudy, readingMinutes } from "@/data/work";
 import { SITE_NAME, SITE_URL } from "@/data/site";
@@ -43,7 +45,8 @@ function useActiveSection(ids: string[]) {
 const CaseStudy = () => {
   const { slug } = useParams();
   const study = getCaseStudy(slug);
-  const ids = study ? ["summary", ...study.sections.map((s) => sectionId(s.title))] : [];
+  const architecture = getArchitecture(slug);
+  const ids = study ? ["summary", ...(architecture ? ["architecture"] : []), ...study.sections.map((s) => sectionId(s.title))] : [];
   const active = useActiveSection(ids);
   if (!study) return <NotFound />;
 
@@ -79,7 +82,7 @@ const CaseStudy = () => {
     }),
   };
 
-  const toc = [{ id: "summary", label: "Summary" }, ...study.sections.map((s) => ({ id: sectionId(s.title), label: s.label === "My contribution" ? s.title : s.label }))];
+  const toc = [{ id: "summary", label: "Summary" }, ...(architecture ? [{ id: "architecture", label: "Architecture" }] : []), ...study.sections.map((s) => ({ id: sectionId(s.title), label: s.label === "My contribution" ? s.title : s.label }))];
 
   return (
     <Container>
@@ -166,10 +169,23 @@ const CaseStudy = () => {
                 </div>
               ))}
             </dl>
-            <div className="mt-6 border-t border-border pt-6">
-              <FlowDiagram flow={study.flow} note={study.flowNote} />
-            </div>
+            {/* The full architecture diagram below replaces the simple flow. */}
+            {!architecture && (
+              <div className="mt-6 border-t border-border pt-6">
+                <FlowDiagram flow={study.flow} note={study.flowNote} />
+              </div>
+            )}
           </section>
+
+          {architecture && (
+            <section id="architecture" aria-labelledby="architecture-heading" className="mt-14 scroll-mt-24">
+              <p className="eyebrow mb-2">Architecture</p>
+              <h2 id="architecture-heading" className="mb-4 text-2xl font-semibold tracking-tight sm:text-3xl">
+                {architecture.title}
+              </h2>
+              <ArchitectureDiagram key={study.slug} id={study.slug} diagram={architecture} />
+            </section>
+          )}
 
           <div className="mt-14 space-y-12">
             {study.sections.map((section) => (
