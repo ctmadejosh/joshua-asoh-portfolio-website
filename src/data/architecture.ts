@@ -4,7 +4,8 @@
  *
  * Every part has two names: `plain` for anyone, `technical` for engineers. The
  * boxes and arrows are the same in both, so switching only relabels the map.
- * Keep this in step with docs/ARCHITECTURE.md and docs/projects/.
+ * Keep this in step with docs/ARCHITECTURE.md, docs/projects/ and the Driftwood
+ * model of the same system in architecture/<slug>.yaml.
  *
  * Coordinates are SVG units, for a wide and a phone-sized drawing. Labels don't
  * wrap: keep them to about 18 characters, and detail lines to about 22.
@@ -38,6 +39,8 @@ export type Architecture = {
   nodes: ArchNode[];
   edges: ArchEdge[];
   journeys: Journey[];
+  /** For screen readers: what the Driftwood picture shows. Needs architecture/<slug>.yaml, see docs/driftwood.md. */
+  driftwoodAlt?: string;
   links?: { label: string; url: string }[];
 };
 
@@ -136,6 +139,7 @@ const architectures: Record<string, Architecture> = {
         technical: { title: "GET /status", text: "A read-only Lambda queries CloudWatch for uptime and latency, and caches the answer in memory for 60 seconds." },
       },
     ],
+    driftwoodAlt: "Request flow drawn by Driftwood. From the internet, juasoh.com serves the finished pages, and the API at aws.juasoh.com passes requests to the contact form, the private inbox and the status page data. Those use the message storage, my list of sites, email and the health records. Separately, a timer starts the uptime check every five minutes.",
     links: [
       { label: "Read the full technical write-up on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/ARCHITECTURE.md" },
     ],
@@ -213,6 +217,7 @@ const architectures: Record<string, Architecture> = {
         technical: { title: "Ambiguous publish", text: "A timeout or 5xx after the claim marks the target unsure and sends a push. It's never retried automatically: at-most-once." },
       },
     ],
+    driftwoodAlt: "Request flow drawn by Driftwood. The planner page and a timer both call the engine, which uses the records and the media storage, publishes to the social networks and sends reminders to my phone.",
     links: [
       { label: "Read how accounts connect, step by step, on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/projects/social-planner.md#how-an-account-gets-connected" },
     ],
