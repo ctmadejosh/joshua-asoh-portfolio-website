@@ -47,6 +47,44 @@ stateDiagram-v2
 
 This is at-most-once publishing. A timeout doesn't say whether a post went out, so I chose a missed post I can fix over a duplicate I can't hide.
 
+## How an account gets connected
+
+The planner uses **OAuth 2.0**, so it never sees a network's password. Each network needs a free developer app. Its ID and secret are entered once on the planner's Accounts page and encrypted before they're saved.
+
+```mermaid
+sequenceDiagram
+  actor Me
+  participant W as Planner (Worker)
+  participant N as Network
+  participant D as D1
+  Me->>W: Tap Connect
+  W-->>Me: Redirect to the network, with a random state (also in a 15-minute cookie)
+  Me->>N: Sign in and approve the permissions
+  N-->>Me: Redirect back with a one-time code and the state
+  Me->>W: Code and state
+  W->>W: Stop unless the state matches the cookie
+  W->>N: Code, app ID and app secret
+  N-->>W: Access token
+  W->>D: Token, encrypted with AES-256-GCM, and its expiry
+```
+
+- **State check:** without it, someone could trick my browser into finishing *their* sign-in and link their account to my planner.
+- **The exchange happens on the server**, so the app secret and the token never reach the browser. The page only learns whether an account is connected, its name and when it expires.
+- **Decrypted only in memory**, when the Worker calls that network.
+
+| Network | What it needs | Permissions asked for | When the token runs low |
+|---|---|---|---|
+| Instagram | A Creator or Business account | Publish, stats, comments, messages | Renewed within 10 days of expiry |
+| Threads | A Threads account | Publish, stats, replies | Renewed within 10 days of expiry |
+| TikTok | An app that TikTok accepts | Send a video to my drafts inbox, list videos, basic stats | Renewed with a refresh token when under an hour is left |
+| LinkedIn | A personal profile | Post as me, basic profile | No renewal here. A notification asks me to reconnect 5 days before |
+
+Facebook can be connected too, only to look up public numbers for other Instagram accounts.
+
+**Disconnecting** deletes the saved token. The network keeps its own list of approved apps, so removing the planner there as well ends its access completely.
+
+**Adding a network** means one new entry: its sign-in address, the permissions, how to trade the code for a token, and how to renew it if it can. The rest of the flow is shared.
+
 ## Queue and caching
 
 - **Queue:** the `targets` table. Posts have to be edited, cancelled and shown on a calendar, so they'd be in a table anyway.
