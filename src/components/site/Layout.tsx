@@ -18,8 +18,10 @@ const Layout = () => {
   useEffect(() => {
     // Record where this visit came from before anything else reads it.
     captureAttribution();
-    if (readCookieChoice() === "off" || isOwnerBrowser()) stopAnalytics();
-    else initAnalytics();
+    const choice = readCookieChoice();
+    // No answer yet means no: Google Analytics isn't loaded at all.
+    if (choice === "off" || isOwnerBrowser()) stopAnalytics();
+    else if (choice === "on") initAnalytics();
   }, []);
 
   // One GA page_view per route. Deferred a tick so <Seo> has set the title.

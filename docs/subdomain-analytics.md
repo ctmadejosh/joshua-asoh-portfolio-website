@@ -34,7 +34,7 @@ Visitor numbers aren't stored, apart from the [public totals](#public-visitor-nu
 - One `batchRunReports` call asks for four reports: totals for the last 28 days and the 28 before, views per day, top pages, and where visits came from.
 - `www.juasoh.com` counts towards `juasoh.com`. Hostnames that aren't ours, such as translation proxies, are dropped.
 - A subdomain that gets visits but isn't on the list is offered with an **Add** button, so a new site can't go unnoticed once it has the tag.
-- Visitors who block analytics aren't counted, so real numbers are a little higher.
+- Visitors who block analytics aren't counted. On juasoh.com, neither are visitors who haven't allowed cookies, so real numbers there are higher, maybe much higher.
 
 ## Bounce rate
 
