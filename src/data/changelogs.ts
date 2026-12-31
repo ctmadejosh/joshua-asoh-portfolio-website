@@ -45,6 +45,7 @@ export const changelogs: Changelog[] = [
     slug: "this-website",
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
+      { date: "2026-12-31", kind: "New", title: "A New Year opening, seasonal themes and What's new", note: "The home page counts down to 2027 with fireworks, changes with the season, and shows what I've been working on lately.", prs: [76] },
       { date: "2026-12-31", kind: "New", title: "A changelog for each project", note: "You're looking at it. Each project now has a list of what changed and when, in plain English.", prs: [68] },
       { date: "2026-12-31", kind: "New", title: "Cookie notice", note: "A small message on your first visit links to the privacy page and lets you turn off the cookies that count visits.", prs: [72] },
       { date: "2026-12-31", kind: "New", title: "Privacy page", note: "It says what this site collects, how long it's kept, and how to ask for it to be deleted.", prs: [71] },
