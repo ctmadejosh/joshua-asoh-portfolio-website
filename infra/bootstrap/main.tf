@@ -122,25 +122,25 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]
 }
 
-data "aws_iam_policy_document" "state_access" {
-  statement {
-    sid       = "ListStateBucket"
-    actions   = ["s3:ListBucket"]
-    resources = [aws_s3_bucket.state.arn]
-  }
-  statement {
-    sid = "ReadWriteStateAndLock"
-    # Terraform writes a small .tflock file next to the state while it runs,
-    # so even a read-only plan needs to put and delete that one object.
-    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.state.arn}/*"]
+# --- Who may sign in -------------------------------------------------------
+# Both roles accept only a run of this repository (by its permanent ID, not
+# just its name) on the main branch. Pull requests get no AWS access at all:
+# a PR can change the workflow and the Terraform it runs, so any credentials
+# its jobs could reach would belong to whoever wrote the PR.
+#
+# tests/iam.tftest.hcl checks these rules on every pull request.
+
+locals {
+  oidc = "token.actions.githubusercontent.com"
+  trusted_runs = {
+    plan   = "repo:${local.repo}:ref:refs/heads/main"
+    deploy = "repo:${local.repo}:environment:production"
   }
 }
 
-# --- Plan role: used by pull requests. Can read everything, change nothing
-# (apart from Terraform's own state lock). Safe to run on any PR.
+data "aws_iam_policy_document" "trust" {
+  for_each = local.trusted_runs
 
-data "aws_iam_policy_document" "trust_pull_requests" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
     principals {
@@ -149,86 +149,252 @@ data "aws_iam_policy_document" "trust_pull_requests" {
     }
     condition {
       test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:aud"
+      variable = "${local.oidc}:aud"
       values   = ["sts.amazonaws.com"]
     }
     condition {
       test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.repo}:pull_request"]
+      variable = "${local.oidc}:sub"
+      values   = [each.value]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "${local.oidc}:repository_id"
+      values   = [var.github_repo_id]
+    }
+    # For the deploy role this is on top of the production approval: a branch
+    # that edits the workflow can't deploy, even if its run gets approved.
+    condition {
+      test     = "StringEquals"
+      variable = "${local.oidc}:ref"
+      values   = ["refs/heads/main"]
     }
   }
 }
 
+# --- Terraform state ---------------------------------------------------------
+# State can hold sensitive values, and whoever can write it can make the next
+# apply do things nobody reviewed. So: one named file, and only the deploy
+# role may write it.
+
+locals {
+  state_key    = "contact/terraform.tfstate" # "key" in infra/contact/versions.tf
+  state_object = "${aws_s3_bucket.state.arn}/${local.state_key}"
+}
+
+data "aws_iam_policy_document" "state_read" {
+  statement {
+    sid       = "FindState"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.state.arn]
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      # "env:/" is where Terraform looks for other workspaces on every init.
+      values = [local.state_key, "${local.state_key}.tflock", "env:/"]
+    }
+  }
+  statement {
+    sid       = "ReadState"
+    actions   = ["s3:GetObject"]
+    resources = [local.state_object]
+  }
+}
+
+data "aws_iam_policy_document" "state_write" {
+  source_policy_documents = [data.aws_iam_policy_document.state_read.json]
+  statement {
+    sid       = "WriteState"
+    actions   = ["s3:PutObject"] # no DeleteObject: Terraform never deletes its state
+    resources = [local.state_object]
+  }
+  statement {
+    sid       = "LockState"
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = ["${local.state_object}.tflock"]
+  }
+}
+
+# --- What the contact stack is called ----------------------------------------
+
+locals {
+  account = data.aws_caller_identity.current.account_id
+  arn = {
+    apis       = "arn:aws:apigateway:${var.region}::/*"
+    functions  = "arn:aws:lambda:${var.region}:${local.account}:function:juasoh-contact*"
+    tables     = "arn:aws:dynamodb:${var.region}:${local.account}:table/juasoh-contact-*"
+    certs      = "arn:aws:acm:${var.region}:${local.account}:certificate/*"
+    identities = "arn:aws:ses:${var.region}:${local.account}:identity/*"
+    logs       = "arn:aws:logs:${var.region}:${local.account}:log-group:/aws/*/juasoh-contact*"
+    alarms     = "arn:aws:cloudwatch:${var.region}:${local.account}:alarm:juasoh-contact-*"
+    topics     = "arn:aws:sns:${var.region}:${local.account}:juasoh-contact-*"
+    budgets    = "arn:aws:budgets::${local.account}:budget/juasoh-*"
+    pools      = "arn:aws:cognito-idp:${var.region}:${local.account}:userpool/*"
+    rules      = "arn:aws:events:${var.region}:${local.account}:rule/juasoh-contact-*"
+    roles      = "arn:aws:iam::${local.account}:role/juasoh-contact-*"
+    keys       = "arn:aws:kms:${var.region}:${local.account}:key/*"
+  }
+}
+
+# Reading how the stack is set up, which every plan and apply starts with.
+# Settings only: nothing here can read a contact message, a log line, or an
+# object in S3. (AWS's own ReadOnlyAccess policy can read all three.)
+data "aws_iam_policy_document" "read_settings" {
+  #checkov:skip=CKV_AWS_356:The "*" statement holds only list and describe actions that AWS doesn't let you limit to a resource.
+  statement {
+    sid = "ListOnly"
+    actions = [
+      "logs:DescribeLogGroups", "logs:DescribeResourcePolicies", "logs:DescribeMetricFilters",
+      "cognito-idp:DescribeUserPoolDomain", "cloudwatch:DescribeAlarms",
+    ]
+    resources = ["*"]
+  }
+  statement {
+    sid = "ReadStackSettings"
+    actions = [
+      "apigateway:GET",
+      "lambda:GetFunction", "lambda:GetFunctionCodeSigningConfig", "lambda:GetFunctionConfiguration",
+      "lambda:GetPolicy", "lambda:ListVersionsByFunction", "lambda:ListTags",
+      "dynamodb:DescribeTable", "dynamodb:DescribeTimeToLive", "dynamodb:DescribeContinuousBackups",
+      "dynamodb:ListTagsOfResource",
+      "acm:DescribeCertificate", "acm:ListTagsForCertificate",
+      "ses:GetEmailIdentity", "ses:ListTagsForResource",
+      "logs:ListTagsForResource", "logs:ListTagsLogGroup",
+      "cloudwatch:ListTagsForResource",
+      "sns:GetTopicAttributes", "sns:GetSubscriptionAttributes", "sns:ListTagsForResource",
+      "budgets:ViewBudget", "budgets:ListTagsForResource",
+      "cognito-idp:DescribeUserPool", "cognito-idp:GetUserPoolMfaConfig", "cognito-idp:DescribeUserPoolClient",
+      "cognito-idp:AdminGetUser", "cognito-idp:ListTagsForResource",
+      "events:DescribeRule", "events:ListTargetsByRule", "events:ListTagsForResource",
+      "iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies",
+      "iam:ListInstanceProfilesForRole",
+      "kms:DescribeKey", # which key encrypts a table; can't use the key
+    ]
+    resources = values(local.arn)
+  }
+}
+
+# --- Plan role: used on main, before the deploy approval. Can read the
+# stack's settings and its state, and change nothing.
+
 resource "aws_iam_role" "plan" {
   name                 = "juasoh-github-plan"
-  description          = "GitHub Actions: terraform plan on pull requests (read-only)"
-  assume_role_policy   = data.aws_iam_policy_document.trust_pull_requests.json
+  description          = "GitHub Actions: terraform plan on main (read-only)"
+  assume_role_policy   = data.aws_iam_policy_document.trust["plan"].json
   max_session_duration = 3600
 }
 
-resource "aws_iam_role_policy_attachment" "plan_readonly" {
-  role       = aws_iam_role.plan.name
-  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+resource "aws_iam_role_policy" "plan" {
+  name   = "read-settings"
+  role   = aws_iam_role.plan.id
+  policy = data.aws_iam_policy_document.read_settings.json
 }
 
 resource "aws_iam_role_policy" "plan_state" {
   name   = "terraform-state"
   role   = aws_iam_role.plan.id
-  policy = data.aws_iam_policy_document.state_access.json
+  policy = data.aws_iam_policy_document.state_read.json
+}
+
+# --- Permissions boundary: the most any role made by the pipeline can do.
+# The deploy role writes the Lambdas' own policies, so without a ceiling it
+# could write one that allows everything, attach it to a function, and run it.
+# With this, a policy like that still only gets what's listed here.
+
+data "aws_iam_policy_document" "boundary" {
+  #checkov:skip=CKV_AWS_356:The "*" statement holds only actions AWS doesn't let you limit to a resource. The functions' own policies narrow them further.
+  #checkov:skip=CKV_AWS_111:Same reason: writing metrics and traces has no resource to name.
+  statement {
+    sid = "StackData"
+    actions = [
+      "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem",
+      "dynamodb:Query", "dynamodb:Scan",
+    ]
+    resources = [local.arn.tables]
+  }
+  statement {
+    sid       = "SendEmail"
+    actions   = ["ses:SendEmail"]
+    resources = [local.arn.identities]
+  }
+  statement {
+    sid       = "WriteLogs"
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = [local.arn.logs]
+  }
+  statement {
+    sid       = "ReadBudget"
+    actions   = ["budgets:ViewBudget"]
+    resources = [local.arn.budgets]
+  }
+  statement {
+    sid = "MetricsAndTraces"
+    actions = [
+      "cloudwatch:ListMetrics", "cloudwatch:GetMetricStatistics", "cloudwatch:PutMetricData",
+      "xray:PutTraceSegments", "xray:PutTelemetryRecords",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_policy" "boundary" {
+  # infra/contact finds this policy by its name.
+  name        = "juasoh-stack-boundary"
+  description = "The most that any role created by the contact-backend pipeline can do"
+  policy      = data.aws_iam_policy_document.boundary.json
 }
 
 # --- Deploy role: used only by jobs running in the GitHub "production"
 # environment, which requires a manual approval before the job starts.
 
-data "aws_iam_policy_document" "trust_production" {
-  statement {
-    actions = ["sts:AssumeRoleWithWebIdentity"]
-    principals {
-      type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
-    }
-    condition {
-      test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:aud"
-      values   = ["sts.amazonaws.com"]
-    }
-    condition {
-      test     = "StringEquals"
-      variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.repo}:environment:production"]
-    }
-  }
-}
-
 resource "aws_iam_role" "deploy" {
   name                 = "juasoh-github-deploy"
   description          = "GitHub Actions: terraform apply for the contact backend (production environment only)"
-  assume_role_policy   = data.aws_iam_policy_document.trust_production.json
+  assume_role_policy   = data.aws_iam_policy_document.trust["deploy"].json
   max_session_duration = 3600
 }
 
-# What the deploy role may change: only the services the contact backend
-# uses, and IAM only for roles and policies named juasoh-contact-*.
+# What the deploy role may change: this stack's own resources, by name where
+# AWS allows it. docs/aws/security-model.md lists what each line is for.
 data "aws_iam_policy_document" "deploy" {
-  #checkov:skip=CKV_AWS_109:Deploying needs permission to set policies on the stack's own resources (Lambda permissions, SNS topic policy). Scoped to the services this stack uses; only reachable from the approved production environment.
-  #checkov:skip=CKV_AWS_110:IAM writes are limited to roles named juasoh-contact-*, and PassRole to those same roles, so the role can't grant itself more access.
-  #checkov:skip=CKV_AWS_111:Terraform must be able to create resources whose ARNs don't exist yet. Tightening to per-resource ARNs is a follow-up once the stack is stable.
-  #checkov:skip=CKV_AWS_356:Same reason: create actions need "*" because the resources don't exist until Terraform makes them.
+  #checkov:skip=CKV_AWS_109:Deploying sets policies on the stack's own functions, topic and roles. Every one is limited by name, and roles also by the permissions boundary.
+  #checkov:skip=CKV_AWS_111:The "*" statements hold only create actions for resources that have no name yet, and API Gateway's log delivery, which AWS doesn't let you limit.
+  #checkov:skip=CKV_AWS_356:Same reason.
+  source_policy_documents = [data.aws_iam_policy_document.read_settings.json]
+
   statement {
-    sid = "ContactBackendServices"
+    sid = "ManageOwnResources"
     actions = [
-      "apigateway:*",
       "lambda:*",
-      "dynamodb:*",
-      "acm:*",
-      "ses:*",
-      "logs:*",
-      "cloudwatch:*",
-      "sns:*",
-      "budgets:*",
+      "logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:DeleteRetentionPolicy",
+      "logs:PutMetricFilter", "logs:DeleteMetricFilter",
+      "logs:TagResource", "logs:UntagResource",
+      "cloudwatch:PutMetricAlarm", "cloudwatch:DeleteAlarms", "cloudwatch:TagResource", "cloudwatch:UntagResource",
+      "sns:CreateTopic", "sns:DeleteTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:Unsubscribe",
+      "sns:SetSubscriptionAttributes", "sns:TagResource", "sns:UntagResource",
+      "budgets:ModifyBudget", "budgets:TagResource", "budgets:UntagResource",
+      # Tables, but not what's in them.
+      "dynamodb:CreateTable", "dynamodb:UpdateTable", "dynamodb:DeleteTable", "dynamodb:UpdateTimeToLive",
+      "dynamodb:UpdateContinuousBackups", "dynamodb:TagResource", "dynamodb:UntagResource",
+      "events:PutRule", "events:DeleteRule", "events:EnableRule", "events:DisableRule",
+      "events:PutTargets", "events:RemoveTargets", "events:TagResource", "events:UntagResource",
     ]
-    resources = ["*"]
+    resources = [
+      local.arn.functions, local.arn.logs, local.arn.alarms, local.arn.topics,
+      local.arn.budgets, local.arn.tables, local.arn.rules,
+    ]
+  }
+  statement {
+    # AWS picks these resources' names (random IDs), so they can only be
+    # limited to this account and region.
+    sid = "ManageUnnamedResources"
+    actions = [
+      "apigateway:POST", "apigateway:PUT", "apigateway:PATCH", "apigateway:DELETE",
+      "acm:DeleteCertificate", "acm:AddTagsToCertificate", "acm:RemoveTagsFromCertificate",
+      "ses:CreateEmailIdentity", "ses:DeleteEmailIdentity", "ses:PutEmailIdentity*",
+      "ses:TagResource", "ses:UntagResource",
+    ]
+    resources = [local.arn.apis, local.arn.certs, local.arn.identities]
   }
   statement {
     # The private inbox's login. Listed one by one (not cognito-idp:*) so the
@@ -236,59 +402,64 @@ data "aws_iam_policy_document" "deploy" {
     # anyone, read tokens, or change passwords.
     sid = "InboxLogin"
     actions = [
-      "cognito-idp:CreateUserPool", "cognito-idp:DescribeUserPool", "cognito-idp:UpdateUserPool",
-      "cognito-idp:DeleteUserPool", "cognito-idp:GetUserPoolMfaConfig", "cognito-idp:SetUserPoolMfaConfig",
-      "cognito-idp:CreateUserPoolClient", "cognito-idp:DescribeUserPoolClient",
-      "cognito-idp:UpdateUserPoolClient", "cognito-idp:DeleteUserPoolClient",
-      "cognito-idp:CreateUserPoolDomain", "cognito-idp:DescribeUserPoolDomain",
-      "cognito-idp:UpdateUserPoolDomain", "cognito-idp:DeleteUserPoolDomain",
-      "cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser", "cognito-idp:AdminDeleteUser",
+      "cognito-idp:UpdateUserPool", "cognito-idp:DeleteUserPool", "cognito-idp:SetUserPoolMfaConfig",
+      "cognito-idp:CreateUserPoolClient", "cognito-idp:UpdateUserPoolClient", "cognito-idp:DeleteUserPoolClient",
+      "cognito-idp:CreateUserPoolDomain", "cognito-idp:UpdateUserPoolDomain", "cognito-idp:DeleteUserPoolDomain",
+      "cognito-idp:AdminCreateUser", "cognito-idp:AdminDeleteUser",
       "cognito-idp:AdminUpdateUserAttributes", "cognito-idp:AdminEnableUser", "cognito-idp:AdminDisableUser",
-      "cognito-idp:TagResource", "cognito-idp:UntagResource", "cognito-idp:ListTagsForResource",
+      "cognito-idp:TagResource", "cognito-idp:UntagResource",
+    ]
+    resources = [local.arn.pools]
+  }
+  statement {
+    sid = "NoResourceToName"
+    actions = [
+      "acm:RequestCertificate", "cognito-idp:CreateUserPool",
+      # API Gateway's access logs. AWS checks these against the caller.
+      "logs:CreateLogDelivery", "logs:GetLogDelivery", "logs:UpdateLogDelivery", "logs:DeleteLogDelivery",
+      "logs:ListLogDeliveries", "logs:PutResourcePolicy",
     ]
     resources = ["*"]
   }
   statement {
-    # The status page's 5-minute schedule (an EventBridge rule). Limited to
-    # rules named juasoh-contact-*.
-    sid = "StatusSchedule"
+    sid = "OwnRoles"
     actions = [
-      "events:PutRule", "events:DeleteRule", "events:DescribeRule", "events:EnableRule", "events:DisableRule",
-      "events:PutTargets", "events:RemoveTargets", "events:ListTargetsByRule",
-      "events:TagResource", "events:UntagResource", "events:ListTagsForResource",
+      "iam:DeleteRole", "iam:UpdateRole", "iam:UpdateRoleDescription", "iam:UpdateAssumeRolePolicy",
+      "iam:TagRole", "iam:UntagRole", "iam:DeleteRolePolicy",
     ]
-    resources = ["arn:aws:events:${var.region}:${data.aws_caller_identity.current.account_id}:rule/juasoh-contact-*"]
+    resources = [local.arn.roles]
   }
   statement {
-    sid = "OwnIamRolesOnly"
-    actions = [
-      "iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:UpdateRole",
-      "iam:TagRole", "iam:UntagRole", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies",
-      "iam:PutRolePolicy", "iam:GetRolePolicy", "iam:DeleteRolePolicy",
-      "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:ListInstanceProfilesForRole",
-      "iam:UpdateAssumeRolePolicy",
-    ]
-    resources = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/juasoh-contact-*"]
-  }
-  statement {
-    sid       = "PassOwnRolesToLambdaAndApiGateway"
-    actions   = ["iam:PassRole"]
-    resources = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/juasoh-contact-*"]
-  }
-  statement {
-    sid       = "ServiceLinkedRoleForApiGatewayLogs"
-    actions   = ["iam:CreateServiceLinkedRole"]
-    resources = ["*"]
+    # Creating a role or changing what it can do is allowed only while the
+    # boundary is on it. Nothing here can take a boundary off or edit it.
+    sid       = "OwnRolesInsideBoundary"
+    actions   = ["iam:CreateRole", "iam:PutRolePolicy", "iam:PutRolePermissionsBoundary"]
+    resources = [local.arn.roles]
     condition {
-      test     = "StringLike"
-      variable = "iam:AWSServiceName"
-      values   = ["ops.apigateway.amazonaws.com"]
+      test     = "StringEquals"
+      variable = "iam:PermissionsBoundary"
+      values   = [aws_iam_policy.boundary.arn]
     }
   }
   statement {
-    sid       = "ReadIdentity"
-    actions   = ["sts:GetCallerIdentity"]
-    resources = ["*"]
+    sid       = "PassOwnRolesToLambda"
+    actions   = ["iam:PassRole"]
+    resources = [local.arn.roles]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values   = ["lambda.amazonaws.com"]
+    }
+  }
+  statement {
+    sid       = "ServiceLinkedRoleForApiGateway"
+    actions   = ["iam:CreateServiceLinkedRole"]
+    resources = ["arn:aws:iam::${local.account}:role/aws-service-role/ops.apigateway.amazonaws.com/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:AWSServiceName"
+      values   = ["ops.apigateway.amazonaws.com"]
+    }
   }
 }
 
@@ -301,5 +472,5 @@ resource "aws_iam_role_policy" "deploy" {
 resource "aws_iam_role_policy" "deploy_state" {
   name   = "terraform-state"
   role   = aws_iam_role.deploy.id
-  policy = data.aws_iam_policy_document.state_access.json
+  policy = data.aws_iam_policy_document.state_write.json
 }
