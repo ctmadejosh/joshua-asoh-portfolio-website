@@ -55,6 +55,7 @@ export const changelogs: Changelog[] = [
         tech: "Two optional fields on each entry, shown with the browser's own details element, so they open without any JavaScript.",
         tradeoff: "The notes stay folded so the page still reads in plain English, which means engineers have to click. One button opens them all. Older entries only have a note where the reasoning was written down at the time.",
       },
+      { date: "2026-12-31", kind: "New", title: "Explainer videos for three more case studies", note: "Mụta Igbo, VNS Caregivers and Metro Testing Service each got a 30-second narrated video, with plain English and technical versions.", prs: [69] },
       {
         date: "2026-12-31", kind: "New", title: "Maps you can zoom and click", note: "The case studies for this website, the social planner and Mụta Igbo each have an interactive map, drawn by a free tool called Driftwood. Click any part to see what depends on it, or follow a request step by step.", prs: [73],
         tech: "Driftwood runs first in every build, so the maps are redrawn on each deploy and nothing generated is saved in the repo. Its inline script is moved into a file, so the site's Content-Security-Policy didn't have to be loosened.",
