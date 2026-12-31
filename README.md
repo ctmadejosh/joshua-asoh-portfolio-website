@@ -144,6 +144,8 @@ measurement ID, or open the site and watch GA's *Reports → Realtime*.
 ## Deployment
 The site is deployed to Cloudflare Workers (static assets) and served at [juasoh.com](https://juasoh.com). Pushing to `main` triggers a build (`bun install --frozen-lockfile && bun run build`) and deploy using `wrangler.jsonc`.
 
+`package.json` pins `@swc/core` to 1.16.2 under `overrides`. Later 1.16 releases tried here unpack themselves into a cache folder when they load, and that fails on Cloudflare's build machine. Remove the pin once a newer version builds in a Cloudflare preview.
+
 ---
 
 **Author:** Joshua Asoh
