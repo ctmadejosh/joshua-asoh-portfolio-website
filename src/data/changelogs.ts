@@ -56,6 +56,16 @@ export const changelogs: Changelog[] = [
         tradeoff: "The notes stay folded so the page still reads in plain English, which means engineers have to click. One button opens them all. Older entries only have a note where the reasoning was written down at the time.",
       },
       {
+        date: "2026-12-31", kind: "New", title: "Pictures that move, and all my projects on the home page", note: "Every project and case study has an animated picture that shows what it does. With a mouse, move across one to play it back and forth.", prs: [77],
+        tech: "Each picture is a drawing that takes one number, from 0 (start) to 1 (finished). A clock or your pointer moves that number, so the same drawing can play by itself or be moved both ways.",
+        tradeoff: "Every new project now needs a hand-drawn scene as well as a still picture. Phones play the animation but can't scrub it, because a finger moving there means scrolling.",
+      },
+      {
+        date: "2026-12-31", kind: "New", title: "A New Year opening, seasonal themes and What's new", note: "The home page counts down to 2027 with fireworks, changes with the season, and shows what I've been working on lately.", prs: [76],
+        tech: "The fireworks and the seasonal backdrop are drawn on a canvas, in two small files that load after the page is ready. The numbers are sampled from the site's own font.",
+        tradeoff: "For a few days a year, a first visit starts with something other than the introduction. That's why it lifts by itself after 7.5 seconds, or as soon as you scroll, click or press Escape.",
+      },
+      {
         date: "2026-12-31", kind: "New", title: "Visitor numbers you can see", note: "The bottom of each page and some project cards show how many people visited in the last 28 days. They're totals only, and my own visits aren't counted.", prs: [75],
         tech: "Once an hour, a Lambda reads 28-day totals from Google Analytics and copies only the public ones to a separate DynamoDB table. The public API route can read that table and nothing else, so it can't reach my private list of sites.",
         tradeoff: "Numbers can be about an hour old, a small site shows nothing until it reaches 10 visitors, and people who block analytics aren't counted. It's also one more table and an hourly job to look after.",
@@ -403,6 +413,16 @@ export const changelogs: Changelog[] = [
 export const CHANGELOG_PATH = "/projects/changelog";
 
 export const getChangelog = (slug: string | undefined) => changelogs.find((log) => log.slug === slug);
+
+/** Each project's latest addition (or improvement, if nothing was added), newest first. For the home page. */
+export const latestNews = (count: number) =>
+  changelogs
+    .flatMap(({ slug, changes }) => {
+      const change = changes.find((c) => c.kind === "New") ?? changes.find((c) => c.kind === "Improved");
+      return change ? [{ slug, change }] : [];
+    })
+    .sort((a, b) => b.change.date.localeCompare(a.change.date))
+    .slice(0, count);
 
 /** "2026-12" -> "December 2026". */
 export const formatMonth = (month: string) =>
