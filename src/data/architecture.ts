@@ -4,7 +4,7 @@
  *
  * Every part has two names: `plain` for anyone, `technical` for engineers. The
  * boxes and arrows are the same in both, so switching only relabels the map.
- * Keep this in step with docs/ARCHITECTURE.md.
+ * Keep this in step with docs/ARCHITECTURE.md and docs/projects/.
  *
  * Coordinates are SVG units, for a wide and a phone-sized drawing. Labels don't
  * wrap: keep them to about 18 characters, and detail lines to about 22.
@@ -138,6 +138,83 @@ const architectures: Record<string, Architecture> = {
     ],
     links: [
       { label: "Read the full technical write-up on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/ARCHITECTURE.md" },
+    ],
+  },
+  "social-planner": {
+    title: "How the planner fits together",
+    intro: {
+      plain: "Every box is one part of the planner. Pick something that happens to see which parts it uses, starting with how my accounts get connected.",
+      technical: "One Worker with two entry points, web requests and a one-minute cron, over D1 and R2. Pick a flow to trace it.",
+    },
+    alt: "Architecture diagram. The planner page calls a Cloudflare Worker, which a timer also wakes every minute. To connect an account, the Worker sends the browser to the network's own sign-in page, which sends back a one-time code. The Worker trades the code for an access token by calling the network, encrypts it with a key held as a Cloudflare secret, and saves it in the D1 database. Photos and videos are in R2 storage. Reminders and warnings go to a phone. Each path is described as text after the drawing.",
+    size: {
+      wide: { width: 760, height: 348, nodeWidth: 152, nodeHeight: 62 },
+      narrow: { width: 360, height: 524, nodeWidth: 142, nodeHeight: 62 },
+    },
+    zones: [
+      { id: "cloudflare", plain: "On Cloudflare", technical: "Cloudflare", box: { wide: [198, 6, 364, 336], narrow: [4, 104, 352, 308] }, labelX: { wide: 212, narrow: 16 } },
+    ],
+    nodes: [
+      { id: "page", at: { wide: [12, 40], narrow: [22, 14] }, plain: { label: "My planner", detail: "Where I write posts" }, technical: { label: "Planner page", detail: "Calls a JSON API" } },
+      { id: "signin", at: { wide: [12, 154], narrow: [196, 14] }, plain: { label: "Network's sign-in", detail: "I say yes there" }, technical: { label: "OAuth consent", detail: "One app per network" } },
+      { id: "phone", at: { wide: [12, 268], narrow: [22, 454] }, plain: { label: "My phone", detail: "Reminders, warnings" }, technical: { label: "Web Push", detail: "Reminders and alerts" } },
+      { id: "timer", at: { wide: [210, 40], narrow: [196, 246] }, plain: { label: "A timer", detail: "Rings every minute" }, technical: { label: "Cron trigger", detail: "Every minute" } },
+      { id: "worker", at: { wide: [210, 154], narrow: [109, 148] }, plain: { label: "The engine", detail: "Does all the work" }, technical: { label: "Worker", detail: "API and scheduler" } },
+      { id: "key", at: { wide: [398, 40], narrow: [22, 246] }, plain: { label: "The key", detail: "Kept apart from data" }, technical: { label: "Worker secret", detail: "AES-256-GCM key" } },
+      { id: "db", at: { wide: [210, 268], narrow: [22, 338] }, plain: { label: "The records", detail: "Posts, locked passes" }, technical: { label: "D1 (SQLite)", detail: "Posts, sealed tokens" } },
+      { id: "media", at: { wide: [398, 268], narrow: [196, 338] }, plain: { label: "Media storage", detail: "Photos and videos" }, technical: { label: "R2", detail: "Uploaded in parts" } },
+      { id: "networks", at: { wide: [596, 154], narrow: [196, 454] }, plain: { label: "The networks", detail: "Where posts go live" }, technical: { label: "Network APIs", detail: "Called by the Worker" } },
+    ],
+    edges: [
+      { id: "page-worker", path: { wide: "M164 71H181V166H208", narrow: "M130 76V146" } },
+      { id: "signin-worker", path: { wide: "M164 185H208", narrow: "M212 76V146" } },
+      { id: "worker-signin", path: { wide: "M210 204H166", narrow: "M236 148V78" } },
+      { id: "worker-phone", path: { wide: "M230 216V242H181V299H166", narrow: "M180 210V485H166" } },
+      { id: "timer-worker", path: { wide: "M286 102V152", narrow: "M296 246V179H253" } },
+      { id: "key-worker", path: { wide: "M398 71H380V170H364", narrow: "M64 246V179H107" } },
+      { id: "worker-db", path: { wide: "M286 216V266", narrow: "M172 210V369H166" } },
+      { id: "worker-media", path: { wide: "M330 216V242H474V266", narrow: "M188 210V369H194" } },
+      { id: "worker-networks", path: { wide: "M362 190H594", narrow: "M180 210V485H194" } },
+    ],
+    journeys: [
+      {
+        id: "connect",
+        nodes: ["page", "worker", "signin", "networks", "key", "db"],
+        edges: ["page-worker", "worker-signin", "signin-worker", "worker-networks", "key-worker", "worker-db"],
+        plain: { title: "I connect an account", text: "The planner sends me to the network's own sign-in page, so it never sees that password. I say yes, the network gives the planner a pass, and the pass is locked before it's saved." },
+        technical: { title: "OAuth connect", text: "Redirect with a random state, check it on return, exchange the one-time code for a token on the server, then encrypt with AES-256-GCM before the UPDATE. The browser never receives the token." },
+      },
+      {
+        id: "renew",
+        nodes: ["timer", "worker", "db", "key", "networks", "phone"],
+        edges: ["timer-worker", "worker-db", "key-worker", "worker-networks", "worker-phone"],
+        plain: { title: "A pass is running out", text: "Instagram and Threads passes are swapped for new ones up to ten days early, and TikTok's when it's needed. LinkedIn's can't be swapped, so my phone tells me to sign in again." },
+        technical: { title: "Token renewal", text: "Cron renews Instagram and Threads tokens within 10 days of expiry. TikTok uses its refresh token when under an hour is left. LinkedIn has no refresh here, so a push asks me to reconnect 5 days before." },
+      },
+      {
+        id: "schedule",
+        nodes: ["page", "worker", "media", "db"],
+        edges: ["page-worker", "worker-media", "worker-db"],
+        plain: { title: "I schedule a post", text: "The video is stored first, in pieces, so a bad connection only repeats one piece. Then the post is saved with one line for each network." },
+        technical: { title: "Schedule", text: "The file streams to R2 in 10 MB parts with retries. The post and one target row per network are written in one transaction." },
+      },
+      {
+        id: "publish",
+        nodes: ["timer", "worker", "db", "key", "media", "networks"],
+        edges: ["timer-worker", "worker-db", "key-worker", "worker-media", "worker-networks"],
+        plain: { title: "A post goes out", text: "Every minute the engine looks for posts that are due, unlocks the right pass, and sends the video. It works in small steps and remembers where it stopped." },
+        technical: { title: "Publish", text: "Cron takes a lock on each due target, decrypts its token in memory and advances a state machine. A last claim comes right before the public request." },
+      },
+      {
+        id: "unsure",
+        nodes: ["worker", "networks", "db", "phone"],
+        edges: ["worker-networks", "worker-db", "worker-phone"],
+        plain: { title: "A network doesn't answer", text: "The post might be live or might not. The planner marks it \"unsure\", tells my phone, and never sends it again by itself." },
+        technical: { title: "Ambiguous publish", text: "A timeout or 5xx after the claim marks the target unsure and sends a push. It's never retried automatically: at-most-once." },
+      },
+    ],
+    links: [
+      { label: "Read how accounts connect, step by step, on GitHub", url: "https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/projects/social-planner.md#how-an-account-gets-connected" },
     ],
   },
 };
