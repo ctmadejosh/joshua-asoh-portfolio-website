@@ -295,8 +295,9 @@ resource "aws_lambda_function" "admin" {
 }
 
 resource "aws_iam_role" "admin" {
-  name               = "${local.name}-admin-lambda"
-  assume_role_policy = data.aws_iam_policy_document.lambda_trust.json
+  name                 = "${local.name}-admin-lambda"
+  assume_role_policy   = data.aws_iam_policy_document.lambda_trust.json
+  permissions_boundary = local.permissions_boundary
 }
 
 data "aws_iam_policy_document" "admin" {

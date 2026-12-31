@@ -55,6 +55,7 @@ export const changelogs: Changelog[] = [
         tech: "Two optional fields on each entry, shown with the browser's own details element, so they open without any JavaScript.",
         tradeoff: "The notes stay folded so the page still reads in plain English, which means engineers have to click. One button opens them all. Older entries only have a note where the reasoning was written down at the time.",
       },
+      { date: "2026-12-31", kind: "Behind the scenes", title: "Stricter safety rules", note: "I tightened who and what can change the site's servers, added a limit on how many messages one sender can submit, and updated the tools that build the site.", prs: [81] },
       {
         date: "2026-12-31", kind: "New", title: "Pictures that move, and all my projects on the home page", note: "Every project and case study has an animated picture that shows what it does. With a mouse, move across one to play it back and forth.", prs: [77],
         tech: "Each picture is a drawing that takes one number, from 0 (start) to 1 (finished). A clock or your pointer moves that number, so the same drawing can play by itself or be moved both ways.",

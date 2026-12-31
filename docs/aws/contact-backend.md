@@ -23,11 +23,12 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | `services/contact/handler.py` | The Lambda function: about 150 lines of Python. |
-| `services/contact/test_handler.py` | 17 unit tests, run with fake DynamoDB and SES, so no AWS account is needed. |
+| `services/contact/test_handler.py` | 38 unit tests, run with fake DynamoDB and SES, so no AWS account is needed. |
 | `services/contact/admin.py` + `test_admin.py` | The private admin Lambda (messages and costs) and its 22 tests. |
 | `services/contact/sites.py` + `test_sites.py` | The Sites tab: the private list of subdomains and their Google Analytics numbers. See [subdomain-analytics.md](../subdomain-analytics.md). |
-| `services/contact/status_check.py`, `status.py` + `test_status.py` | The 5-minute uptime checker, the public status API, and their 11 tests. |
-| `infra/bootstrap/` | One-time setup you run by hand: the Terraform state bucket and the GitHub→AWS trust (OIDC). |
+| `services/contact/status_check.py`, `status.py` + `test_status.py` | The 5-minute uptime checker, the public status API, and their 12 tests. |
+| `infra/bootstrap/` | One-time setup you run by hand: the Terraform state bucket, the GitHub→AWS trust (OIDC), and what each GitHub role may do. `tests/` checks those rules. |
+| `docs/aws/security-model.md` | Who can reach what, and why each permission exists. |
 | `infra/contact/` | The backend itself, one file per concern: `api.tf`, `lambda.tf`, `storage_email.tf`, `domain.tf`, `monitoring.tf`, `admin.tf` (the private inbox). |
 | `.github/workflows/contact-backend.yml` | The CI/CD pipeline. |
 | `src/components/ContactForm.tsx` | The website side: posts to the API, with an email fallback. |
@@ -39,7 +40,7 @@ flowchart LR
 It gives the backend a public HTTPS address (`aws.juasoh.com`) and does the boring-but-important work before any code runs:
 - **TLS (HTTPS):** with a free certificate from **ACM** (AWS Certificate Manager), and old TLS versions refused (`TLS_1_2`).
 - **CORS:** browsers only let pages on `juasoh.com`, `www.juasoh.com` (and `localhost` for development) read the API's answers. API Gateway answers the browser's "preflight" check itself, so it never reaches the Lambda or costs anything.
-- **Throttling:** at most 2 requests per second, with bursts of 5. A person sends one message; a bot hammering the form gets `429 Too Many Requests` and can't run up the bill.
+- **Throttling:** at most 2 requests per second, with bursts of 5. A bot hammering the form gets `429 Too Many Requests` and can't run up the bill. Everyone shares this limit, so the Lambda also counts messages per sender (below).
 - **Access logs:** one JSON line per request (IP, route, status, latency) in CloudWatch.
 
 *Why an HTTP API, not a REST API?* It's the newer, simpler flavour, about 70% cheaper, and has everything this needs.
@@ -47,10 +48,11 @@ It gives the backend a public HTTPS address (`aws.juasoh.com`) and does the bori
 ### Lambda: the code
 `handler.py` runs only when a request arrives. You pay per request, not for a server sitting idle. On `POST /contact` it:
 1. **Checks the honeypot:** a hidden field people never fill in. If a bot filled it, the function answers "success" (so the bot doesn't learn) and does nothing.
-2. **Validates:** all fields required and trimmed, length limits, a sane email address, no line breaks in the name or subject. That last one blocks *email header injection*, where an attacker sneaks extra headers like `Bcc:` into the email.
-3. **Scores it for spam:** the honeypot misses outreach services that paste the same pitch into real contact forms ("your site isn't ranking on Google, reply with your number"). Each cold-pitch pattern (SEO, ranking claims, asking for a phone number, backlinks, a "review of your website"...) adds a point, and so do a placeholder subject like "subject" and more than 3 links. A form sent under 3 seconds after it appeared (`elapsed_ms`, sent by the website) adds two. At 2 points the message is saved with its `spam_reasons` and shown in `/inbox` as *Likely spam*, logged as `SPAM_FILTERED`, and **not emailed**. Quote requests skip the pitch patterns, since a client can fairly mention SEO for their own site.
-4. **Saves to DynamoDB first, then emails.** If SES has a problem, the message is still safe. The failure is logged as `EMAIL_SEND_FAILED`, which triggers an alarm.
-5. **Never leaks internals:** any unexpected error returns a generic 500, and the stack trace goes only to the logs.
+2. **Validates:** all fields required and trimmed, length limits, a sane email address, no line breaks or control characters in the name or subject. That last one blocks *email header injection*, where an attacker sneaks extra headers like `Bcc:` into the email.
+3. **Counts it:** one connection can send 5 messages an hour (then `429`), and 50 a day are emailed (the rest wait in the inbox). The count is in its own small table, `juasoh-contact-limits`, under a one-way hash of the address and the hour, and expires by itself. If the counter breaks, messages still get through.
+4. **Scores it for spam:** the honeypot misses outreach services that paste the same pitch into real contact forms ("your site isn't ranking on Google, reply with your number"). Each cold-pitch pattern (SEO, ranking claims, asking for a phone number, backlinks, a "review of your website"...) adds a point, and so do a placeholder subject like "subject" and more than 3 links. A form sent under 3 seconds after it appeared (`elapsed_ms`, sent by the website) adds two. That number comes from the browser and can be faked, so it only catches careless bots; the count above is the real limit. At 2 points the message is saved with its `spam_reasons` and shown in `/inbox` as *Likely spam*, logged as `SPAM_FILTERED`, and **not emailed**. Quote requests skip the pitch patterns, since a client can fairly mention SEO for their own site.
+5. **Saves to DynamoDB first, then emails.** If SES has a problem, the message is still safe. The failure is logged as `EMAIL_SEND_FAILED`, which triggers an alarm.
+6. **Never leaks internals:** any unexpected error returns a generic 500, and the stack trace goes only to the logs.
 
 Settings worth knowing: **Python 3.13**, **ARM (Graviton)** (about 20% cheaper than x86), **128 MB** memory (the minimum), a **10 s** timeout, and **X-Ray tracing** (a timing breakdown of every request: API Gateway → Lambda → DynamoDB/SES).
 
@@ -69,16 +71,17 @@ Sends `[juasoh.com] <subject>` from `contact@juasoh.com` to your inbox, with **R
 - **The sandbox:** new AWS accounts can only send *to* verified addresses. Every email goes to you, and your address is verified, so you **don't need production access**.
 
 ### IAM: least privilege
-The Lambda's role can do exactly four things: `PutItem` on its one table (it can't read or delete messages), `SendEmail` from its two verified identities, write its own logs, and send X-Ray traces. If the code were ever compromised, that's all an attacker could do.
+The Lambda's role can do exactly five things: `PutItem` on the messages table (it can't read or delete messages), `UpdateItem` on the limits table, `SendEmail` from its two verified identities, write its own logs, and send X-Ray traces. If the code were ever compromised, that's all an attacker could do. Every role in the stack also carries a **permissions boundary**, a ceiling set in `infra/bootstrap` that the pipeline can't raise. The full map is in [security-model.md](security-model.md).
 
 ### CloudWatch + SNS: knowing when something breaks
-Three alarms email you (after you confirm the SNS subscription):
+Four alarms email you (after you confirm the SNS subscription):
 
 | Alarm | Fires when |
 |---|---|
 | `juasoh-contact-lambda-errors` | The function crashed or timed out. |
 | `juasoh-contact-api-5xx` | Visitors got a server error (and fell back to email). |
 | `juasoh-contact-email-send-failed` | A message was saved but not emailed. A *log metric filter* turns `EMAIL_SEND_FAILED` log lines into a metric. |
+| `juasoh-contact-flood` | 10 or more messages were refused or held back in 5 minutes. |
 
 "No traffic" counts as OK, so a quiet week doesn't page you. Logs are kept 30 days.
 
@@ -137,15 +140,16 @@ Everything above is defined in `infra/contact/*.tf`, so the whole backend can be
 
 | When | Job | What it does |
 |---|---|---|
-| Every PR and push | **Test and scan** | Lambda unit tests, `terraform fmt` and `validate`, and the Checkov scan. |
-| Every PR | **Plan** | `terraform plan` against real AWS with a **read-only** role, posted as a PR comment so you see exactly what will change. |
+| Every PR and push | **Test and scan** | Lambda unit tests, `terraform fmt` and `validate`, the access-rule tests, and the Checkov scan. No AWS access. |
+| Merge to `main` | **Plan** | `terraform plan` against real AWS with a **read-only** role. The run's summary page lists what will change, so read it before approving. |
 | Merge to `main` | **Deploy** | Waits for **your approval** (the GitHub `production` environment), then `terraform apply` and a smoke test of `/health`. |
 
 **OIDC instead of access keys.** GitHub gives each run a signed token saying which repo, branch and environment it is. AWS checks it against rules in `infra/bootstrap` and returns credentials that expire within the hour.
-- **Pull requests** can only get the read-only plan role.
-- **Only the approved `production` environment** can get the deploy role.
+- **Pull requests** get nothing. A PR can change the workflow itself, so any access its jobs had would belong to whoever wrote the PR.
+- **The `main` branch** can get the read-only plan role, which sees settings but not messages, logs or files.
+- **The approved `production` environment, on `main`,** can get the deploy role.
 
-Nothing secret is stored in GitHub, so there's nothing to leak or rotate.
+No AWS keys are stored in GitHub, so there are none to leak or rotate.
 
 ## What it costs
 
@@ -218,9 +222,22 @@ cd ~/joshua-asoh-portfolio-website && git checkout -q main && git pull -q && cd 
 ```
 The plan should show one change: the deploy role gains `events:*Rule*`/`*Targets*` permissions on rules named `juasoh-contact-*`. Then merge the change and approve the deploy.
 
+### Tightening the access rules (one time)
+**Order matters: do this before approving the next deploy.** Until it's done, the Plan step on `main` can't read the state the new way and the deploy won't start, so nothing breaks; it just waits.
+
+1. In CloudShell, from this version of the code:
+   ```bash
+   cd ~/joshua-asoh-portfolio-website && git checkout -q main && git pull -q && cd infra/bootstrap && terraform init && terraform plan
+   ```
+   Expect about **2 to add, 5 to change, 1 to destroy**: the `juasoh-stack-boundary` policy and the plan role's own policy are added, both roles and three of their policies change, and the `ReadOnlyAccess` attachment is removed. **Stop if it wants to create the bucket or the roles:** that means the state file is missing.
+2. `terraform apply`, then *Actions → contact-backend → Run workflow* on `main`. Read the Plan summary, then approve.
+
+To undo it, check out the previous commit in CloudShell and apply `infra/bootstrap` again.
+
 ## Running it locally
 ```bash
 python -m unittest discover -s services/contact -v   # Lambda tests, no AWS needed
+terraform -chdir=infra/bootstrap init -backend=false && terraform -chdir=infra/bootstrap test   # access rules, no AWS needed
 cd infra/contact && terraform init -backend=false && terraform validate
 ```
 To try the website against the API before the custom domain exists, build with `VITE_CONTACT_API_URL=https://<id>.execute-api.us-east-1.amazonaws.com/contact`.
@@ -234,6 +251,5 @@ The state bucket in `infra/bootstrap` has `prevent_destroy` for the same reason.
 
 ## Ideas for the next step
 - **AWS WAF** in front of the API, with managed bot rules (about $5+/month; worth it only if spam appears).
-- **Tighter deploy role:** replace the service-wide permissions with per-resource ARNs now that the resource names are known.
 - **A CloudWatch dashboard** showing requests, errors and latency in one view.
 - **Hosting the website itself on S3 + CloudFront**, built by the same pipeline.
