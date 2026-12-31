@@ -52,6 +52,11 @@ export const changelogs: Changelog[] = [
     changes: [
       { date: "2026-12-31", kind: "Fixed", title: "Setup script for the visitor numbers", note: "The script that lets my admin page read Google Analytics stopped partway. It used a name Google considers too short, and it didn't wait for a new project to be ready.", prs: [83], tech: "Google refuses identity pool names under four characters and takes a minute or two to recognise a new project, so those steps now retry.", tradeoff: "A run that can never succeed now takes up to two minutes to give up." },
       {
+        date: "2026-12-31", kind: "Improved", title: "Rosewood Rounds links to its code", note: "Its project card now links to the game's public code and shows a real screenshot of a patient case instead of a drawing.", prs: [70],
+        tech: "The card's links gain a GitHub source link. The thumbnail is now a 1280x800 screenshot of a patient case, framed by npm run thumbs like the other screenshot cards.",
+        tradeoff: "A screenshot shows the real game but has to be retaken when the case screen changes. The old drawing never went out of date.",
+      },
+      {
         date: "2026-12-31", kind: "Improved", title: "The reasoning behind each change", note: "Most changelog entries now open to show how the change works and what I gave up for it. Six case studies and the AgentFlow post say the same about their biggest choices.", prs: [78],
         tech: "Two optional fields on each entry, shown with the browser's own details element, so they open without any JavaScript.",
         tradeoff: "The notes stay folded so the page still reads in plain English, which means engineers have to click. One button opens them all. Older entries only have a note where the reasoning was written down at the time.",
@@ -386,6 +391,16 @@ export const changelogs: Changelog[] = [
     slug: "rosewood-rounds",
     source: NOTES_SOURCE,
     changes: [
+      {
+        date: "2026-12-31", kind: "New", title: "A live patient monitor, and patients with attitude", note: "Each patient case has a bedside view: a heart monitor and a patient whose breathing, color and face get better or worse with your choices. Patients and people in town now react like real people, grumpy or impatient but never rude past PG.",
+        tech: "Each patient has one number from stable to critical. It rises with time and wrong answers, falls with right ones, and drives the vitals, breathing, skin color, face and lines, all drawn on the canvas in bedside.js.",
+        tradeoff: "Drawing everything in code keeps the download small and lets the patient change smoothly, but every look is hand-built rather than drawn by an artist.",
+      },
+      {
+        date: "2026-12-31", kind: "Behind the scenes", title: "The code is public", note: "Anyone can read how the game works on GitHub, with a full write-up, a changelog and a picture that shows when the link is shared.",
+        tech: "The repo holds the static files the Cloudflare Worker serves, a README, a full architecture write-up, a changelog, and a 1200x630 link preview picture made by a Playwright script.",
+        tradeoff: "Anyone can now read the questions and answers. It's a study game, so that was accepted. There's no license yet, so the code can be read but not reused.",
+      },
       {
         date: "2026-12-04", kind: "New", title: "Exam-style questions, a notebook and saved progress", note: "Added after a player's feedback: 27 questions in the style of the nursing license exam, a \"Why?\" on every answer, practice from your own class notes, and saving as you play.",
         tech: "Class notes are read in the browser and never uploaded. For full questions, the game writes a prompt to paste into your own AI chat and reads the reply you paste back.",

@@ -116,7 +116,7 @@ export const projects: Project[] = [
       "A cozy, original browser game for nursing students. You walk a small town as a doctor, visit patients, work out what's causing their symptoms, and give an SBAR handoff, with NCLEX-style questions along the way. Built phone-first; it can turn your own class notes (PDF or Word) into practice, all in the browser, with progress saved on the device.",
     stack: ["JavaScript", "HTML Canvas", "pdf.js", "Cloudflare Workers"],
     status: "Live",
-    links: [{ kind: "site", url: "https://nursing.juasoh.com", label: "Play it" }, docs("rosewood-rounds")],
+    links: [{ kind: "site", url: "https://nursing.juasoh.com", label: "Play it" }, { kind: "source", url: "https://github.com/ctmadejosh/rosewood-rounds" }, docs("rosewood-rounds")],
     statsHost: "nursing.juasoh.com",
   },
   {

@@ -60,6 +60,7 @@ const SHOTS = {
   "this-website": "cobalt",
   "vns-caregivers-website": "paper",
   "metro-testing-website": "mist",
+  "rosewood-rounds": "cobalt",
 };
 
 const step = (text, done = true) =>
@@ -109,13 +110,6 @@ const SCENES = {
     <div class="node" style="left:170px; top:338px">Request</div><div class="node" style="left:460px; top:338px; background:#1B3BDB; color:#fff">Router</div>
     <div class="node" style="left:790px; top:130px">Currency agent</div><div class="node" style="left:790px; top:338px">Weather agent</div><div class="node" style="left:790px; top:546px">Research agent</div>
     <div class="node" style="left:1090px; top:338px; background:#FFB000">Answer</div>`),
-
-  "rosewood-rounds": page("mist", `
-    <svg width="1200" height="675"><circle cx="1010" cy="130" r="62" fill="#FFB000"/><path d="M0 420Q300 330 620 410T1200 380V675H0Z" fill="#8CC7A1"/><path d="M0 560Q400 480 700 560T1200 540V675H0Z" fill="#6BB088"/>
-      ${[[90, 300, "#E98A7B"], [310, 270, "#F1EEE7"], [860, 270, "#FFE3A3"]].map(([x, y, c]) => `<path d="M${x - 14} ${y + 6}L${x + 85} ${y - 78}L${x + 184} ${y + 6}Z" fill="#7A3E48"/><rect x="${x}" y="${y}" width="170" height="150" fill="${c}"/><rect x="${x + 66}" y="${y + 76}" width="42" height="74" fill="#5B2F38"/><rect x="${x + 16}" y="${y + 30}" width="36" height="36" fill="#fff"/><rect x="${x + 118}" y="${y + 30}" width="36" height="36" fill="#fff"/>`).join("")}
-      <path d="M385 300h20v-20h20v20h20v20h-20v20h-20v-20h-20z" fill="#fff" transform="translate(-20 -78)"/></svg>
-    ${win([420, 330, 400, 230], `<svg width="400" height="180" style="top:50px" fill="none" stroke="#4ADE80" stroke-width="7" stroke-linejoin="round"><path d="M0 100H110L135 100L155 40L185 160L210 100H270L290 75L310 100H400"/></svg>`, "dark")}
-    <div class="row" style="position:absolute; left:0; right:0; bottom:26px; justify-content:center; gap:22px">${["Situation", "Background", "Assessment", "Recommend"].map((t) => `<span style="background:#fff; border-radius:16px; padding:14px 24px; font-size:30px; font-weight:650">${t}</span>`).join("")}</div>`),
 
   "lead-generation": page("paper", `
     ${[["Looking for help caring for my mom", 92, 70], ["How do I find a home aide?", 87, 265], ["Best soup recipes?", 8, 460]].map(([t, s, y]) => `<div class="win row" style="${at(110, y, 980, 155)} padding:0 40px; ${s < 50 ? "opacity:.6" : ""}"><span style="width:70px; height:70px; border-radius:50%; background:#DDE3FF; flex:none"></span><span style="font-size:38px; font-weight:600; flex:1">${t}</span><span class="big" style="font-size:52px; color:${s < 50 ? "#5F6675" : "#1B3BDB"}">${s}</span></div>`).join("")}`),
