@@ -45,6 +45,7 @@ export const changelogs: Changelog[] = [
     slug: "this-website",
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
+      { date: "2026-12-31", kind: "Improved", title: "Opens like an app from your phone's home screen", note: "Add the site to your home screen and it fills the whole screen, without the browser's address bar. In a normal browser, nothing changes.", prs: [80] },
       { date: "2026-12-31", kind: "New", title: "Visitor numbers you can see", note: "The bottom of each page and some project cards show how many people visited in the last 28 days. They're totals only, and my own visits aren't counted.", prs: [75] },
       { date: "2026-12-31", kind: "New", title: "Explainer videos for three more case studies", note: "Mụta Igbo, VNS Caregivers and Metro Testing Service each got a 30-second narrated video, with plain English and technical versions.", prs: [69] },
       { date: "2026-12-31", kind: "New", title: "Maps you can zoom and click", note: "The case studies for this website, the social planner and Mụta Igbo each have an interactive map, drawn by a free tool called Driftwood. Click any part to see what depends on it, or follow a request step by step.", prs: [73] },
