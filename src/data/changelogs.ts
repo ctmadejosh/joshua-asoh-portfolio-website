@@ -50,6 +50,7 @@ export const changelogs: Changelog[] = [
     slug: "this-website",
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
+      { date: "2026-12-31", kind: "Improved", title: "Cookies only if you say yes", note: "The site now counts your visit only after you allow it. Until then Google Analytics isn't loaded.", prs: [82], tech: "Cookies used to be on until turned off. Now the Google Analytics script is only loaded once the saved answer is yes, so no answer counts as no.", tradeoff: "Visitor numbers will be lower, because people who don't answer are no longer counted. In return, nothing goes to Google Analytics before someone agrees." },
       {
         date: "2026-12-31", kind: "Improved", title: "The reasoning behind each change", note: "Most changelog entries now open to show how the change works and what I gave up for it. Six case studies and the AgentFlow post say the same about their biggest choices.", prs: [78],
         tech: "Two optional fields on each entry, shown with the browser's own details element, so they open without any JavaScript.",

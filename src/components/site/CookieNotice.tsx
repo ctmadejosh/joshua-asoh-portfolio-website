@@ -4,7 +4,7 @@ import { setCookieChoice, useCookieChoice } from "@/lib/cookieChoice";
 
 /**
  * The small notice on a first visit: what the cookies are for, a link to the
- * privacy page, and a way to turn them off. It doesn't block the page, and
+ * privacy page, and a way to allow or refuse them. It doesn't block the page, and
  * stays until it's answered. The privacy page has its own switch, and the
  * private inbox isn't counted, so it's left off both.
  */
@@ -23,7 +23,7 @@ const CookieNotice = () => {
           <Cookie aria-hidden="true" className="h-[1.125rem] w-[1.125rem]" />
         </span>
         <p className="leading-snug">
-          I use cookies to count visits, not for ads.{" "}
+          May I use cookies to count visits? Not for ads.{" "}
           <Link to="/privacy" className="text-link whitespace-nowrap">
             How privacy works here
           </Link>
@@ -35,14 +35,14 @@ const CookieNotice = () => {
           onClick={() => setCookieChoice("off")}
           className="h-11 rounded-lg px-4 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:h-10"
         >
-          Turn cookies off
+          No thanks
         </button>
         <button
           type="button"
           onClick={() => setCookieChoice("on")}
           className="h-11 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-colors hover:bg-primary-hover md:h-10"
         >
-          OK
+          Allow
         </button>
       </div>
     </section>

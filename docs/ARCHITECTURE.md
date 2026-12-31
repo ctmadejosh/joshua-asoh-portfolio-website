@@ -151,7 +151,7 @@ Lambda memory belongs to one running copy of the function, so two copies can eac
 
 ## Security
 
-- **Browser:** a strict Content-Security-Policy with script hashes, HSTS, and no third-party scripts except analytics (`public/_headers`). Visitors can turn analytics cookies off from the first-visit notice or the privacy page (`src/lib/cookieChoice.ts`).
+- **Browser:** a strict Content-Security-Policy with script hashes, HSTS, and no third-party scripts except analytics (`public/_headers`). Analytics loads only after a visitor allows it, from the first-visit notice or the privacy page (`src/lib/cookieChoice.ts`).
 - **Form:** a limit per sender counted on the server, an overall rate limit, a honeypot, length limits, header-injection checks, and spam scoring.
 - **Inbox:** Cognito login with an authenticator code, OAuth with PKCE, a token check at API Gateway, then an owner check in the Lambda.
 - **Permissions:** one role per Lambda. The public one can add messages but can't read or delete them. A permissions boundary caps them all.

@@ -33,7 +33,7 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
 
 /** The same switch as the first-visit notice, so the answer can be changed later. */
 const CookieSwitch = () => {
-  const off = useCookieChoice() === "off";
+  const off = useCookieChoice() !== "on";
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <p role="status">
@@ -58,21 +58,21 @@ const PrivacyPage = () => (
       breadcrumbs={[["Privacy", "/privacy"]]}
     />
     <PageIntro eyebrow="Privacy" title="What this site collects">
-      I count visits, and I keep the messages people send me. I don't sell your information or show ads.
+      I count visits if you let me, and I keep the messages people send me. I don't sell your information or show ads.
     </PageIntro>
 
     <div className="max-w-3xl">
       <Section title="When you visit">
         <p>
-          I use Google Analytics to see which pages people read, roughly where they are, what kind of device they use, and
+          If you allow it, I use Google Analytics to see which pages people read, roughly where they are, what kind of device they use, and
           which site sent them. It sets cookies, whose names start with <code>_ga</code>, so it can tell a new visitor
           from a returning one.
         </p>
         <p>
           Google explains{" "}
-          <Out href="https://policies.google.com/technologies/partner-sites">how it uses this data</Out>. If you turn the
-          cookies off here, this site stops loading Google Analytics and deletes the ones it set. Everything still works
-          without them.
+          <Out href="https://policies.google.com/technologies/partner-sites">how it uses this data</Out>. Until you say yes, this
+          site doesn't load Google Analytics. If you turn the cookies off later, it stops and deletes the ones it set.
+          Everything works without them.
         </p>
         <p>
           Some pages show how many people visited in the last 28 days. That's one total per site from Google Analytics,

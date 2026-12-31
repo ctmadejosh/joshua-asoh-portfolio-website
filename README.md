@@ -129,7 +129,8 @@ API Gateway → Lambda (Python) → DynamoDB + SES, with CloudWatch alarms, all 
 
 ## Analytics
 Google Analytics 4 (property `G-G1XFK5MDXR`) runs only on juasoh.com and www.juasoh.com, never on
-Cloudflare previews or localhost, so test traffic doesn't count. It sends one `page_view` per route
+Cloudflare previews or localhost, so test traffic doesn't count. It loads only after a visitor
+allows cookies. It sends one `page_view` per route
 change plus `resume_download`, `contact_submit`, `email_copied`, `command_palette_open`, `explainer_play` and `explainer_complete`, and records
 where each visit came from (see [docs/share-links.md](docs/share-links.md)). To test against another
 property, build with `VITE_GA_MEASUREMENT_ID`.

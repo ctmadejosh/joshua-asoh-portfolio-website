@@ -2,9 +2,9 @@ import { useSyncExternalStore } from "react";
 import { startAnalytics, stopAnalytics } from "./analytics";
 
 /**
- * Whether this visitor wants the Google Analytics cookies. They're on until
- * someone turns them off, from the notice (CookieNotice.tsx) or the privacy
- * page. "" means the visitor hasn't answered yet.
+ * Whether this visitor wants the Google Analytics cookies. Nothing is counted
+ * until they allow it, from the notice (CookieNotice.tsx) or the privacy page.
+ * "" means the visitor hasn't answered yet, which counts as no.
  */
 export type CookieChoice = "" | "on" | "off";
 export const COOKIE_CHOICE_KEY = "juasoh:cookies";

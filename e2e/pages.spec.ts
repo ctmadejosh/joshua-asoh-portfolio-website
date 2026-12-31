@@ -68,6 +68,8 @@ test("analytics stays off outside juasoh.com", async ({ page }) => {
 
 test("on juasoh.com, each page is counted once", async ({ page, baseURL }) => {
   // Serve the local build as juasoh.com. Google's script never loads; we read what we'd have asked it to do.
+  // This visitor has already allowed cookies; without that, nothing is counted (cookies.spec.ts).
+  await page.addInitScript(() => localStorage.setItem("juasoh:cookies", "on"));
   await page.route(/googletagmanager|google-analytics|aws\.juasoh\.com/, (route) => route.abort());
   await page.route("https://juasoh.com/**", async (route) => {
     const { pathname, search } = new URL(route.request().url());
