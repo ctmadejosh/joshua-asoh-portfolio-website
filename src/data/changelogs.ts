@@ -50,6 +50,7 @@ export const changelogs: Changelog[] = [
     slug: "this-website",
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
+      { date: "2026-12-31", kind: "Fixed", title: "Setup script for the visitor numbers", note: "The script that lets my admin page read Google Analytics stopped partway. It used a name Google considers too short, and it didn't wait for a new project to be ready.", prs: [83], tech: "Google refuses identity pool names under four characters and takes a minute or two to recognise a new project, so those steps now retry.", tradeoff: "A run that can never succeed now takes up to two minutes to give up." },
       {
         date: "2026-12-31", kind: "Improved", title: "The reasoning behind each change", note: "Most changelog entries now open to show how the change works and what I gave up for it. Six case studies and the AgentFlow post say the same about their biggest choices.", prs: [78],
         tech: "Two optional fields on each entry, shown with the browser's own details element, so they open without any JavaScript.",
