@@ -25,12 +25,13 @@ export const GITHUB_REPO_URL = "https://github.com/ctmadejosh/joshua-asoh-portfo
 export const GITHUB_REPO_API = "https://api.github.com/repos/ctmadejosh/joshua-asoh-portfolio-website";
 
 /**
- * The Looker Studio report shown on the inbox's Analytics tab: its embed URL
+ * The Data Studio (formerly Looker Studio) report shown on the inbox's Analytics tab: its embed URL
  * (File → Embed report → Embed URL). Only Google accounts the report is shared
  * with can see its data, so it can sit in the page source.
  */
 export const LOOKER_STUDIO_EMBED_URL: string =
-  (import.meta.env.VITE_LOOKER_STUDIO_EMBED_URL as string | undefined) || "";
+  (import.meta.env.VITE_LOOKER_STUDIO_EMBED_URL as string | undefined) ||
+  "https://datastudio.google.com/embed/reporting/7bb99910-d89e-4aa8-ab26-7b310e583ab6/page/PyDGG";
 
 /**
  * Sign-in for juasoh.com/inbox: Cognito's hosted login page and the app
