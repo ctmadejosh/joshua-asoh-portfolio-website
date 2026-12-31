@@ -6,7 +6,6 @@
 // Writes public/work/videos/<name>.mp4, .vtt (captions) and .jpg (poster), and
 // the length and transcript to src/data/videos.json for the page.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { execFileSync, spawn } from "node:child_process";
@@ -19,14 +18,25 @@ const root = path.resolve(here, "..");
 const name = process.argv[2];
 const stills = process.argv.includes("--stills");
 const spec = (await import(`./specs/${name}.mjs`)).default;
-const tmp = path.join(os.tmpdir(), "case-study-videos", name);
+// Working files stay in the repo folder (ignored by git), not the shared temp folder.
+const tmp = path.join(here, ".work", name);
 fs.mkdirSync(tmp, { recursive: true });
+
+/** A file's text, or undefined if it isn't there yet. */
+const read = (file) => {
+  try {
+    return fs.readFileSync(file, "utf8");
+  } catch (e) {
+    if (e.code === "ENOENT") return undefined;
+    throw e;
+  }
+};
 
 // 1. Narration. Only spoken again when the words change.
 const beats = spec.scenes.flatMap((s) => s.beats);
 const lines = JSON.stringify(beats.map((b) => b.tts ?? b.say));
 const linesFile = path.join(tmp, "lines.json");
-if (!fs.existsSync(linesFile) || fs.readFileSync(linesFile, "utf8") !== lines) {
+if (read(linesFile) !== lines) {
   const next = `${linesFile}.new`;
   fs.writeFileSync(next, lines);
   execFileSync(process.env.PYTHON ?? "python3", [path.join(here, "narrate.py"), next, tmp], { stdio: "inherit" });
@@ -124,7 +134,7 @@ fs.writeFileSync(path.join(out, `${name}.jpg`), await pages[0].screenshot({ type
 await browser.close();
 
 const data = path.join(root, "src", "data", "videos.json");
-const all = fs.existsSync(data) ? JSON.parse(fs.readFileSync(data, "utf8")) : {};
+const all = JSON.parse(read(data) ?? "{}");
 all[name] = { seconds: Math.round(duration), transcript: spec.scenes.map((s) => s.beats.map((b) => b.say).join(" ")) };
 fs.writeFileSync(data, `${JSON.stringify(Object.fromEntries(Object.entries(all).sort()), null, 2)}\n`);
 console.log(`wrote public/work/videos/${name}.mp4 (${(fs.statSync(path.join(out, `${name}.mp4`)).size / 1e6).toFixed(1)} MB)`);

@@ -42,3 +42,6 @@ __pycache__/
 
 # Local Wrangler state
 .wrangler/
+
+# Video working files (narration, stills)
+videos/.work/
