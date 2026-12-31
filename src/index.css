@@ -287,6 +287,18 @@
   animation-delay: 1.4s;
 }
 
+/* The first-visit cookie notice (CookieNotice.tsx) slides up into place. */
+.cookie-notice {
+  animation: cookie-in 400ms 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cookie-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
 @keyframes season-in {
   from {
     opacity: 0;
@@ -306,7 +318,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .season-note {
+  .season-note,
+  .cookie-notice {
     animation: none;
   }
 

@@ -17,9 +17,11 @@ const MAIN_PAGES: [name: string, path: string][] = [
 
 const FOOTER_PAGES: [name: string, path: string][] = [
   ["Notes", "/notes"],
+  ["Changelog", "/projects/changelog"],
   ["Resume", "/resume"],
   ["Status", "/status"],
   ["Websites for small businesses", "/web-design"],
+  ["Privacy", "/privacy"],
 ];
 
 test("every main page is in the menu and opens", async ({ page, isMobile }) => {

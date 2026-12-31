@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Mail, Send } from "lucide-react";
 import { CONTACT_API_URL, EMAIL } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
@@ -165,6 +166,12 @@ const ContactForm: React.FC = () => {
         <Send aria-hidden="true" className="h-4 w-4" />
         {status === "sending" ? "Sending message" : "Send message"}
       </button>
+      <p className="text-sm text-muted-foreground">
+        I use this to reply to you.{" "}
+        <Link to="/privacy" className="text-link">
+          How your details are kept
+        </Link>
+      </p>
     </form>
   );
 };

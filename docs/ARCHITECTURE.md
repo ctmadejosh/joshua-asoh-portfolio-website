@@ -2,7 +2,7 @@
 
 This is the technical tour: what each part does, where data comes from, where it's stored, what's cached, and how to rebuild it. It's written to be explained out loud, so each section starts with the short answer.
 
-There's an interactive version of the diagram, in plain English and technical wording, on [the case study](https://juasoh.com/work/this-website#architecture). It's drawn from `src/data/architecture.ts`, so update that file when the system changes.
+There's an interactive version of the diagram, in plain English and technical wording, on [the case study](https://juasoh.com/work/this-website#architecture). It's drawn from `src/data/architecture.ts`, so update that file when the system changes. Next to it is [a map drawn by Driftwood](https://juasoh.com/architecture/this-website/) from `architecture/this-website.yaml` ([how that works](driftwood.md)).
 
 Deeper guides: [the AWS backend](aws/contact-backend.md) · [explainer videos](explainer-videos.md) · [share links and attribution](share-links.md)
 
@@ -107,6 +107,7 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 | `user_name`, `user_email`, `subject`, `message` | string | Trimmed, with maximum lengths of 100, 254, 150, and 5,000 |
 | `source` | string | Where the visit began, such as `linkedin` |
 | `spam_reasons` | string | Comma-separated. Empty means a normal message |
+| `expires_at` | number | A year after sending. DynamoDB deletes the item within a few days of it. Messages from before January 2027 have none and stay until I delete them |
 | `source_ip`, `user_agent` | string | Kept for abuse investigations, never sent to the inbox page |
 
 - **Protection:** encrypted at rest, restorable to any second in the last 35 days, and locked against accidental deletion.
@@ -143,7 +144,7 @@ Lambda memory belongs to one running copy of the function, so two copies can eac
 
 ## Security
 
-- **Browser:** a strict Content-Security-Policy with script hashes, HSTS, and no third-party scripts except analytics (`public/_headers`).
+- **Browser:** a strict Content-Security-Policy with script hashes, HSTS, and no third-party scripts except analytics (`public/_headers`). Visitors can turn analytics cookies off from the first-visit notice or the privacy page (`src/lib/cookieChoice.ts`).
 - **Form:** rate limiting, a honeypot, length limits, header-injection checks, and spam scoring.
 - **Inbox:** Cognito login with an authenticator code, OAuth with PKCE, a token check at API Gateway, then an owner check in the Lambda.
 - **Permissions:** one role per Lambda. The public one can add messages but can't read or delete them.
@@ -154,7 +155,7 @@ Lambda memory belongs to one running copy of the function, so two copies can eac
 | Trigger | Runs | Then |
 |---|---|---|
 | Pull request touching the site | Lint, types, build, Playwright on desktop and phone, Lighthouse | Cloudflare posts a preview link |
-| Pull request touching AWS | Python unit tests, Terraform checks, Checkov | The Terraform plan is posted as a comment |
+| Pull request touching AWS | Python unit tests, Terraform checks, Checkov | The names of what would change are posted as a comment; values stay in the logs |
 | Merge to `main` | The same checks, alongside the deploy | Cloudflare deploys the site straight away; AWS changes wait for the tests and my approval |
 
 The pull request is where problems get caught: Cloudflare's deploy doesn't wait for the checks on `main`. CodeQL and dependency review also run on pull requests.
@@ -165,6 +166,7 @@ The pull request is where problems get caught: Cloudflare's deploy doesn't wait 
 |---|---|---|---|
 | `bun run build` | Full production build | `src/`, GitHub's API | `dist/` |
 | `bun run test:e2e` | Browser tests against the build | `dist/` | A report |
+| `npm run driftwood` | Interactive architecture maps (also part of the build) | `architecture/*.yaml`, `wrangler.jsonc` | `public/architecture/`, not committed |
 | `npm run thumbs` | Card pictures for projects and case studies | `scripts/thumbnails.mjs`, screenshots in `scripts/thumbnails/` | `public/thumbs/` |
 | `npm run og` | Social preview images | `work.ts`, site fonts | `public/og/` |
 | `npm run videos` | Explainer videos | `explainers.ts` | `public/explainers/`, `explainerFiles.json` |

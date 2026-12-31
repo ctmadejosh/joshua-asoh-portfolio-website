@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/github-activity.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "driftwood": "node scripts/driftwood.mjs",
+    "build": "node scripts/driftwood.mjs && node scripts/github-activity.mjs && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "build:client": "vite build",
     "videos": "node --experimental-strip-types scripts/explainers/render.mjs",
     "thumbs": "node scripts/thumbnails.mjs",
@@ -34,6 +35,7 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@brignano/driftwood": "0.22.0",
     "@eslint/js": "^9.9.0",
     "@playwright/test": "1.66.1",
     "@tailwindcss/typography": "^0.5.20",
