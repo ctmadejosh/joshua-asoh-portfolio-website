@@ -16,6 +16,14 @@ resource "aws_dynamodb_table" "messages" {
     type = "S"
   }
 
+  # Each message carries its own delete-by time, a year after it was sent
+  # (KEEP_DAYS in services/contact/handler.py). DynamoDB removes it for free
+  # within a few days of that. Messages saved without one are never removed.
+  ttl {
+    attribute_name = "expires_at"
+    enabled        = true
+  }
+
   # Continuous backups: restore the table to any second in the last 35 days.
   point_in_time_recovery {
     enabled = true

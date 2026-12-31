@@ -14,8 +14,9 @@
 name: site
 
 on:
+  # No path filter: this check is required before a merge, and a required check
+  # that never starts would block the pull request forever.
   pull_request:
-    paths-ignore: ["infra/**", "services/**", "docs/**", "**/*.md"]
   push:
     branches: [main]
     paths-ignore: ["infra/**", "services/**", "docs/**", "**/*.md"]

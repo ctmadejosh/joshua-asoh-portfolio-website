@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Seo from "@/components/site/Seo";
 import { Container, PageIntro, ProjectCard } from "@/components/site/Cards";
+import { CHANGELOG_PATH } from "@/data/changelogs";
 import { projects } from "@/data/projects";
 import { GITHUB_URL } from "@/data/site";
 
@@ -15,6 +16,10 @@ const ProjectsPage = () => (
       Things I build outside work. Each one links to its code or to documentation of how it works. For team work, see the{" "}
       <Link to="/work" className="text-link">
         case studies
+      </Link>
+      , and for what's new, the{" "}
+      <Link to={CHANGELOG_PATH} className="text-link">
+        changelog
       </Link>
       . More is on{" "}
       <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="text-link">

@@ -114,10 +114,12 @@ export const NAV_PAGES = [
  */
 export const FOOTER_PAGES = [
   { label: "Notes", to: "/notes" },
+  { label: "Changelog", to: "/projects/changelog" },
   { label: "Coding", to: "/coding" },
   { label: "Resume", to: "/resume" },
   { label: "Status", to: "/status" },
   { label: "Websites for small businesses", to: "/web-design" },
+  { label: "Privacy", to: "/privacy" },
 ] as const;
 
 /** The private admin page (messages, costs, analytics), behind Cognito login. */
