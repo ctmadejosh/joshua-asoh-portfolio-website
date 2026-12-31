@@ -17,11 +17,16 @@ export type Project = {
 export type ProjectStatus = "Live" | "Beta";
 
 export type ProjectLink = {
-  kind: "site" | "source";
+  kind: "site" | "source" | "docs";
   url: string;
-  /** Defaults to "Visit the site" or "View the code on GitHub". */
+  /** Defaults to "Visit the site", "View the code on GitHub" or "Read the documentation". */
   label?: string;
 };
+
+const docs = (name: string): ProjectLink => ({
+  kind: "docs",
+  url: `https://github.com/ctmadejosh/joshua-asoh-portfolio-website/blob/main/docs/projects/${name}.md`,
+});
 
 export const projects: Project[] = [
   {
@@ -31,6 +36,7 @@ export const projects: Project[] = [
       "My own social media scheduler: write a post once and schedule it for Instagram, Threads, LinkedIn and TikTok, with stats and one inbox. Built with Claude around one rule: never post twice. Tested against simulated networks; real accounts are next.",
     stack: ["JavaScript", "Cloudflare Workers", "D1", "R2"],
     status: "Beta",
+    links: [docs("social-planner")],
     caseStudy: "social-planner",
   },
   {
@@ -40,7 +46,18 @@ export const projects: Project[] = [
       "How my raw clips become finished vertical videos: Python and FFmpeg scripts, a design system for the look, Claude as the editor I direct, and a site to watch and save every version.",
     stack: ["Python", "FFmpeg", "Cloudflare Workers", "R2"],
     status: "Live",
+    links: [docs("video-editing-workflow")],
     caseStudy: "video-editing-workflow",
+  },
+  {
+    title: "Mụta Igbo",
+    context: "Personal, 2026",
+    description:
+      "An app for English speakers learning Igbo. It offers phrases for the time of day, spells out how to say them, brings back the ones you forget, and translates short phrases with AI.",
+    stack: ["JavaScript", "Cloudflare Workers", "Workers AI"],
+    status: "Live",
+    links: [{ kind: "site", url: "https://igbo.juasoh.com", label: "Open the app" }, docs("muta-igbo")],
+    caseStudy: "muta-igbo",
   },
   {
     title: "VNS Caregivers website",
@@ -49,7 +66,18 @@ export const projects: Project[] = [
       "A redesign of my parents' home care agency site, moved off Weebly to a static site on Cloudflare Workers. Built for readers over 60: large type, the phone number on every screen, mega menus, a caregiver portal, and a documented design system.",
     stack: ["HTML/CSS", "JavaScript", "Cloudflare Workers", "Design system"],
     status: "Live",
-    links: [{ kind: "site", url: "https://vnscaregivers.com" }],
+    links: [{ kind: "site", url: "https://vnscaregivers.com" }, docs("vns-caregivers-website")],
+    caseStudy: "vns-caregivers-website",
+  },
+  {
+    title: "Metro Testing Service website",
+    context: "Family business, 2026",
+    description:
+      "A redesign for my family's exam test center, made for nervous first-time visitors: real photos, one set of hours, a step-by-step test-day guide, and a button that puts the exam on your calendar. Launching on metrotestingct.com soon.",
+    stack: ["HTML/CSS", "JavaScript", "Cloudflare Workers", "Design system"],
+    status: "Beta",
+    links: [docs("metro-testing-website")],
+    caseStudy: "metro-testing-website",
   },
   {
     title: "AgentFlow",
@@ -58,6 +86,7 @@ export const projects: Project[] = [
       "A multi-agent workflow platform I'm building to learn agent architecture. A policy router sends each request to the right agent, a DAG orchestrator runs multi-step workflows in parallel with timeouts and fallbacks, and every decision is traced. It calls three free public APIs and runs on a mock LLM by default, with Claude as an option.",
     stack: ["Python", "FastAPI", "asyncio", "Anthropic API", "pytest"],
     status: "Beta",
+    links: [docs("agentflow")],
   },
   {
     title: "Rosewood Rounds",
@@ -66,7 +95,7 @@ export const projects: Project[] = [
       "A cozy, original browser game for nursing students. You walk a small town as a doctor, visit patients, work out what's causing their symptoms, and give an SBAR handoff, with NCLEX-style questions along the way. Built phone-first; it can turn your own class notes (PDF or Word) into practice, all in the browser, with progress saved on the device.",
     stack: ["JavaScript", "HTML Canvas", "pdf.js", "Cloudflare Workers"],
     status: "Live",
-    links: [{ kind: "site", url: "https://nursing.juasoh.com", label: "Play it" }],
+    links: [{ kind: "site", url: "https://nursing.juasoh.com", label: "Play it" }, docs("rosewood-rounds")],
   },
   {
     title: "AI-Powered Lead Generation",

@@ -6,7 +6,7 @@ const Work = () => (
   <Container>
     <Seo
       title="Work"
-      description="Case studies from Joshua Asoh's platform engineering, GenAI, and lab software work: the problem, his contribution, and the outcome."
+      description="Case studies from Joshua Asoh's platform engineering, GenAI, lab software, websites, and personal projects: the problem, his contribution, and the outcome."
       breadcrumbs={[["Work", "/work"]]}
     />
     <PageIntro eyebrow="Work" title="Case studies">

@@ -90,7 +90,7 @@ export const StatusBadge = ({ status }: { status: ProjectStatus }) => (
 );
 
 const linkLabel = (link: ProjectLink) =>
-  link.label ?? (link.kind === "site" ? "Visit the site" : "View the code on GitHub");
+  link.label ?? { site: "Visit the site", source: "View the code on GitHub", docs: "Read the documentation" }[link.kind];
 
 export const ProjectCard = ({ project, index = 0 }: { project: Project; index?: number }) => (
   <article

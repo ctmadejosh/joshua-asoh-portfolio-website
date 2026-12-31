@@ -26,6 +26,7 @@ flowchart LR
 | [docs/aws/contact-backend.md](docs/aws/contact-backend.md) | Every AWS service, why it's there, what it costs, and how to set it up |
 | [docs/explainer-videos.md](docs/explainer-videos.md) | How the videos are generated, and how to make one for a new case study |
 | [docs/share-links.md](docs/share-links.md) | Links to post, and how visits are attributed |
+| [docs/projects/](docs/projects/README.md) | How each of my other projects works: data flow, storage, security, trade-offs |
 
 ## Tech stack
 

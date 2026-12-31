@@ -1,0 +1,75 @@
+# Social planner
+
+Case study: [juasoh.com/work/social-planner](https://juasoh.com/work/social-planner). The code is in a private repository for now.
+
+## The 60-second version
+
+> One Cloudflare Worker does two jobs: it answers web requests, and a timer wakes it every minute to publish anything that's due. State lives in D1, a SQL database, and media lives in R2. Publishing takes several slow steps and a Worker can't sit and wait, so each post is a small **state machine**: do a little work, save progress, stop. The rule that matters most is **never post twice**. If a network doesn't confirm a post, it's marked "unsure" and never resent automatically.
+
+**Status, December 30, 2026:** the tests run against stand-ins for the networks. No real account has been connected, so real posting is unproven.
+
+```mermaid
+flowchart LR
+  B[Planner page] -->|JSON API| W[Worker]
+  C[Timer, every minute] --> W
+  W --> D[(D1: posts, targets, stats, inbox)]
+  W --> R[(R2: photos and videos)]
+  W --> N[Instagram, Threads, LinkedIn, TikTok]
+  W --> P[Web Push reminder]
+```
+
+## Data model
+
+A **post** is separate from its **targets**. `posts` holds the content and time. `targets` has one row per network, with its own status, progress, error, retry count and lock. One post to four networks is one post row and four target rows, so a LinkedIn failure doesn't touch Instagram.
+
+## Data flow
+
+1. **Upload.** The browser sends the file in 10 MB parts, streamed into R2. A failed part is tried up to three times.
+2. **Schedule.** The server checks the time, each network's caption limit, the file and the account, then writes the post and its targets in one transaction.
+3. **Publish.** Every minute, up to eight due targets each take a small step. Preparation starts five minutes early.
+
+```mermaid
+stateDiagram-v2
+  [*] --> waiting
+  waiting --> working: 5 minutes before
+  working --> publishing: claimed, at the post time
+  publishing --> posted: confirmed
+  publishing --> failed: clearly refused
+  publishing --> unsure: no clear answer
+  working --> failed: refused, or out of retries
+```
+
+## How it avoids posting twice
+
+1. **A lock.** One SQL `UPDATE … WHERE lock < now … RETURNING` checks and takes the lock, so only one run gets the row.
+2. **A fencing token.** Later writes must match that lock's value. A slow run that lost its lock can't overwrite a newer one.
+3. **A last claim.** Just before going public, the row is claimed only if the lock still holds and the post is still scheduled.
+
+This is at-most-once publishing. A timeout doesn't say whether a post went out, so I chose a missed post I can fix over a duplicate I can't hide.
+
+## Queue and caching
+
+- **Queue:** the `targets` table. Posts have to be edited, cancelled and shown on a calendar, so they'd be in a table anyway.
+- **Background sync:** one job at a time, most overdue first, because the free plan allows 50 outside requests per run.
+- **Caching:** private data is never cached.
+
+## Security
+
+- Account tokens are encrypted with AES-256-GCM. The key is a Cloudflare secret, outside the database and the code.
+- The password is stored as a salted PBKDF2 hash, and sign-in is rate limited.
+- Browser writes must come from the site itself. SQL values are always bound parameters.
+- Claude can add drafts only. The server refuses to let it schedule or post.
+
+## Tests
+
+57 checks run the real Worker in Miniflare with every network replaced. They cover overlapping runs, a crash in the middle of publishing, a network that never answers, and a post pulled back at the last second. They can't prove that the real networks behave as documented.
+
+## Known limits
+
+- TikTok's rules reject apps made for personal use, so the fallback is a phone reminder.
+- LinkedIn gives personal apps no stats or inbox.
+- Tests run by hand before a deploy, not in the pipeline.
+
+## Build your own
+
+Create a Worker with a D1 database, an R2 bucket and a one-minute cron trigger. Start with the two tables above and one network. Write the "never answers" test before the happy path, because it shapes the design.
