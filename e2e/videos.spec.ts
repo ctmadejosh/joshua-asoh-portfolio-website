@@ -22,6 +22,13 @@ for (const study of withVideos) {
   });
 }
 
+test("every folder with videos goes through the video Worker", () => {
+  const config = fs.readFileSync("wrangler.jsonc", "utf8");
+  const folders = fs.readdirSync("dist", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".mp4")).map((f) => path.dirname(f));
+  expect(folders.length).toBeGreaterThan(0);
+  for (const folder of new Set(folders)) expect(config).toContain(`"/${folder}/*"`);
+});
+
 test("the video Worker answers byte ranges, which Safari needs", async () => {
   const env = { ASSETS: { fetch: async (r: Request) => new Response(r.headers.has("range") ? "range leaked" : "0123456789", { headers: { "content-type": "video/mp4" } }) } };
   const get = async (range?: string) => {
