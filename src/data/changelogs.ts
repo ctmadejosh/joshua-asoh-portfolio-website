@@ -99,6 +99,7 @@ export const changelogs: Changelog[] = [
     slug: "social-planner",
     source: PRIVATE_SOURCE,
     changes: [
+      { date: "2026-12-31", kind: "Behind the scenes", title: "Built for more than one person", note: "Each person can have their own private planner, with their own posts, stats and connected accounts. New people will sign in with Google and wait for my approval. That sign-in isn't switched on yet.", prs: [3] },
       { date: "2026-12-31", kind: "New", title: "Support for a second sign-in step", note: "The planner can ask for a code from an authenticator app as well as a password.", prs: [2] },
       { date: "2026-12-31", kind: "New", title: "Visitor counts for the public link page", note: "I can see how many people open my page of links. The planner itself stays off limits to Google.", prs: [1] },
       { date: "2026-12-30", kind: "Behind the scenes", title: "A full guide to the code", note: "The design and the code are explained step by step, so I can walk someone through how it works." },
