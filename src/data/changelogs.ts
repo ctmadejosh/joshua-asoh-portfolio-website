@@ -51,9 +51,12 @@ export const changelogs: Changelog[] = [
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
       {
-        date: "2026-12-31", kind: "Improved", title: "A home page half as long", note: "Other work and my own projects are now two stacks of cards you swipe through. Anything another page explains better became a short link, and how I work and my toolbox moved to the Experience page.", prs: [85],
-        tech: "The stack is one small component using pointer events, so touch and mouse share the same code. Cards behind the top one are inert, and their pictures load only as they come up next.",
-        tradeoff: "You see one project at a time instead of all of them at once. The full lists stay one click away on Work and Projects.",
+        date: "2026-12-31", kind: "Improved", title: "A home page that shows you the way", note: "It's far shorter, and it asks what brings you here. Pick an answer and you get a four-stop route through the site, with a link to the next stop at the end of each page. My work and projects are now stacks of cards you swipe through.", prs: [85],
+        tech: "The route you're on is kept in memory, so nothing is saved in your browser. The card stack uses pointer events, so touch and mouse share the same code.",
+        tradeoff: "The headline results moved from the home page to Work, so a first visit sees fewer numbers. Reloading a page ends the route.",
+      },
+      {
+        date: "2026-12-31", kind: "Fixed", title: "Out-of-date numbers", note: "I checked every figure that can be checked and corrected the ones that had fallen behind, such as how many tests this site and the social planner have.",
       },
       { date: "2026-12-31", kind: "Fixed", title: "Setup script for the visitor numbers", note: "The script that lets my admin page read Google Analytics stopped partway. It used a name Google considers too short, and it didn't wait for a new project to be ready.", prs: [83], tech: "Google refuses identity pool names under four characters and takes a minute or two to recognise a new project, so those steps now retry.", tradeoff: "A run that can never succeed now takes up to two minutes to give up." },
       {

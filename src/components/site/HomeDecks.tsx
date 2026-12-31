@@ -24,14 +24,14 @@ const StackCard = ({ to, picture, active, near, children }: { to: string; pictur
 
 const titleClass = "block font-display text-xl font-semibold leading-snug transition-colors group-hover:text-primary-ink";
 
-/** The home page's two stacks of cards: other work, and my own projects. */
+/** The home page's two stacks of cards: work for employers, and my own projects. */
 const HomeDecks = ({ studies }: { studies: CaseStudy[] }) => {
   const ordered = [...FIRST.map((name) => projects.find((p) => p.thumbnail === name)!), ...projects.filter((p) => !FIRST.includes(p.thumbnail))];
   return (
     <div className="grid gap-x-10 gap-y-14 pt-14 md:grid-cols-2 md:pt-20 lg:gap-x-14">
       <CardDeck
-        title="More work"
-        description="What I've built for employers."
+        title="At work"
+        description="What I've built for employers, and what came of it."
         action={{ label: "All case studies", to: "/work" }}
         cards={studies.map((study) => ({
           key: study.slug,

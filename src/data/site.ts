@@ -57,28 +57,10 @@ export const SITE_DESCRIPTION =
  * `source` says where it comes from, for anyone checking.
  */
 export const proofPoints = [
-  { value: "144", label: "pull requests merged", context: "of mine, across 21 ATLAS platform repositories", plain: { label: "of my own changes added", context: "to the platform engineers use at The Hartford" }, source: "atlas-developer-platform", picture: "merged" },
-  { value: "800+", label: "engineers supported", context: "by the GenAI documentation chatbot I built", plain: { label: "engineers helped", context: "by an AI assistant I built that answers questions about company guides" }, source: "documentation-chatbot", picture: "people" },
-  { value: "1–2 hrs", label: "saved per lookup", context: "on internal documentation questions", plain: { label: "saved per question", context: "when someone needs an answer from company guides" }, source: "documentation-chatbot", picture: "time" },
-  { value: "20,000+", label: "inventory items tracked", context: "in a real-time BSL2 lab inventory system", plain: { label: "lab supplies tracked", context: "by a system I built that keeps the count up to date" }, source: "lab-inventory-system", picture: "stock" },
-] as const;
-
-/** ATLAS platform-wide figures: the team's numbers, shown as context for Joshua's work. */
-export const PLATFORM_FIGURES_AS_OF = "November 2026";
-export const platformFigures = [
-  { value: "4,000+", label: "engineers on the platform" },
-  { value: "95,000+", label: "pipelines supported", plain: "automated software builds and releases set up" },
-  { value: "13,000+", label: "repositories tracked", plain: "code projects tracked" },
-  { value: "1,000+", label: "engineers adopted the tools in 90 days" },
-] as const;
-
-
-/** What Joshua built on ATLAS, by name for the home page. Each links to the case study that explains it. */
-export const atlasWork = [
-  { title: "CLI and desktop agent", plain: "One-click setup", to: "/work/atlas-developer-platform#the-cli-and-the-desktop-agent" },
-  { title: "VS Code extension", plain: "Help inside the code editor", to: "/work/atlas-developer-platform#the-vs-code-extension" },
-  { title: "Self-service onboarding", plain: "A smoother first week", to: "/work/self-service-onboarding" },
-  { title: "Telemetry and quality", plain: "Knowing what works", to: "/work/atlas-developer-platform#telemetry-for-devops-intelligence" },
+  { value: "144", label: "pull requests merged", context: "of mine, across 21 ATLAS platform repositories (as of November 2026)", source: "atlas-developer-platform", picture: "merged" },
+  { value: "800+", label: "engineers supported", context: "by the GenAI documentation chatbot I built", source: "documentation-chatbot", picture: "people" },
+  { value: "1–2 hrs", label: "saved per lookup", context: "on internal documentation questions", source: "documentation-chatbot", picture: "time" },
+  { value: "20,000+", label: "inventory items tracked", context: "in a real-time BSL2 lab inventory system", source: "lab-inventory-system", picture: "stock" },
 ] as const;
 
 /** The main menu: the career pages, kept short so it reads at a glance. */

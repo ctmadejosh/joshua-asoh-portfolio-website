@@ -5,7 +5,7 @@ export const WORDINGS: { cut: Cut; label: string }[] = [
   { cut: "technical", label: "Technical" },
 ];
 
-/** The "Plain English / Technical" switch, shared by the home page and the videos. */
+/** The "Plain English / Technical" switch, shared by the videos and the architecture diagrams. */
 const WordingToggle = ({
   label,
   value,

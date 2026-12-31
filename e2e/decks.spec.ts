@@ -13,8 +13,8 @@ const own = "Made in my own time";
 test("each stack goes through every card, one at a time", async ({ page }) => {
   await fakeLiveServices(page);
   await page.goto("/");
-  const employers = caseStudies.filter((s) => !projects.some((p) => p.caseStudy === s.slug)).length - 1;
-  for (const [name, count] of [["More work", employers], [own, projects.length]] as const) {
+  const employers = caseStudies.filter((s) => !projects.some((p) => p.caseStudy === s.slug)).length;
+  for (const [name, count] of [["At work", employers], [own, projects.length]] as const) {
     const links = new Set<string>();
     const next = deck(page, name).getByRole("button", { name: /^Next/ });
     for (let i = 1; i <= count; i++) {

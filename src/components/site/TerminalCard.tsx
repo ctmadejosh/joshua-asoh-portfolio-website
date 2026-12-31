@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 /**
  * The technical answer to "who is Joshua": a terminal that "runs" a whoami.
- * The home page shows it when a visitor picks the technical wording. The
+ * The Coding page shows it. The
  * typing is a CSS effect that only applies under the `js` class index.html
  * adds when scripts run and motion is allowed.
  */

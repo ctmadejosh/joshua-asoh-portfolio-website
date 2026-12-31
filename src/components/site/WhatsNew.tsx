@@ -1,37 +1,27 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { CHANGELOG_PATH, formatChangeDate, latestNews } from "@/data/changelogs";
+import { CHANGELOG_PATH, latestNews } from "@/data/changelogs";
 import { projects } from "@/data/projects";
 
-/** The newest addition to three projects, by title only. The changelog has the rest. */
-const WhatsNew = () => (
-  <section aria-labelledby="whats-new-heading" className="border-b border-border py-8 md:py-10">
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <h2 id="whats-new-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">
-        What's new
-      </h2>
-      <Link to={CHANGELOG_PATH} className="group inline-flex items-center gap-1.5 font-medium text-primary-ink">
-        See every change
-        <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-      </Link>
-    </div>
-    <ol className="mt-4 grid gap-x-8 md:grid-cols-3">
-      {latestNews(3).map(({ slug, change }) => (
-        <li key={slug} className="border-t border-border">
-          <Link to={`${CHANGELOG_PATH}/${slug}`} className="group block py-3">
-            <span className="block text-sm text-subtle">
-              <span className="font-medium text-foreground">{projects.find((p) => p.thumbnail === slug)?.title}</span>
-              {", "}
-              <time dateTime={change.date}>{formatChangeDate(change.date)}</time>
-            </span>
-            <span className="mt-0.5 block font-display text-lg font-semibold leading-snug transition-colors group-hover:text-primary-ink">
-              {change.title}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ol>
-  </section>
-);
+/** One line with the newest addition to any project. The changelog has the rest. */
+const WhatsNew = () => {
+  const [{ slug, change }] = latestNews(1);
+  return (
+    <section aria-label="What's new" className="border-b border-border">
+      <div className="mx-auto flex max-w-site flex-wrap items-center justify-between gap-x-6 gap-y-1 px-6 py-3 text-sm md:px-10 2xl:px-12">
+        <Link to={`${CHANGELOG_PATH}/${slug}`} className="group min-w-0 py-1">
+          <span className="mr-2 font-semibold text-primary-ink">What's new</span>
+          <span className="group-hover:underline">
+            {projects.find((p) => p.thumbnail === slug)?.title}: {change.title}
+          </span>
+        </Link>
+        <Link to={CHANGELOG_PATH} className="group inline-flex items-center gap-1 py-1 font-medium text-primary-ink">
+          See every change
+          <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </div>
+    </section>
+  );
+};
 
 export default WhatsNew;
