@@ -84,7 +84,9 @@ sequenceDiagram
     B->>G: POST /contact (JSON)
     G->>G: CORS and rate limit (2/s, burst 5)
     G->>L: invoke
-    L->>L: size limit, honeypot, validation, spam score
+    L->>L: size limit, honeypot, validation
+    L->>D: count this sender (5 an hour, then 429)
+    L->>L: spam score
     L->>D: PutItem
     alt looks like spam
         L-->>B: 200, saved but not emailed
@@ -99,7 +101,7 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 
 ## How data is stored
 
-**Short answer:** three small DynamoDB tables (messages, my private list of sites, and public visitor totals), CloudWatch for metrics, and nothing else server-side.
+**Short answer:** four small DynamoDB tables (messages, message counts, my private list of sites, and public visitor totals), CloudWatch for metrics, and nothing else server-side.
 
 **Messages** are in the table `juasoh-contact-messages`, one item per message:
 
@@ -115,6 +117,8 @@ If SES fails, the message is already saved, the visitor still sees success, and 
 
 - **Protection:** encrypted at rest, restorable to any second in the last 35 days, and locked against accidental deletion.
 - **Access pattern:** the inbox reads the whole table with a `Scan`, sorts by date in Python, and returns at most 1,000. For a personal contact form that's simpler and cheaper than an index. With many thousands of messages I'd add a secondary index on date and use `Query` with paging.
+
+**Message counts** are in `juasoh-contact-limits`: how many messages one connection sent this hour, and how many were emailed today. The key is a one-way hash of the address and the hour, never the address itself, and rows expire on their own.
 
 **My list of subdomains** is in `juasoh-contact-sites`, one item per site. It's kept out of this public repository on purpose. Visitor numbers come from Google Analytics when the admin page asks. See [the Sites tab](subdomain-analytics.md).
 
@@ -149,18 +153,18 @@ Lambda memory belongs to one running copy of the function, so two copies can eac
 ## Security
 
 - **Browser:** a strict Content-Security-Policy with script hashes, HSTS, and no third-party scripts except analytics (`public/_headers`). Visitors can turn analytics cookies off from the first-visit notice or the privacy page (`src/lib/cookieChoice.ts`).
-- **Form:** rate limiting, a honeypot, length limits, header-injection checks, and spam scoring.
+- **Form:** a limit per sender counted on the server, an overall rate limit, a honeypot, length limits, header-injection checks, and spam scoring.
 - **Inbox:** Cognito login with an authenticator code, OAuth with PKCE, a token check at API Gateway, then an owner check in the Lambda.
-- **Permissions:** one role per Lambda. The public one can add messages but can't read or delete them.
-- **Deploys:** GitHub gets short-lived AWS credentials through OIDC, so there are no keys to leak.
+- **Permissions:** one role per Lambda. The public one can add messages but can't read or delete them. A permissions boundary caps them all.
+- **Deploys:** GitHub gets short-lived AWS credentials through OIDC, so there are no keys to leak. Only the `main` branch can get them; pull requests can't. See [the security model](aws/security-model.md).
 
 ## Tests and delivery
 
 | Trigger | Runs | Then |
 |---|---|---|
 | Pull request touching the site | Lint, types, build, Playwright on desktop and phone, Lighthouse | Cloudflare posts a preview link |
-| Pull request touching AWS | Python unit tests, Terraform checks, Checkov | The names of what would change are posted as a comment; values stay in the logs |
-| Merge to `main` | The same checks, alongside the deploy | Cloudflare deploys the site straight away; AWS changes wait for the tests and my approval |
+| Pull request touching AWS | Python unit tests, Terraform checks, access-rule tests, Checkov | No AWS access |
+| Merge to `main` | The same checks, alongside the deploy | Cloudflare deploys the site straight away; AWS changes get a read-only plan, then wait for my approval |
 
 The pull request is where problems get caught: Cloudflare's deploy doesn't wait for the checks on `main`. CodeQL and dependency review also run on pull requests.
 
