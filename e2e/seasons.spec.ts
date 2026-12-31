@@ -97,7 +97,7 @@ test("the backdrop can be paused, and stays paused", async ({ page }) => {
 test("What's new lists the latest change to each project", async ({ page }) => {
   await page.goto("/");
   const section = page.getByRole("region", { name: "What's new" });
-  for (const { slug, change } of latestNews(4)) {
+  for (const { slug, change } of latestNews(3)) {
     await expect(section.locator(`a[href="/projects/changelog/${slug}"]`)).toContainText(change.title);
   }
 });

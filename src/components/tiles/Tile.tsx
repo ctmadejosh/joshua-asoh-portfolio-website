@@ -6,11 +6,12 @@ export type Scene = ComponentType<{ t: number }>;
 /**
  * The picture on top of a card. It's an ordinary image first; when it gets
  * near the screen, its animated version (scenes.tsx, downloaded then) is laid
- * over it. Decorative: the card's own text says what it is.
+ * over it. Decorative: the card's own text says what it is. While `active` is
+ * false (a card waiting in a stack) it holds still, then plays when its turn comes.
  */
-const Tile = ({ name, className = "" }: { name: string; className?: string }) => {
+const Tile = ({ name, className = "", active = true }: { name: string; className?: string; active?: boolean }) => {
   const [Scene, setScene] = useState<Scene | null>(null);
-  const { picture, t } = useStory<HTMLDivElement>(Boolean(Scene));
+  const { picture, t } = useStory<HTMLDivElement>(Boolean(Scene) && active);
 
   useEffect(() => {
     const el = picture.current;

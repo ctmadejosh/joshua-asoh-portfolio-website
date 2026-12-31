@@ -50,6 +50,11 @@ export const changelogs: Changelog[] = [
     slug: "this-website",
     repo: "ctmadejosh/joshua-asoh-portfolio-website",
     changes: [
+      {
+        date: "2026-12-31", kind: "Improved", title: "A home page half as long", note: "Other work and my own projects are now two stacks of cards you swipe through. Anything another page explains better became a short link, and how I work and my toolbox moved to the Experience page.", prs: [85],
+        tech: "The stack is one small component using pointer events, so touch and mouse share the same code. Cards behind the top one are inert, and their pictures load only as they come up next.",
+        tradeoff: "You see one project at a time instead of all of them at once. The full lists stay one click away on Work and Projects.",
+      },
       { date: "2026-12-31", kind: "Fixed", title: "Setup script for the visitor numbers", note: "The script that lets my admin page read Google Analytics stopped partway. It used a name Google considers too short, and it didn't wait for a new project to be ready.", prs: [83], tech: "Google refuses identity pool names under four characters and takes a minute or two to recognise a new project, so those steps now retry.", tradeoff: "A run that can never succeed now takes up to two minutes to give up." },
       {
         date: "2026-12-31", kind: "Improved", title: "Rosewood Rounds links to its code", note: "Its project card now links to the game's public code and shows a real screenshot of a patient case instead of a drawing.", prs: [70],

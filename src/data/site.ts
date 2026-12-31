@@ -73,32 +73,12 @@ export const platformFigures = [
 ] as const;
 
 
-/** What Joshua built on ATLAS, grouped for the home page. Each links to the case study with detail. */
+/** What Joshua built on ATLAS, by name for the home page. Each links to the case study that explains it. */
 export const atlasWork = [
-  {
-    title: "CLI and desktop agent",
-    plain: { title: "One-click setup", detail: "I helped build the part where you click a button on a website and your own computer does the setup." },
-    detail: "CLI features, and the agent's bridge that lets a button on the platform site run a command on an engineer's own machine.",
-    to: "/work/atlas-developer-platform#the-cli-and-the-desktop-agent",
-  },
-  {
-    title: "VS Code extension",
-    plain: { title: "Help inside the code editor", detail: "Features for an add-on to the program engineers write code in, and a guided tour for day one." },
-    detail: "Extension features, and the day-one walkthrough that installs it and tours the editor.",
-    to: "/work/atlas-developer-platform#the-vs-code-extension",
-  },
-  {
-    title: "Self-service onboarding",
-    plain: { title: "A smoother first week", detail: "Guided walkthroughs and narrated videos that let new engineers set themselves up without waiting on someone." },
-    detail: "In-browser walkthroughs, Atlas Studio's narrated videos, Harness provisioning, and onboarding people through it, for the CEO-sponsored initiative.",
-    to: "/work/self-service-onboarding",
-  },
-  {
-    title: "Telemetry and quality",
-    plain: { title: "Knowing what works", detail: "Dashboards that show how the tools are used, and automatic checks that catch problems before a release." },
-    detail: "The OpenTelemetry pipeline behind the usage dashboards, cross-platform tests with an 80%+ coverage gate, and release checks.",
-    to: "/work/atlas-developer-platform#telemetry-for-devops-intelligence",
-  },
+  { title: "CLI and desktop agent", plain: "One-click setup", to: "/work/atlas-developer-platform#the-cli-and-the-desktop-agent" },
+  { title: "VS Code extension", plain: "Help inside the code editor", to: "/work/atlas-developer-platform#the-vs-code-extension" },
+  { title: "Self-service onboarding", plain: "A smoother first week", to: "/work/self-service-onboarding" },
+  { title: "Telemetry and quality", plain: "Knowing what works", to: "/work/atlas-developer-platform#telemetry-for-devops-intelligence" },
 ] as const;
 
 /** The main menu: the career pages, kept short so it reads at a glance. */

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { Download, Plus } from "lucide-react";
+import Pipeline from "@/components/Pipeline";
 import Seo from "@/components/site/Seo";
 import { Container, PageIntro } from "@/components/site/Cards";
 import { experiences } from "@/data/experience";
-import { RESUME_PATH, certifications, education } from "@/data/site";
+import { RESUME_PATH, certifications, education, skillGroups } from "@/data/site";
 import { trackEvent } from "@/lib/analytics";
 
 const FILTERS = [
@@ -108,6 +109,30 @@ const ExperiencePage = () => {
         </Accordion.Item>
       ))}
     </Accordion.Root>
+
+    <div className="mt-24 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+      <section className="surface-card px-6 py-8 sm:px-8" data-reveal>
+        <h2 className="mb-6 text-2xl font-bold tracking-tight sm:text-3xl">How I work, stage by stage</h2>
+        <Pipeline />
+      </section>
+      <section className="surface-card px-6 py-8 sm:px-8" data-reveal data-reveal-delay={80}>
+        <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Toolbox</h2>
+        <dl className="mt-5 space-y-4">
+          {skillGroups.map((group) => (
+            <div key={group.name}>
+              <dt className="text-sm font-semibold">{group.name}</dt>
+              <dd className="mt-1.5 flex flex-wrap gap-1.5">
+                {group.items.map((item) => (
+                  <span key={item} className="chip">
+                    {item}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
 
     <div className="mt-24 grid gap-16 lg:grid-cols-2">
       <section id="education" data-reveal>
