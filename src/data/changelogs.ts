@@ -47,9 +47,9 @@ export const changelogs: Changelog[] = [
     changes: [
       { date: "2026-12-31", kind: "New", title: "Visitor numbers you can see", note: "The bottom of each page and some project cards show how many people visited in the last 28 days. They're totals only, and my own visits aren't counted.", prs: [75] },
       { date: "2026-12-31", kind: "New", title: "Maps you can zoom and click", note: "The case studies for this website, the social planner and Mụta Igbo each have an interactive map, drawn by a free tool called Driftwood. Click any part to see what depends on it, or follow a request step by step.", prs: [73] },
-      { date: "2026-12-31", kind: "New", title: "A changelog for each project", note: "You're looking at it. Each project now has a list of what changed and when, in plain English.", prs: [68] },
+      { date: "2026-12-31", kind: "New", title: "A changelog for each project", note: "You're looking at it. Each project now has a list of what changed and when, in plain English.", prs: [68, 74] },
       { date: "2026-12-31", kind: "New", title: "Cookie notice", note: "A small message on your first visit links to the privacy page and lets you turn off the cookies that count visits.", prs: [72] },
-      { date: "2026-12-31", kind: "New", title: "Privacy page", note: "It says what this site collects, how long it's kept, and how to ask for it to be deleted.", prs: [71] },
+      { date: "2026-12-31", kind: "New", title: "Privacy page", note: "It says what this site collects, how long it's kept, and how to ask for it to be deleted. New contact messages now delete themselves after 12 months.", prs: [71] },
       { date: "2026-12-31", kind: "New", title: "How the social planner connects accounts", note: "Its case study has an interactive diagram, and explains how an account is linked without sharing its password.", prs: [65] },
       { date: "2026-12-31", kind: "New", title: "Drop-down menus", note: "The main menu opens to show what's inside each section, in plain words. My admin sign-in is back at the top of the page.", prs: [66] },
       { date: "2026-12-31", kind: "New", title: "Visitor report on my private admin page", note: "I can see how many people visit, and which pages they read, without leaving the site. Only I can open it.", prs: [67] },
@@ -171,6 +171,7 @@ export const changelogs: Changelog[] = [
     slug: "ai-tools",
     repo: "ctmadejosh/ai-tools",
     changes: [
+      { date: "2026-12-31", kind: "New", title: "A guide for keeping changelogs", note: "Whenever one of my projects changes, it gets a plain-English entry like this one.", prs: [4] },
       { date: "2026-12-31", kind: "New", title: "Seven guides for building and showing a site", note: "They cover case studies, pictures, documentation, plain wording, short videos, diagrams and visitor counts, so each new site follows the same steps.", prs: [3] },
       { date: "2026-08-24", kind: "New", title: "First version", note: "Instructions and small tools that help AI assistants work safely on my code: scanning a project, writing docs, adding tests and preparing a release." },
     ],
