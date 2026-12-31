@@ -6,8 +6,10 @@ import { useScrollReveal } from "./useScrollReveal";
 import CommandPalette from "./CommandPalette";
 import KeyboardShortcuts from "./KeyboardShortcuts";
 import NextPageLink from "./NextPageLink";
-import { initAnalytics, trackPageView } from "@/lib/analytics";
+import CookieNotice from "./CookieNotice";
+import { initAnalytics, stopAnalytics, trackPageView } from "@/lib/analytics";
 import { captureAttribution } from "@/lib/attribution";
+import { readCookieChoice } from "@/lib/cookieChoice";
 
 const Layout = () => {
   const { pathname, hash, key } = useLocation();
@@ -16,7 +18,8 @@ const Layout = () => {
   useEffect(() => {
     // Record where this visit came from before anything else reads it.
     captureAttribution();
-    initAnalytics();
+    if (readCookieChoice() === "off") stopAnalytics();
+    else initAnalytics();
   }, []);
 
   // One GA page_view per route. Deferred a tick so <Seo> has set the title.
@@ -47,6 +50,7 @@ const Layout = () => {
       <SiteFooter />
       <CommandPalette />
       <KeyboardShortcuts />
+      <CookieNotice />
     </div>
   );
 };

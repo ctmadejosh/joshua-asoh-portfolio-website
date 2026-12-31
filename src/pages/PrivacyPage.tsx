@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import Seo from "@/components/site/Seo";
 import { Container, PageIntro } from "@/components/site/Cards";
 import { EMAIL } from "@/data/site";
+import { setCookieChoice, useCookieChoice } from "@/lib/cookieChoice";
 
 /**
  * What juasoh.com collects and why, in plain English. Every line here
  * describes something the code does, so change this page (and UPDATED) in the
  * same pull request as the code:
- *   - analytics: src/lib/analytics.ts
+ *   - analytics: src/lib/analytics.ts, and turning it off: src/lib/cookieChoice.ts
  *   - messages, and how long they're kept: services/contact/handler.py
  *   - server logs: log_retention_days in infra/contact/variables.tf
  *   - browser storage: src/lib/theme.ts, src/lib/attribution.ts, SeasonalNote.tsx
@@ -28,6 +29,25 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => (
     <span className="sr-only"> (opens in a new tab)</span>
   </a>
 );
+
+/** The same switch as the first-visit notice, so the answer can be changed later. */
+const CookieSwitch = () => {
+  const off = useCookieChoice() === "off";
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p role="status">
+        Analytics cookies are <strong className="text-foreground">{off ? "off" : "on"}</strong> in this browser.
+      </p>
+      <button
+        type="button"
+        onClick={() => setCookieChoice(off ? "on" : "off")}
+        className="btn-secondary h-11 px-4"
+      >
+        {off ? "Turn them on" : "Turn them off"}
+      </button>
+    </div>
+  );
+};
 
 const PrivacyPage = () => (
   <Container>
@@ -49,10 +69,11 @@ const PrivacyPage = () => (
         </p>
         <p>
           Google explains{" "}
-          <Out href="https://policies.google.com/technologies/partner-sites">how it uses this data</Out>. To opt out, use{" "}
-          <Out href="https://tools.google.com/dlpage/gaoptout">Google's browser add-on</Out> or block cookies for this
-          site. Everything here still works without them.
+          <Out href="https://policies.google.com/technologies/partner-sites">how it uses this data</Out>. If you turn the
+          cookies off here, this site stops loading Google Analytics and deletes the ones it set. Everything still works
+          without them.
         </p>
+        <CookieSwitch />
       </Section>
 
       <Section title="When you send a message">
@@ -86,7 +107,7 @@ const PrivacyPage = () => (
 
       <Section title="What's saved in your browser">
         <p>
-          Your light or dark theme, whether you closed a seasonal note, and the site that sent you here. The last one is
+          Your light or dark theme, your answer about cookies, whether you closed a seasonal note, and the site that sent you here. The last one is
           cleared when you close the tab.
         </p>
       </Section>
